@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sa Majesté, c'est vous !</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<style>
+/* Prototype V1 : une colonne, une carte, trois gestes. Palette du brief : or, bleu royal, rouge velours, ivoire, bois sombre. */
+:root{
+  --bois:#1d140e; --carte:#fbf6ea; --encre:#2a2018; --encre-2:#6f6150;
+  --or:#c9a24a; --or-2:#e6c877; --bleu:#1f3a7a; --rouge:#8e1f2b;
+  --f-titre:"Cormorant Garamond",Georgia,serif; --f-texte:"Literata",Georgia,serif;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at top,#3a2617 0%,var(--bois) 70%);color:var(--encre);font-family:var(--f-texte);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
+.app{height:100%;max-width:440px;margin:0 auto;box-sizing:border-box;padding:12px max(14px,env(safe-area-inset-left)) 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;user-select:none;-webkit-user-select:none}
+.haut{display:flex;justify-content:space-between;align-items:baseline;color:var(--or-2);font-family:var(--f-titre);font-size:15px;letter-spacing:.06em}
+.haut b{font-weight:600;font-size:17px}
+.haut span{color:#cdb98f;font-style:italic}
+.scene{position:relative;min-height:0}
+.carte{position:absolute;inset:0;background:var(--carte);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 2px var(--or);touch-action:none;will-change:transform;cursor:grab}
+.pic{flex:0 0 46%;position:relative;overflow:hidden;display:grid;place-items:center;text-align:center;color:#f5ead0}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.ok .lg{display:none}
+.pic .lg{position:relative;max-width:84%;font-family:var(--f-titre);font-style:italic;font-size:15px;line-height:1.3;opacity:.92;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pic .lg b{display:block;font-style:normal;font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.pic .lieu{position:absolute;left:12px;bottom:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f5ead0;opacity:.85}
+.pic .type{position:absolute;right:12px;top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f5ead0;opacity:.75}
+.corps{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:14px 18px 16px;overflow:auto}
+.qui{display:flex;align-items:center;gap:10px}
+.med{position:relative;overflow:hidden;width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--f-titre);font-weight:600;font-size:19px;color:#fff;box-shadow:0 0 0 2px var(--or)}
+.med img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qui .n{font-family:var(--f-titre);font-weight:600;font-size:20px;line-height:1}
+.qui .n small{display:block;font-family:var(--f-texte);font-weight:400;font-size:11.5px;color:var(--encre-2);margin-top:3px}
+.txt{font-size:17px;line-height:1.5;text-wrap:pretty}
+.txt p{margin:0 0 .5em}
+.txt .qf{font-style:italic;color:var(--bleu);margin-top:.7em}
+.txt .tp{margin:0 0 .3em;padding-left:1.4em;text-indent:-1.4em;font-size:16px}
+.txt .tp i{font-style:normal;color:var(--or);font-weight:600}
+.carte.dec .pic{flex-basis:21%}.carte.reac .pic{flex-basis:34%}
+.carte.dec .pic .lg{font-size:13px}.carte.dec .corps{padding-top:10px;gap:6px}
+.carte.dec .txt{font-size:15.5px;line-height:1.45}.carte.dec .txt .tp{font-size:15px}
+@media (min-height:860px){.carte.dec .pic{flex-basis:30%}}
+.corps{scrollbar-width:thin}
+.txt h1{font-family:var(--f-titre);font-weight:600;font-size:36px;line-height:1;margin:0 0 .3em;color:var(--rouge)}
+.titreDec{font-family:var(--f-titre);font-weight:600;font-size:22px;color:var(--bleu);margin:0}
+.suite{margin-top:auto;align-self:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--encre-2)}
+.gestes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gestes button{min-height:52px;border-radius:12px;padding:8px 12px;background:#2a1d12;color:#f5ead0;box-shadow:0 0 0 1.5px var(--or);font-size:15px;line-height:1.25;display:flex;align-items:center;gap:8px;text-align:left}
+.gestes button:hover{background:#3a2717}
+.gestes button.arme{background:#4a3119;box-shadow:0 0 0 3px var(--or-2)}
+.gestes.choix-arme button:not(.arme){opacity:.45}
+.txt .tp.arme{font-weight:600}
+.txt.choix-arme .tp:not(.arme){opacity:.4}
+.confirme{grid-column:1/3;text-align:center;font-size:13.5px;color:var(--or-2);font-style:italic;min-height:1.2em;margin:0}
+.gestes button i{font-style:normal;color:var(--or-2);font-size:18px}
+.gestes .U{grid-column:1/3;justify-self:center;min-width:60%;justify-content:center}
+.gestes .R{justify-content:flex-end;text-align:right}
+.continuer{grid-column:1/3;justify-content:center!important;background:var(--rouge)!important}
+/* fin */
+.fin{position:absolute;inset:0;overflow:auto;background:var(--carte);border-radius:16px;box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 2px var(--or);touch-action:pan-y}
+.fin .pic{height:250px}
+.fin .in{padding:16px 18px 22px;display:flex;flex-direction:column;gap:12px}
+.fin .relance{margin:14px 0 6px;font-style:italic;text-align:center;color:var(--encre-2)}
+.fin .dest{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--encre-2)}
+.fin h2{font-family:var(--f-titre);font-weight:600;font-size:34px;line-height:1;margin:0;color:var(--rouge)}
+.fin .txt p{margin:0 0 .45em}
+.collec{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.collec div{aspect-ratio:4/5;border-radius:6px;display:grid;place-items:center;font-family:var(--f-titre);font-size:22px;font-weight:600;color:#f5ead0;box-shadow:0 0 0 1.5px var(--or)}
+.collec div.vide{background:#e8dfcb;color:#b3a585;box-shadow:0 0 0 1.5px #d8ccb0}
+.collec div.ici{outline:3px solid var(--rouge);outline-offset:2px}
+.compte{font-size:14px;color:var(--encre-2)}
+details{border-top:1px solid #e0d3b5;padding-top:10px}
+summary{cursor:pointer;font-family:var(--f-titre);font-weight:600;font-size:19px;color:var(--bleu)}
+details h3{font-family:var(--f-titre);font-size:17px;margin:12px 0 2px}
+details p{margin:0;font-size:15px;line-height:1.45}
+details .nb{margin-top:12px;font-size:13px;font-style:italic;color:var(--encre-2)}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.btns button{min-height:48px;border-radius:12px;font-size:16px}
+.btns .rejouer{background:var(--rouge);color:#fff}
+.btns .autres{box-shadow:0 0 0 1.5px var(--bleu);color:var(--bleu)}
+.autresL{font-size:14px;line-height:1.45;color:var(--encre)}
+.autresL li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="haut"><b>Sa Majesté, c'est vous !</b><span id="etape"></span></div>
+  <div class="scene" id="scene"></div>
+  <div class="gestes" id="gestes"></div>
+</div>
+
+<script>
+/* ===================== SA MAJESTÉ, C'EST VOUS ! — V1.3 (prose, après la relecture GPT, six parties de joueur naïf et la contre-relecture) =====================
+   Source unique des textes et des règles : le simulateur (audit.js, variantes.js) et le jeu (build.py) lisent ce fichier.
+   État : att (D1) = aveu | imposture | mathurin ; traite (D2) = militaire | refuse | commerce ;
+          doc (D3) = ambassadeur | mathurin | detruit ; pos (D4) = roi | cour | fuite ; fin (D5) = F1…F6.
+   Gestes : L = gauche, R = droite, U = haut. Chaque option : lb (intitulé du bouton), tp (ligne « Tu peux… » sur la carte),
+   r(s) (réaction, lue après le geste), set (états modifiés), img (image de la réaction si elle change).
+   Règles identiques à la V1 courte (histoire-V1-court.js) : seuls les textes changent (décision de Tanguy, 4 déc. 2026 : « plus de prose »). */
+
+var HISTOIRE = (function () {
+
+/* ---------- personnages ---------- */
+var WHO = {
+  ambassadeur: { n: "L'ambassadeur de Valdore", l: 'un petit duché, loin d’ici' },
+  mathurin:    { n: 'Mathurin', l: 'garde du roi, ton ami' },
+  roi:         { n: 'Louis XIV', l: 'le Roi-Soleil' }
+};
+
+/* ---------- petits mots qui changent selon la partie ---------- */
+var DOC = { militaire: 'le traité signé', refuse: 'le traité sans signature', commerce: 'l’accord des fromages' };
+var garde = function (s) { return s.att === 'mathurin' || s.doc === 'mathurin'; };   // Mathurin a pris un risque pour toi
+var conserve = function (s) { return s.doc !== 'detruit'; };
+var adieu = function (s) { return s.doc === 'detruit' ? 'L’ambassadeur repart avec une poignée de miettes de papier.' : ({
+  militaire: 'L’ambassadeur repart sans un soldat : ta signature ne vaut rien.',
+  refuse: 'L’ambassadeur repart sans la moindre signature royale.',
+  commerce: 'L’ambassadeur repart sans avoir vendu le moindre fromage.' })[s.traite]; };
+
+/* ---------- cartes sans décision ---------- */
+var CARTES = {
+  P1: { type: 'présentation', img: 'I01', lieu: 'Versailles', t: function () { return [
+    '<h1>Sa Majesté, c’est vous !</h1>',
+    '<b>Versailles, juin 1685.</b>',
+    'Depuis 1682, Louis XIV gouverne la France depuis ce château de pierre blonde et d’or, au milieu d’une forêt de courtisans. Tu y travailles, toi aussi.',
+    'Tu ranges ses chaussettes.']; } },
+  S1: { type: 'scène', img: 'I02', lieu: 'La chambre du roi', t: function () { return [
+    'Chaque matin, des ducs se bousculent pour assister au lever du roi. Toi, tu l’habilles.',
+    'Aujourd’hui, indisposé, il s’est retiré dans son cabinet. Sa perruque attend sur le fauteuil, avec son manteau de velours bleu. Personne ne regarde. Tu les essaies.']; } },
+  S4: { type: 'scène', img: 'I10', lieu: 'La chambre du roi', who: 'roi', t: function (s) { return [
+    'Louis XIV entre. Quarante-six ans, la grande perruque brune, un regard qui fait plier les ducs.' + (s.doc === 'detruit' ? ' Un lambeau de traité se pose sur son soulier.' : ''),
+    'Il s’arrête net. Il contemple son manteau, sa perruque. Sur toi. Le silence dure une éternité.']; } }
+};
+
+/* ---------- décisions ---------- */
+var DEC = {
+  D1: { titre: 'Votre Majesté !', img: 'I03', lieu: 'La chambre du roi', who: 'ambassadeur',
+    t: function () { return [
+      'La perruque te chatouille la nuque quand la porte s’ouvre. Un homme couvert de poussière de route, visiblement égaré, se fige, puis tombe à genoux : l’ambassadeur de Valdore, un petit duché lointain. Il n’a jamais vu le roi.',
+      '« Votre Majesté ! Quel honneur de vous rencontrer enfin ! »']; },
+    o: function () { return {
+      L: { lb: 'Avouer', tp: 'Tu peux lui avouer que tu n’es que le valet.', set: { att: 'aveu' }, r: function () { return [
+        'Tu ôtes à moitié la perruque. « Monsieur, je ne suis que le valet ! »',
+        'Il te regarde, puis éclate d’un grand rire qui fait trembler ses plumes. « On m’avait prévenu que Votre Majesté avait de l’esprit ! » Il ne te croit pas.']; } },
+      R: { lb: 'Jouer le roi', tp: 'Tu peux jouer le roi, juste un instant.', set: { att: 'imposture' }, r: function () { return [
+        'Tu prends ta voix la plus grave, celle que le roi réserve aux ministres. « Relevez-vous, mon cher, et approchez. »',
+        'Il se courbe jusqu’à frôler le tapis, ébloui. Pour la première fois de ta vie, quelqu’un s’incline devant toi. C’est délicieux.']; } },
+      U: { lb: 'Appeler Mathurin', tp: 'Tu peux appeler Mathurin, garde du roi et ton ami, pour qu’il te sorte de là.', set: { att: 'mathurin' }, r: function () { return [
+        '« Mathurin ! » Ton ami entre, la pique à la main. Il te voit, comprend tout et manque de s’étouffer.',
+        'Il se penche et chuchote : « Si je dis la vérité, tu finis à la Bastille. Alors je te couvre. Mais tu me dois une sacrée faveur. »']; } }
+    }; } },
+
+  D2: { titre: 'Au nom de la France', img: 'I04', lieu: 'La chambre du roi', who: 'ambassadeur',
+    t: function (s) { return [
+      ({ aveu: 'Encore secoué de rire', imposture: 'Rayonnant', mathurin: 'Sous l’œil épouvanté de Mathurin' })[s.att] + ', l’ambassadeur déplie un traité aux armes de Valdore : une alliance militaire.',
+      '« Le mois dernier, le doge qui gouverne Gênes est venu ici s’excuser, après que vos navires ont bombardé sa ville. Valdore, lui, vient en ami. Signez, Sire. » Il te tend la plume.']; },
+    o: function () { return {
+      L: { lb: 'Signer l’alliance', tp: 'Tu peux signer l’alliance et offrir à la France un nouvel allié.', set: { traite: 'militaire' }, r: function (s) { return [
+        s.att === 'aveu' ? 'Tu signes de ton vrai nom. Il contemple la signature et sourit : « Votre Majesté signe sous un nom d’emprunt, même chez elle ! »' : 'Tu signes « Louis », d’une main qui tremble un peu.',
+        'Il souffle sur l’encre, ravi. « Deux mille soldats suffiront, Sire ! » Deux mille. Tu croyais signer une formalité.']; } },
+      R: { lb: 'Refuser', tp: 'Tu peux refuser, comme le ferait un vrai roi.', set: { traite: 'refuse' }, r: function () { return [
+        '« Non. » Le mot tombe, sec, royal. L’ambassadeur blêmit et serre son chapeau contre lui. « Mais, Sire, j’ai fait douze jours de carrosse pour venir ! »',
+        'Il te laisse pourtant le traité : « Les rois changent parfois d’avis. » Tu découvres un plaisir nouveau : dire non quand on est roi.']; } },
+      U: { lb: 'Proposer du commerce', tp: 'Tu peux lui proposer autre chose que la guerre.', set: { traite: 'commerce' }, r: function (s) { return [
+        '« Pourquoi la guerre, quand on peut faire fortune ? Vos fromages contre nos perruques ! »',
+        'Il ouvre la bouche, calcule, puis s’illumine. Au dos du traité, vous rédigez l’accord sur un coin de guéridon, et tu signes ' + (s.att === 'aveu' ? 'de ton vrai nom. « Même pour les fromages, Votre Majesté signe sous un nom d’emprunt ! »' : '« Louis ».')]; } }
+    }; } },
+
+  D3: { titre: 'Le roi arrive !', img: 'I05', lieu: 'La chambre du roi', who: 'mathurin',
+    t: function (s) { return [
+      (s.att === 'mathurin' ? 'Mathurin, resté de garde à la porte, se retourne d’un bond' : 'La porte s’ouvre à la volée sur Mathurin, garde du roi et ton ami, le visage décomposé') + ' : « Le roi revient ! »',
+      'Dans l’antichambre, des talons claquent sur le parquet et se rapprochent. Devant toi traîne encore ' + DOC[s.traite] + (s.traite === 'refuse' ? ', et l’ambassadeur pourrait raconter au roi toute votre conversation.' : ' : la preuve que tu as négocié à la place du roi.')]; },
+    o: function (s) { return {
+      L: { lb: 'Le rendre à l’ambassadeur', tp: 'Tu peux le rendre à l’ambassadeur et laisser faire.', set: { doc: 'ambassadeur' }, r: function (s) { return [
+        'Tu lui fourres ' + DOC[s.traite] + ' entre les mains.',
+        s.traite === 'refuse' ? 'Il le range dans son pourpoint d’un geste vexé, en marmonnant contre les rois qui ne savent pas ce qu’ils veulent.' : 'Il le serre contre son cœur comme un trésor. À voir son sourire, il croit l’affaire conclue.']; } },
+      R: { lb: 'Le confier à Mathurin', tp: 'Tu peux le confier à Mathurin, ' + (s.att === 'mathurin' ? 's’il veut bien encore t’aider.' : 's’il accepte de t’aider.'), set: { doc: 'mathurin' }, r: function (s) { return [
+        'Mathurin plie le papier d’un geste vif et le glisse sous sa casaque. Il te lance un regard noir.',
+        s.att === 'mathurin' ? '« Ça fait deux faveurs. Et je compte. »' : '« Tu me devras une faveur. Et je compte. »']; } },
+      U: { lb: 'Le déchirer', tp: 'Tu peux le déchirer, et qu’on n’en parle plus.', img: 'I08', set: { doc: 'detruit' }, r: function (s) { return [
+        'Tu déchires ' + DOC[s.traite] + ' en deux, puis en quatre, puis en mille morceaux. L’ambassadeur pousse un cri fort peu diplomatique.',
+        'Les morceaux volent encore dans un rayon de soleil quand la poignée de la porte tourne.']; } }
+    }; } },
+
+  D4A: { titre: 'Vous êtes deux ?', img: 'I06', lieu: 'La chambre du roi', who: 'ambassadeur',
+    t: function () { return [
+      'L’ambassadeur regarde le roi, puis toi, puis le roi. Ses sourcils montent jusqu’à sa perruque. « Par tous les saints… Vous êtes deux ? »',
+      'Louis XIV ne lui répond pas. Il te fixe, et il attend une explication.']; },
+    o: function () { return {
+      L: { lb: 'Demander une audience', tp: 'Tu peux demander à parler au roi en privé.', set: { pos: 'roi' }, r: R4.roi },
+      R: { lb: 'Parler d’un spectacle', tp: 'Tu peux prétendre que tout ceci est un spectacle préparé pour lui.', set: { pos: 'cour' }, r: R4.spectacle },
+      U: { lb: 'Fuir dans la confusion', tp: 'Tu peux profiter de la confusion pour filer.', set: { pos: 'fuite' }, r: R4.fuite }
+    }; } },
+
+  D4B: { titre: 'Quelques initiatives', img: 'I07', lieu: 'La chambre du roi', who: 'mathurin',
+    t: function () { return [
+      'Un coin de papier dépasse de la casaque de Mathurin. Le roi tend la main ; Mathurin le lui remet : « Sire, votre valet a pris quelques… initiatives. »',
+      'Louis XIV jette un œil à sa perruque, sur ta tête, puis se plonge dans la lecture. L’ambassadeur fixe les deux perruques, bouche bée.']; },
+    o: function () { return {
+      L: { lb: 'T’expliquer devant la cour', tp: 'Tu peux demander au roi de réunir sa cour, pour t’expliquer au grand jour.', set: { pos: 'cour' }, r: R4.cour },
+      R: { lb: 'T’éclipser pendant qu’il lit', tp: 'Tu peux t’éclipser pendant qu’il lit.', set: { pos: 'fuite' }, r: R4.fuite },
+      U: { lb: 'Tout expliquer en privé', tp: 'Tu peux demander à tout lui expliquer en privé.', set: { pos: 'roi' }, r: R4.roi }
+    }; } },
+
+  D4C: { titre: 'En mille morceaux', img: 'I08', lieu: 'La chambre du roi', who: 'ambassadeur',
+    t: function () { return [
+      'L’ambassadeur ramasse une poignée de morceaux et les brandit sous le nez du roi. « Sire ! Cet individu vient de mettre nos négociations en miettes ! »',
+      'Louis XIV se tourne vers toi, lentement. Très lentement.']; },
+    o: function () { return {
+      L: { lb: 'Filer par la porte du fond', tp: 'Tu peux filer par la porte du fond, avant qu’il ne dise un mot.', set: { pos: 'fuite' }, r: R4.fuite },
+      R: { lb: 'Parler seul au roi', tp: 'Tu peux demander à parler seul au roi.', set: { pos: 'roi' }, r: R4.roi },
+      U: { lb: 'En faire un spectacle', tp: 'Tu peux prétendre que c’était un spectacle, et le rejouer devant la cour.', set: { pos: 'cour' }, r: R4.spectacle }
+    }; } },
+
+  D51: { titre: 'Seul avec le roi', img: 'I09', lieu: 'La chambre du roi', who: 'roi',
+    t: function (s) { return [
+      'Le roi retire ta perruque, lentement, comme on soulève un couvercle. « Voyons ce que vaut la tête qui se trouve dessous. ' + ({
+        aveu: 'Tu as avoué, paraît-il, et personne ne t’a cru.',
+        imposture: 'Tu as joué mon rôle, paraît-il, et fort bien.',
+        mathurin: 'Mon propre garde t’a couvert, paraît-il.' })[s.att],
+      'Donne-moi une bonne raison de ne pas t’envoyer à la Bastille. »']; },
+    o: function (s) {
+      var u;
+      if (s.traite === 'commerce' && conserve(s)) u = { lb: 'Défendre ton accord', tp: 'Tu peux convaincre le roi que ton accord enrichira son royaume.', set: { fin: 'F1' }, r: function () { return [
+        'Tu parles fromages, perruques, douanes et bateaux, de plus en plus vite. Le roi a pris l’accord et le lit. Longtemps.',
+        '« Une signature de valet ne vaut rien. » Il replie le papier. « Mais l’idée me plaît. »']; } };
+      else if (s.traite === 'militaire' && conserve(s)) u = { lb: 'Proposer de t’exiler', tp: 'Tu peux proposer de partir avec l’ambassadeur, pour étouffer l’affaire.', set: { fin: 'F4', exil: 'negocie' }, r: function (s) { return [
+        s.att === 'aveu' ? '« Mon nom est sur leur traité, Sire. Si je pars avec l’ambassadeur, ce malentendu quittera Versailles avec moi. »' : '« J’ai signé “Louis” sur leur traité, Sire. Si je pars avec l’ambassadeur, ce malentendu quittera Versailles avec moi. »',
+        'Le roi tapote sa canne et réfléchit. « Valdore… Excellente idée. C’est très loin. »']; } };
+      else u = { lb: 'Lui proposer tes imitations', tp: 'Tu peux lui proposer tes talents d’imitateur.', set: { fin: 'F2' }, r: function () { return [
+        'Tu redresses le menton, poses la main sur une canne imaginaire et prends sa voix : « Nous exigeons que le soleil se lève un peu plus tard demain. »',
+        'Le roi te fixe, sidéré. Puis il éclate de rire, d’un vrai rire.']; } };
+      return {
+        L: { lb: 'Implorer son pardon', tp: 'Tu peux tomber à genoux et implorer son pardon.', set: { fin: 'F6' }, r: function () { return [
+          'Tu tombes à genoux sur le parquet. Le roi te regarde longtemps, puis pousse un soupir qui semble venir de très loin.',
+          '« Et maintenant, rends-moi mon manteau. Tout de suite. »']; } },
+        R: { lb: 'Négocier ton silence', tp: 'Tu peux tenter de négocier ton silence contre ta liberté.', set: { fin: 'F3' }, r: function () { return [
+          '« Laissez-moi partir, Sire, et personne en Europe ne saura qu’un valet a joué le roi. »',
+          'Louis XIV ne répond rien. Il s’assied à son bureau, trempe sa plume dans l’encre et écrit une seule ligne.']; } },
+        U: u
+      }; } },
+
+  D52: { titre: 'Devant toute la cour', img: 'I11', lieu: 'Le salon de réception', who: 'roi',
+    t: function () { return [
+      'Les portes du salon s’ouvrent sur une foule de soie et de dentelle. À Versailles, les nobles se disputent le moindre regard du roi ; aujourd’hui, c’est toi que toute la cour dévisage.',
+      'Louis XIV s’assied. « Divertissez-nous, Monsieur. »']; },
+    o: function (s) {
+      var r;
+      if (s.traite === 'commerce' && conserve(s)) r = { lb: 'Présenter ton accord', tp: 'Tu peux prouver à la cour que ton accord rapporte plus qu’une guerre.', set: { fin: 'F1' }, r: function () { return [
+        'Fromages contre perruques : tu exposes ton accord, chiffres à l’appui, devant deux cents courtisans muets.',
+        'Un silence. Puis le roi frappe dans ses mains, une fois, deux fois. Aussitôt, toute la cour applaudit.']; } };
+      else r = { lb: 'Traiter le roi d’imposteur', tp: 'Tu peux désigner le roi comme l’imposteur, et voir ce qui se passe.', set: { fin: 'F3' }, r: function () { return [
+        '« Gardes ! Arrêtez cet homme, il porte une fausse perruque ! »',
+        'Un silence de cathédrale. Les gardes regardent le roi, puis toi. Ils hésitent une seconde. Une seule. Puis ils t’empoignent.']; } };
+      return {
+        L: { lb: 'Accuser l’ambassadeur de complot', tp: 'Tu peux accuser l’ambassadeur de comploter, au risque de l’humilier.', set: { fin: 'F5' }, r: function () { return [
+          'Tu pointes l’ambassadeur du doigt. « Cet homme complote ! ' + ({ militaire: 'Il voulait nous voler deux mille soldats !', refuse: 'Il voulait entraîner la France dans ses guerres !', commerce: 'Il voulait inonder la France de fromages !' })[s.traite] + ' »',
+          'L’ambassadeur devient écarlate, puis violet. Humilié devant toute la cour, il se dresse et exige des excuses de la France.']; } },
+        R: r,
+        U: { lb: 'Imiter Louis XIV', tp: 'Tu peux imiter Louis XIV, devant lui.', set: { fin: 'F2' }, r: function () { return [
+          'Tu imites sa démarche, son menton levé, sa main posée sur la canne, jusqu’à sa façon de cligner des yeux.',
+          'Silence de mort. Puis le roi rit, et toute la cour rit avec lui, un peu trop fort.' + (s.traite === 'militaire' && conserve(s) ? ' « Tu es meilleur comédien que diplomate. »' : '')]; } }
+      }; } },
+
+  D53: { titre: 'En fuite', img: 'I12', lieu: 'La galerie des Glaces', who: null,
+    t: function () { return [
+      'Tu déboules dans la galerie des Glaces. 357 miroirs te renvoient l’image d’un fou en manteau royal, et pas un seul endroit où te cacher.',
+      'Derrière toi, les bottes des gardes. Il te faut atteindre l’escalier, puis la cour où attend le carrosse vert et or de l’ambassadeur.']; },
+    o: function (s) { return {
+      L: { lb: 'Te cacher dans le carrosse', tp: 'Tu peux te cacher dans le carrosse de l’ambassadeur.', img: 'I13', set: { fin: 'F4', exil: 'carrosse' }, r: function () { return [
+        'Tu dévales l’escalier, traverses la cour et plonges sous la banquette du carrosse.',
+        'La portière claque : l’ambassadeur, congédié dans la confusion, monte à son tour. « À Valdore, cocher ! Et vite ! »']; } },
+      R: { lb: 'Te rendre et demander grâce', tp: 'Tu peux t’arrêter, te rendre et demander grâce.', set: { fin: s.att === 'mathurin' ? 'F2' : garde(s) || s.att === 'aveu' ? 'F6' : 'F3' }, r: function () {
+        if (s.att === 'mathurin') return ['Tu t’arrêtes, lèves les mains et cries grâce. Mathurin fend les rangs : « Sire, il vous imite à merveille. Toute la garde en rit ! »', 'Le roi, essoufflé, te dévisage. Tu prends sa voix : « Nous ordonnons à nos gardes de cesser de nous faire courir. » Il éclate de rire.'];
+        if (s.att === 'aveu') return ['Tu t’arrêtes et lèves les mains. « Grâce, Sire ! Je l’avais dit, que j’étais le valet ! »', 'Derrière les gardes, l’ambassadeur hoche la tête, rouge de honte : c’est vrai, tu l’avais dit. Le roi, essoufflé, sourit presque.'];
+        if (garde(s)) return ['Tu t’arrêtes, lèves les mains et cries grâce. Mathurin fend les rangs des gardes et plaide pour toi devant le roi, chapeau bas.', 'À en juger par son regard, tu lui dois désormais bien plus qu’une faveur.'];
+        return ['Tu t’arrêtes, lèves les mains et cries grâce. Mathurin, à qui tu n’as rien demandé, reste au fond des rangs.', 'Tu n’as jamais détrompé l’ambassadeur. Et maintenant, personne ne prend ta défense.']; } },
+      U: { lb: 'Crier au complot de Valdore', tp: 'Tu peux crier au complot de Valdore, pour détourner les gardes.', img: 'I13', set: { fin: 'F5' }, r: function () { return [
+        '« C’est Valdore ! Un complot ! » Les gardes t’empoignent. Dans le doute, leur capitaine fait aussi retourner le carrosse de l’ambassadeur, malles comprises.',
+        'Outré, l’ambassadeur exige des excuses de la France.']; } }
+    }; } }
+};
+
+/* réactions de la quatrième décision (selon la place atteinte) */
+var R4 = {
+  roi: function (s) { return ['L’ambassadeur raconte tout au roi, d’une traite, en s’embrouillant' + (s.doc === 'ambassadeur' ? ', puis lui remet ' + DOC[s.traite] : '') + '. Le roi lève un sourcil vers toi. « Seul ? Soit. »', 'D’un geste, il fait sortir tout le monde. ' + (s.att === 'mathurin' ? 'Mathurin avoue qu’il t’a couvert, puis sort à reculons, livide.' : 'Mathurin quitte la pièce à reculons, livide.') + ' Tu es seul avec le Roi-Soleil.']; },
+  spectacle: function (s) { return [(s.doc === 'ambassadeur' ? 'L’ambassadeur explique précipitamment vos négociations au roi. ' : '') + '« Un spectacle ? » Le roi a un sourire si mince qu’on le devine à peine. « Alors donnons-le devant ma cour. »', 'Deux gardes t’escortent vers le salon, l’ambassadeur sur tes talons. La perruque te gratte terriblement.']; },
+  cour: function () { return ['« Devant la cour ? Soit. Elle adore les surprises. »', 'Deux gardes t’escortent vers le salon, l’ambassadeur sur tes talons. Les courtisans y bourdonnent déjà.']; },
+  fuite: function () { return ['Tu ramasses les pans du manteau royal et tu détales par la porte du fond.', 'Derrière toi, la voix du roi claque comme un fouet : « Arrêtez-le ! »']; }
+};
+
+/* ---------- les six fins ---------- */
+var FINS = {
+  F1: { titre: 'Monsieur le Baron', img: 'F1', t: function () { return [
+    'Trois mois plus tard, les perruques françaises coiffent tout Valdore, et les fromages de Valdore embaument Paris. Louis XIV t’anoblit et te donne une baronnie.',
+    'Tu as désormais un château, quinze domestiques et des armoiries : une perruque d’or et trois fromages d’argent. Quelqu’un d’autre range tes chaussettes.']; } },
+  F2: { titre: 'Le favori du Roi-Soleil', img: 'F2', t: function (s) { return [
+    'Tu deviens le comédien favori du roi : la noblesse se presse à tes imitations, et le roi rit le premier.',
+    adieu(s),
+    s.att === 'aveu' ? 'Toi qui avais commencé par dire la vérité, te voilà payé pour mentir.' : 'Te voilà le seul homme de France autorisé à se moquer du roi. Par ordre du roi.']; } },
+  F3: { titre: 'Sa Majesté des cachots', img: 'F3', t: function (s) { return [
+    'Une ligne signée du roi a suffi. Te voilà logé à ses frais : chambre individuelle, murs épais, gardes personnels jour et nuit. À la Bastille.',
+    adieu(s),
+    garde(s) ? 'Le dimanche, Mathurin t’apporte du pain. Chaque miche compte pour une nouvelle faveur.' : 'Tu jouis même d’un privilège que le roi n’a jamais : celui d’être seul.']; } },
+  F4: { titre: 'Loin de Versailles', img: 'F4', t: function (s) { return s.exil === 'negocie' ? [
+    'Quelques semaines plus tard, Valdore t’accueille avec fanfare : tu es l’homme qui a négocié au nom du roi de France. Ton traité, lui, ne vaut rien : pas un soldat français ne viendra.',
+    'Tu es banni de France. À Valdore, en revanche, tu ne paies plus jamais tes fromages.'] : [
+    'À la première halte, l’ambassadeur te découvre sous la banquette. Il hésite, puis éclate de rire : « Je rapporterai au moins un souvenir de Versailles ! »',
+    'Mieux vaut ne jamais revenir en France. Mais à Valdore, l’homme qui a joué Louis XIV ne paie plus jamais ses fromages.']; } },
+  F5: { titre: 'L’incident diplomatique', img: 'F5', t: function () { return [
+    'Louis XIV refuse de s’excuser, surtout pour les sottises d’un valet. Valdore rompt avec la France. Dans toutes les cours d’Europe, on ne parle que de toi.',
+    'Toi, tu retournes à ses chaussettes, sous bonne garde. Hier, personne ne connaissait ton nom. Aujourd’hui, il embarrasse deux pays.']; } },
+  F6: { titre: 'Retour à la réalité', img: 'F6', t: function (s) { return [
+    'Le roi te pardonne. Le soir même, au souper public, tu as l’immense privilège de le regarder manger, parmi la foule. Debout.',
+    adieu(s),
+    'Demain matin, tu rangeras de nouveau ses chaussettes.']; } }
+};
+
+/* ---------- l'Histoire derrière ton histoire : un fait par place, un fait par fin ---------- */
+var FAIT = {
+  roi:   { h: 'La chambre du roi', p: 'La chambre du roi est aussi un lieu de pouvoir. En 1685, elle n’occupe pas encore le centre du château : Louis XIV ne s’y installe qu’en 1701.' },
+  cour:  { h: 'Une cour de milliers de personnes', p: 'Selon les jours, 3 000 à 10 000 personnes se pressent à Versailles. Même le droit de s’asseoir est réglé par l’étiquette.' },
+  fuite: { h: 'Les 357 miroirs', p: 'Construite à partir de 1678, la galerie des Glaces mesure soixante-treize mètres. Ses 357 miroirs couvrent les dix-sept arcades qui font face aux fenêtres.' },
+  F1: { h: 'Vendre plutôt qu’acheter', p: 'Sous Louis XIV, la France cherche à exporter plus qu’elle n’importe. Venise avait le monopole des miroirs : ceux de la galerie des Glaces sortent de la nouvelle manufacture française.' },
+  F2: { h: 'Le lever du roi', p: 'Chaque matin, une centaine d’hommes assistent à l’habillage de Louis XIV. Seuls les plus grands et quelques favoris ont les « grandes entrées ».' },
+  F3: { h: 'La lettre de cachet', p: 'Une lettre signée du roi, contresignée par un secrétaire d’État, suffit pour enfermer quelqu’un sans procès ni appel. La Bastille sert alors de prison d’État.' },
+  F4: { h: 'Le doge de Gênes', p: 'Le 15 mai 1685, le doge vient en personne à Versailles s’excuser devant Louis XIV, après le bombardement de Gênes par la flotte française.' },
+  F5: { h: 'Traverser la galerie', p: 'Pour une réception solennelle, l’ambassadeur traverse toute la galerie des Glaces sous les yeux de la cour, jusqu’au trône placé sur une estrade.' },
+  F6: { h: 'Le Grand Couvert', p: 'Le soir, le roi soupe en public. La foule regarde ; seules quelques dames titrées sont assises. Tous les autres restent debout.' }
+};
+
+/* ---------- déroulé ---------- */
+function decisionSuivante(n, s) {
+  if (n === 'D1') return 'D2';
+  if (n === 'D2') return 'D3';
+  if (n === 'D3') return ({ ambassadeur: 'D4A', mathurin: 'D4B', detruit: 'D4C' })[s.doc];
+  if (/^D4/.test(n)) return ({ roi: 'D51', cour: 'D52', fuite: 'D53' })[s.pos];
+  return null;
+}
+var AVANT = { D1: ['P1', 'S1'], D2: [], D3: [], D4A: ['S4'], D4B: ['S4'], D4C: ['S4'], D51: [], D52: [], D53: [] };
+function nouvelEtat() { return { att: null, traite: null, doc: null, pos: null, fin: null, exil: null }; }
+/* ce que montre une carte de décision : la mise en situation, puis « Que fais-tu ? » et les trois « Tu peux… » dans l'ordre ← → ↑ */
+function decision(id, s) { var D = DEC[id], o = D.o(s); return { situation: D.t(s), tp: [o.L.tp, o.R.tp, o.U.tp], lb: { L: o.L.lb, R: o.R.lb, U: o.U.lb } }; }
+function jouer(s, id, g) {          // applique le geste g ('L','R','U') à la décision id ; rend la réaction
+  var o = DEC[id].o(s)[g], k;
+  for (k in o.set) s[k] = o.set[k];
+  return o.r(s);
+}
+function faits(s) { return [FAIT[s.pos], FAIT[s.fin]]; }
+
+return { WHO: WHO, CARTES: CARTES, DEC: DEC, FINS: FINS, FAIT: FAIT, AVANT: AVANT, decisionSuivante: decisionSuivante,
+  nouvelEtat: nouvelEtat, decision: decision, jouer: jouer, faits: faits, DOC: DOC };
+})();
+
+(function(){
+'use strict';
+var H=HISTOIRE,$=function(i){return document.getElementById(i)};
+var EV=function(){try{if(window.MAJ_EVT)window.MAJ_EVT.apply(null,arguments)}catch(e){}};
+var COUL={ambassadeur:'#2f6b4f',mathurin:'#8e1f2b',roi:'#1f3a7a'};
+var IMGS={I01:'La façade du château sur la cour de Marbre, un matin d’été 1685.',I02:'Le valet, de dos, coiffe la perruque du roi ; le manteau bleu fleurdelisé sur ses épaules.',
+ I03:'L’ambassadeur de Valdore à genoux devant le valet, vu de dos en manteau royal.',I04:'L’ambassadeur déroule un traité scellé ; une plume attend sur le guéridon.',
+ I05:'Mathurin surgit dans l’embrasure, pique en main, les yeux ronds.',I06:'L’ambassadeur, bouche bée, entre deux silhouettes en manteau royal.',
+ I07:'Mathurin remet au roi les feuillets du traité ; le roi lit, la perruque du valet en coin d’œil.',I08:'L’ambassadeur brandit des lambeaux de papier ; des morceaux flottent dans un rayon de soleil.',
+ I09:'Louis XIV, seul, la perruque du valet à la main.',I10:'Louis XIV dans l’embrasure de la porte, le valet de dos au premier plan.',
+ I11:'Un salon bondé de courtisans, tous les regards vers le valet.',I12:'La galerie des Glaces : le valet de dos, manteau au vent, les gardes au loin.',I13:'La cour du château : le carrosse vert et or de Valdore, portière ouverte, cocher sur son siège.',
+ F1:'Le nouveau baron de dos devant son château ; un domestique porte une pile de bas.',F2:'Le valet sur une petite scène, de dos, imitant le roi ; la cour hilare.',
+ F3:'Une cellule voûtée de la Bastille, meublée avec soin ; le valet de dos à la fenêtre grillagée.',F4:'Un carrosse arrive dans un bourg de montagne pavoisé aux couleurs de Valdore.',
+ F5:'L’ambassadeur déchire un traité devant Louis XIV impassible ; courtisans scandalisés.',F6:'Le souper public : le roi à table, la foule debout, le valet au dernier rang.'};
+var FOND={I01:'#7a6a4a',I02:'#1f3a7a',I03:'#3d5a3a',I04:'#5a3d2a',I05:'#8e1f2b',I06:'#4a3a6a',I07:'#6a4a2a',I08:'#7a5a2a',I09:'#1f3a7a',I10:'#2a2a5a',I11:'#7a2a3a',I12:'#8a7a4a',I13:'#2f6b4f',
+ F1:'#4f6a2a',F2:'#8e1f2b',F3:'#3a3a40',F4:'#2f6b4f',F5:'#5a2a5a',F6:'#7a5a2a'};
+var ORDRE=['F1','F2','F3','F4','F5','F6'];
+var cle='majeste-fins',vus;
+try{vus=JSON.parse(localStorage.getItem(cle)||'{}')}catch(e){vus={}}
+var s,file,phase,reac,decN,nDec,neuf;
+
+function fr(t){return String(t).replace(/ ([:;!?»])/g,' $1').replace(/« /g,'« ')}
+function pic(id,lieu,type){
+  var f=FOND[id]||'#555';
+  return '<div class="pic" style="background:linear-gradient(160deg,'+f+',#140e09)"><img alt="" src="img/'+id+'.jpg" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">'+
+    '<div class="lg"><b>Illustration '+id+'</b>'+(IMGS[id]||'')+'</div>'+(lieu?'<div class="lieu">'+lieu+'</div>':'')+(type?'<div class="type">'+type+'</div>':'')+'</div>';
+}
+function med(k){if(!k)return'';var w=H.WHO[k];return '<div class="qui"><div class="med" style="background:'+COUL[k]+'">'+w.n.replace(/^L’|^L'/,'').charAt(0)+'<img src="img/m_'+k+'.jpg" alt="" onerror="this.remove()"></div><div class="n">'+w.n+'<small>'+w.l+'</small></div></div>'}
+function paras(a){return a.map(function(p){return /^<h1/.test(p)?p:'<p>'+fr(p)+'</p>'}).join('')}
+
+function nouvelle(){EV('nouvelle');s=H.nouvelEtat();decN='D1';nDec=0;file=H.AVANT.D1.slice();phase='carte';rendre()}
+function rendre(){
+  var sc=$('scene'),g=$('gestes');g.innerHTML='';arme=null;g.classList.remove('choix-arme');
+  if(phase==='fin')return rendreFin();
+  var html,id,lab;
+  if(phase==='carte'&&file.length){
+    id=file[0];var k=H.CARTES[id];
+    $('etape').textContent=id==='P1'?'':'';
+    html='<div class="carte" id="c">'+pic(k.img,k.lieu,k.type)+'<div class="corps">'+med(k.who)+'<div class="txt">'+paras(k.t(s))+'</div><div class="suite">Glisse ou touche pour continuer</div></div></div>';
+    sc.innerHTML=html;bouton('Continuer');lab=id;
+  }else if(phase==='carte'){
+    var D=H.DEC[decN],o=D.o(s),dd=H.decision(decN,s);
+    $('etape').textContent='Décision '+(nDec+1)+' sur 5';
+    html='<div class="carte dec" id="c">'+pic(D.img,D.lieu,'décision')+'<div class="corps"><p class="titreDec">'+D.titre+'</p>'+med(D.who)+'<div class="txt">'+paras(dd.situation)+'<p class="qf">Que fais-tu ?</p>'+dd.tp.map(function(l,i){return '<p class="tp" data-g="'+'LRU'[i]+'"><i>'+['←','→','↑'][i]+'</i> '+fr(l)+'</p>'}).join('')+'</div></div></div>';
+    sc.innerHTML=html;
+    [['U','↑'],['L','←'],['R','→']].forEach(function(x){
+      var b=document.createElement('button');b.className=x[0];
+      b.innerHTML=x[0]==='R'?fr(o[x[0]].lb)+' <i>'+x[1]+'</i>':'<i>'+x[1]+'</i> '+fr(o[x[0]].lb);
+      b.onclick=function(){choisir(x[0])};g.appendChild(b);
+    });
+    var cf=document.createElement('p');cf.className='confirme';cf.id='confirme';cf.textContent='Choisis, puis confirme d\'un second appui';g.appendChild(cf);
+    lab=decN;
+  }else if(phase==='reac'){
+    var D2=H.DEC[reac.id];
+    html='<div class="carte reac" id="c">'+pic(reac.img||D2.img,reac.img==='I13'?'La cour du château':D2.lieu,'réaction')+'<div class="corps"><p class="titreDec">'+{L:'← ',R:'→ ',U:'↑ '}[reac.g]+fr(reac.lb)+'</p>'+med(D2.who)+'<div class="txt">'+paras(reac.r)+'</div><div class="suite">Glisse ou touche pour continuer</div></div></div>';
+    sc.innerHTML=html;bouton('Continuer');lab=reac.id+' '+reac.g;
+  }
+  EV('ecran',lab);
+  glisse($('c'));
+}
+function bouton(t){var b=document.createElement('button');b.className='continuer';b.innerHTML=t+' <i>→</i>';b.onclick=avancer;$('gestes').appendChild(b)}
+function avancer(){
+  if(phase==='carte'&&file.length){file.shift();return rendre()}
+  if(phase==='reac'){
+    if(s.fin){phase='fin';neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem(cle,JSON.stringify(vus))}catch(e){}return rendre()}
+    decN=H.decisionSuivante(reac.id,s);file=H.AVANT[decN].slice();phase='carte';return rendre();
+  }
+}
+/* double validation : le premier geste montre la décision, le second (même sens) la confirme */
+var arme=null,FL={L:'←',R:'→',U:'↑'};
+function armer(g){
+  arme=g;var ge=$('gestes'),tx=document.querySelector('#c .txt');
+  ge.classList.toggle('choix-arme',!!g);if(tx)tx.classList.toggle('choix-arme',!!g);
+  Array.prototype.forEach.call(ge.querySelectorAll('button'),function(b){b.classList.toggle('arme',b.className.split(' ')[0]===g)});
+  if(tx)Array.prototype.forEach.call(tx.querySelectorAll('.tp'),function(p){p.classList.toggle('arme',p.getAttribute('data-g')===g)});
+  var cf=$('confirme');if(cf)cf.textContent=g?'Appuie encore sur '+FL[g]+' ou glisse à nouveau pour confirmer':'Choisis, puis confirme d\'un second appui';
+  var p=g&&tx&&tx.querySelector('.tp.arme');if(p&&p.scrollIntoView)p.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function choisir(g){
+  if(phase!=='carte'||file.length)return;
+  if(arme!==g){armer(g);return}
+  valider(g);
+}
+function valider(g){
+  if(phase!=='carte'||file.length)return;
+  arme=null;EV('choix',decN,g);var oo=H.DEC[decN].o(s)[g],lb=oo.lb,im=oo.img,r=H.jouer(s,decN,g);
+  reac={id:decN,lb:lb,r:r,g:g,img:im};nDec++;phase='reac';rendre();
+}
+function rendreFin(){
+  var F=H.FINS[s.fin],n=ORDRE.filter(function(k){return vus[k]}).length,fa=H.faits(s);
+  $('etape').textContent='Ton destin';
+  var col=ORDRE.map(function(k,i){return vus[k]?'<div class="'+(k===s.fin?'ici':'')+'" style="background:'+FOND[k]+'" title="'+H.FINS[k].titre+'">✓</div>':'<div class="vide">?</div>'}).join('');
+  $('scene').innerHTML='<div class="fin">'+pic(F.img,'','destin')+'<div class="in"><div class="dest">'+(neuf?'Nouveau destin découvert !':'Destin déjà découvert')+'</div><h2>'+F.titre+'</h2><div class="txt">'+paras(F.t(s))+'</div>'+
+   '<div class="compte">Destins découverts : <b>'+n+' sur 6</b></div><div class="collec">'+col+'</div>'+
+   '<p class="relance">Et si tu avais pris une autre décision ?</p><div class="btns"><button class="rejouer" id="rej">Rejouer</button><button class="autres" id="aut">Découvrir les autres aventures</button></div>'+
+   '<ul class="autresL" id="autL" hidden><li><b>Le Sel et la Couronne</b> — une vie entière, de 16 à 60 ans.</li><li><b>Les Enfants du Vide</b> — à bord d’un vaisseau-monde.</li><li><b>Le Monde en apnée</b> — un sous-marin, 1962.</li><li><b>Fall of Democracy</b> — le 6 janvier 2021, autrement.</li><li><b>The Edge of the World</b> — une stagiaire de la NASA et un secret.</li></ul>'+
+   '<details><summary>L’Histoire derrière ton histoire</summary>'+fa.map(function(f){return '<h3>'+f.h+'</h3><p>'+fr(f.p)+'</p>'}).join('')+'<p class="nb">Les faits historiques sont authentiques. Ton aventure est fictive.</p></details></div></div>';
+  $('rej').onclick=nouvelle;EV('fin',s.fin,neuf);$('aut').onclick=function(){$('autL').hidden=!$('autL').hidden};
+}
+/* glisser : gauche, droite, haut */
+function glisse(el){
+  if(!el)return;var x0,y0,on=false;
+  el.onpointerdown=function(e){on=true;x0=e.clientX;y0=e.clientY;el.setPointerCapture(e.pointerId);el.style.transition='none'};
+  el.onpointermove=function(e){if(!on)return;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transform='translate('+dx+'px,'+Math.min(dy,0)+'px) rotate('+dx/25+'deg)'};
+  el.onpointerup=function(e){if(!on)return;on=false;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transition='transform .2s';el.style.transform='';
+    var dec=phase==='carte'&&!file.length;
+    if(!dec){if(Math.abs(dx)>60||dy<-60||(Math.abs(dx)<6&&Math.abs(dy)<6))avancer();return}
+    if(dy<-80&&Math.abs(dy)>Math.abs(dx))choisir('U');else if(dx<-80)choisir('L');else if(dx>80)choisir('R');};
+}
+document.addEventListener('keydown',function(e){
+  if(phase==='fin')return;var dec=phase==='carte'&&!file.length;
+  if(!dec){if(/Arrow|Enter| /.test(e.key))avancer();return}
+  if(e.key==='ArrowLeft')choisir('L');else if(e.key==='ArrowRight')choisir('R');else if(e.key==='ArrowUp')choisir('U');else if((e.key==='Enter'||e.key===' ')&&arme){e.preventDefault();choisir(arme)}else if(e.key==='Escape'&&arme)armer(null);
+});
+window.__T={get s(){return s},nouvelle:nouvelle,choisir:valider,armer:choisir,avancer:avancer,get phase(){return phase},vus:function(){return vus}};
+nouvelle();
+})();
+</script>
+<script>window.YM={"jeu": "sa-majeste", "version": "2026-12-08"};</script>
+<script src="../config.js"></script>
+<script src="../panel.js"></script>
+</body>
+</html>

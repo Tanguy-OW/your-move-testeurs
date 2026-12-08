@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fall of Democracy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Une colonne de jeu (460px max), même interface que les autres histoires YOUR MOVE.
+   Un seul monde, sombre : Washington en hiver, la nuit bleu marine, le laiton des bureaux du Sénat, le rouge des charnières. */
+:root{
+  --void:#090b10;      /* fond : Washington, la nuit */
+  --hull:#131720;      /* carte */
+  --rib:#232a36;
+  --rib-2:#343d4c;
+  --frost:#ece8de;     /* texte : le marbre */
+  --frost-dim:#9a9ca6;
+  --copper:#d9b25c;    /* le laiton : le choix */
+  --alarm:#c2413a;     /* charnière */
+  --f-display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --f-body:"Literata",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--void);color:var(--frost);font-family:var(--f-body);margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.app{height:100%;max-width:460px;margin:0 auto;box-sizing:border-box;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 12px;
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;gap:9px;touch-action:none;-webkit-user-select:none;user-select:none}
+.bar{display:flex;align-items:center;gap:10px;min-width:0}
+.where{flex:1;min-width:0;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--frost-dim);line-height:1.35}
+.where b{color:var(--frost);font-weight:500}
+.ib{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--rib-2);font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--frost-dim)}
+.ib:hover{color:var(--frost);border-color:var(--frost-dim)}
+.fil{display:flex;gap:6px;flex-wrap:wrap;min-height:24px;align-items:center}
+.fil span{font-size:12.5px;line-height:1.2;padding:4px 9px;border-radius:4px;background:var(--hull);border:1px solid var(--rib);color:var(--frost)}
+.fil span.more{color:var(--frost-dim)}
+.fil .lbl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--frost-dim);background:none;border:0;padding:0 2px 0 0}
+.stage{position:relative;min-height:0}
+.card{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:var(--hull);display:flex;flex-direction:column;
+  box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px var(--rib);will-change:transform;touch-action:none;cursor:grab}
+.card.hinge{box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--alarm) 75%,var(--rib))}
+.pic{position:relative;flex:0 0 40%;min-height:0;background:#05070b}
+.card.long .pic{flex-basis:24%}
+.pic canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.endimg{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;display:block;box-shadow:0 0 0 1px var(--rib)}
+.pic img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pic .tag{position:absolute;left:12px;top:12px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--frost);background:color-mix(in srgb,var(--alarm) 88%,transparent);padding:3px 8px;border-radius:3px}
+.pic .kind{position:absolute;right:12px;top:12px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--frost-dim)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px 14px;gap:8px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.med{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:19px;color:var(--void)}
+.who .n{min-width:0;font-family:var(--f-display);font-size:21px;line-height:1.05}
+.parti{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 7px;border-radius:999px;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;line-height:1.4}
+.parti.r{background:#b3322b;color:#fff}.parti.d{background:#2f5fb3;color:#fff}.parti.t{background:transparent;color:#e0574c;box-shadow:inset 0 0 0 1px #e0574c}.parti.n{background:transparent;color:var(--frost-dim);box-shadow:inset 0 0 0 1px var(--rib-2)}
+.who .n small{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--frost-dim);margin-top:2px}
+.txt{flex:1;min-height:0;overflow:auto;font-size:16px;line-height:1.55;text-wrap:pretty;touch-action:pan-y}
+.txt p{margin:0 0 .55em}
+.body{position:relative}
+.card.more .body::after{content:'Lire la suite ↓';position:absolute;left:0;right:0;bottom:0;padding:26px 16px 8px;text-align:center;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--copper);background:linear-gradient(transparent,var(--hull) 60%);pointer-events:none}
+.hist{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#ece8de;color:#0c0f16;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;vertical-align:2px}
+.txt .q{font-family:var(--f-display);font-size:20px;line-height:1.25;color:var(--copper)}
+.txt .tp{margin:0 0 .45em;padding:2px 0 2px 10px;border-left:2px solid var(--line,#3a3f4a);font-size:.95em;line-height:1.45}
+.card.pass .txt{display:flex;flex-direction:column;justify-content:center;font-size:17px}
+.card.react .pic{flex-basis:26%}
+.card.react .txt{font-style:italic;font-size:17.5px;line-height:1.5;display:flex;flex-direction:column;justify-content:center}
+.card.react .une{font-style:normal;font-family:var(--f-display);font-size:18px;line-height:1.25;background:#0c0f16;border-left:4px solid var(--alarm);border-radius:4px;padding:8px 10px;margin-top:6px}
+.card.react .une span{display:inline-block;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--alarm);padding:2px 6px;border-radius:2px;margin-bottom:5px}
+.card.react .said{font-style:normal;font-family:var(--f-display);font-size:19px;color:var(--copper);margin-bottom:.5em}
+.band{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:rgba(6,8,7,.88);
+  border:1px solid var(--copper);opacity:0;transform:translateY(6px);transition:opacity .08s;font-family:var(--f-display);font-size:20px;line-height:1.25;pointer-events:none}
+.band .d{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper);margin-bottom:4px}
+.band.go{background:color-mix(in srgb,var(--copper) 24%,rgba(6,8,7,.92))}
+.chip{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--rib-2);
+  background:var(--hull);font-size:14.5px;line-height:1.2;text-align:left;transition:border-color .15s,background .15s;min-width:0}
+.chip .ar{font-family:var(--f-mono);color:var(--copper);font-size:15px;flex:none}
+.bal{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle;flex:none}
+.b-r{background:#d1403a}.b-l{background:#3f74d6}.b-x{background:#e0922f}.b-p{background:#8d909a}
+.band .k{display:block;margin-top:6px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--frost)}
+.chip.arme{box-shadow:0 0 0 2px var(--copper)}
+.hint{transition:color .2s}
+.chip:hover,.chip.hot{border-color:var(--copper);background:color-mix(in srgb,var(--copper) 14%,var(--hull))}
+.toprow{display:flex;justify-content:center;min-height:40px}
+.toprow .chip{max-width:82%}
+.botrow{display:flex;justify-content:space-between;gap:10px;min-height:40px}
+.botrow .chip{max-width:49%}
+.botrow .chip.r{flex-direction:row-reverse;text-align:right;margin-left:auto}
+.live{display:flex;align-items:stretch;height:30px;border-radius:6px;overflow:hidden;background:#0c0f16;box-shadow:0 0 0 1px var(--rib-2);font-family:var(--f-mono);font-size:11.5px;letter-spacing:.04em}
+.live .lt{flex:none;display:flex;align-items:center;gap:6px;padding:0 9px;background:var(--alarm);color:#fff;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
+.live .lt::before{content:'';width:7px;height:7px;border-radius:50%;background:#fff;animation:clign 1.2s steps(2,start) infinite}
+.live .lc{flex:none;display:flex;align-items:center;padding:0 9px;background:#ece8de;color:#0c0f16;text-transform:uppercase;font-weight:500;max-width:38%;overflow:hidden;white-space:nowrap}
+.live .lx{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;color:var(--frost)}
+.live .lx span{display:inline-block;white-space:nowrap;padding-left:100%;animation:defile 28s linear infinite}
+@keyframes defile{to{transform:translateX(-100%)}}
+@keyframes clign{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.live .lx span{animation:none;padding-left:8px;overflow:hidden;text-overflow:ellipsis;max-width:100%}.live .lt::before{animation:none}}
+.card.special .pic .kind{display:none}
+.card.special{box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 2px var(--alarm)}
+.card.special .txt p:first-child{font-family:var(--f-display);font-size:22px;line-height:1.2}
+.hint{text-align:center;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--frost-dim);min-height:16px}
+.screen{position:fixed;inset:0;z-index:20;background:var(--void);overflow:auto}
+.screen .in{max-width:460px;margin:0 auto;box-sizing:border-box;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:22px 30px;display:flex;flex-direction:column;gap:16px}
+.cover{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5;max-height:44vh;width:100%;box-shadow:0 0 0 1px var(--rib);margin-inline:auto}
+.cover canvas,.cover img{position:absolute;inset:0;width:100%;height:100%}
+.cover img{object-fit:cover;object-position:center top}
+#start .cover{aspect-ratio:1005/1100;max-height:58vh}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kicker{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--copper)}
+h1{font-family:var(--f-display);font-weight:400;font-size:46px;line-height:.95;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
+.lede{font-size:15.5px;line-height:1.55;color:var(--frost-dim);margin:0}
+.quote{font-family:var(--f-display);font-size:21px;line-height:1.3;margin:0;color:var(--frost)}
+.cta{padding:14px;border-radius:12px;background:var(--copper);color:#1a1406;font-family:var(--f-display);font-size:22px}
+.ghost{padding:12px;border-radius:12px;border:1px solid var(--rib-2);font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:13px;color:var(--frost-dim);line-height:1.5;margin:0}
+.prose p{margin:0 0 .7em;font-size:16.5px;line-height:1.6}
+.prose .said{font-family:var(--f-display);font-size:21px;color:var(--copper)}
+.fin-tuile{border:1px solid var(--rib-2);border-radius:14px;padding:18px 18px 20px;background:var(--hull);display:flex;flex-direction:column;gap:12px;min-height:46vh}
+.fin-tuile .prose p{margin:0 0 .7em;font-size:16px;line-height:1.6}
+.fin-h{font-family:var(--f-display);font-size:24px;font-weight:500;margin:0;color:var(--frost)}
+.fin-pos{text-align:center}
+.coll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fcard{border:1px solid var(--rib-2);border-radius:10px;padding:10px 11px;background:var(--hull);display:flex;flex-direction:column;gap:4px;min-height:84px}
+.fcard .t{font-family:var(--f-display);font-size:17px;line-height:1.2;color:var(--frost)}
+.fcard .d{font-size:13px;line-height:1.35;color:var(--frost-dim)}
+.fcard.lock{opacity:.35;filter:grayscale(1)}
+.fcard.new{border-color:var(--copper)}
+.bilan{display:flex;flex-direction:column;gap:8px}
+.carton{border:1px solid var(--rib-2);border-radius:10px;padding:12px 14px;font-family:var(--f-display);font-size:19px;line-height:1.35;background:var(--hull)}
+.kept{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.kept li{padding:10px 12px;border-left:2px solid var(--copper);background:var(--hull);border-radius:0 8px 8px 0;font-size:15px;line-height:1.45}
+.kept li b{font-weight:500}
+.cmp{display:flex;flex-direction:column;gap:10px}
+.cmp>div{background:var(--hull);border-radius:10px;padding:10px 12px;box-shadow:0 0 0 1px var(--rib)}
+.cmp b{font-family:var(--f-display);font-weight:400;font-size:18px;display:block;margin-bottom:4px}
+.cmp p{margin:0 0 4px;font-size:14.5px;line-height:1.45}
+.cmp span{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--frost-dim)}
+.cmp p+p span{color:var(--copper)}
+.reveal{border-top:1px solid var(--rib-2);padding-top:18px;display:flex;flex-direction:column;gap:12px}
+.reveal p{margin:0;font-size:15.5px;line-height:1.6}
+.reveal .name{font-family:var(--f-display);font-size:40px;line-height:1;color:var(--copper)}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(2,3,3,.62);display:flex;align-items:flex-end;justify-content:center}
+.pn{width:100%;max-width:460px;max-height:84%;overflow:auto;background:var(--hull);border-radius:16px 16px 0 0;box-sizing:border-box;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));touch-action:pan-y}
+.pn header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:7px 12px;border-radius:999px;border:1px solid var(--rib-2);font-size:13px}
+.tabs button[aria-selected="true"]{border-color:var(--copper);color:var(--copper)}
+.mem{display:flex;flex-direction:column;gap:14px}
+.bulles{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 6px}
+.bulle{display:flex;flex-direction:column;align-items:center;gap:4px;width:58px;font-size:11.5px;color:var(--frost-dim)}
+.bulle .med{width:48px;height:48px;border-radius:50%;box-shadow:0 0 0 2px var(--rib-2);display:grid;place-items:center;font-family:var(--f-display);font-size:20px;color:var(--void)}
+.bulle:hover .med{box-shadow:0 0 0 2px var(--copper)}
+.fiche{scroll-margin-top:8px}.fh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.med.grand{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:26px;color:var(--void);box-shadow:0 0 0 2px var(--rib-2)}
+.fh .rel{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--frost-dim)}
+.mem h3{font-family:var(--f-display);font-weight:400;font-size:21px;margin:0 0 3px}
+.mem h3 small{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--frost-dim);margin-left:6px}
+.mem p{margin:0 0 3px;font-size:14.5px;line-height:1.5}
+.mem p.u{color:var(--frost-dim);font-style:italic}
+.mem a{color:var(--copper)}
+table{border-collapse:collapse;font-family:var(--f-mono);font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+td{padding:5px 6px;border-bottom:1px solid var(--rib);vertical-align:top}
+td:first-child{color:var(--frost-dim);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.card{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app" hidden>
+  <div class="bar"><div class="where" id="where"></div><button class="ib" id="bFlag" type="button" hidden title="Signaler une carte pas claire">?</button><button class="ib" id="bCarnet" type="button">Carnet</button></div>
+  <div class="fil" id="fil" aria-label="Ce qui te préoccupe"></div>
+  <div class="stage" id="stage"></div>
+  <div class="toprow"><button class="chip" id="cUp" type="button" hidden><span class="ar">↑</span><span class="lb"></span></button></div>
+  <div class="botrow">
+    <button class="chip" id="cLeft" type="button" hidden><span class="ar">←</span><span class="lb"></span></button>
+    <button class="chip r" id="cRight" type="button" hidden><span class="ar">→</span><span class="lb"></span></button>
+  </div>
+  <div class="live" id="live"><span class="lt" id="liveTag">Archives</span><span class="lc" id="liveCh"></span><div class="lx"><span id="liveTx"></span></div></div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="screen" id="start">
+  <div class="in">
+    <div class="cover"><canvas id="coverCv"></canvas><img id="coverImg" src="img/couverture.jpg" alt="Couverture : Fall of Democracy. Eli, de dos, regarde la foule monter vers le Capitole." onerror="this.remove();document.getElementById('titre').classList.remove('sr')"></div>
+    <div class="kicker">Your Move · Histoire courte · 2 chapitres</div>
+    <h1 id="titre" class="sr">Fall of Democracy</h1>
+    <p class="quote">« Tu pensais assister à la fin d’une élection. Tu pourrais assister à la fin d’une République. »</p>
+    <p class="lede">Washington, 6 janvier 2021. Ton frère marche vers le Capitole. Ton amie d’enfance travaille à l’intérieur. Et tu conseilles une sénatrice dont la décision peut tout changer. Une uchronie : à partir de 14 h 15, l’histoire suit tes choix, plus la réalité.</p>
+    <p class="small">Tu joues Eli Mercer.</p>
+    <div class="row"><button class="cta" type="button" id="goM">Eli (il)</button><button class="cta" type="button" id="goF">Eli (elle)</button></div>
+    <button class="ghost" type="button" id="resume" hidden>Reprendre la partie</button>
+    <div id="collStart"></div>
+    <p class="small" id="noteTest" hidden><b>Version de test.</b> Si une carte n’est pas claire, touche « ? » en haut de l’écran. À la fin, trois questions. Ton parcours est envoyé à Tanguy, sans ton nom.</p>
+    <p class="small">Glisse la carte à gauche, à droite ou vers le haut ou touche un choix&#8239;: la décision s’affiche, refais le même geste pour la confirmer. Les flèches du clavier marchent aussi. Environ quinze minutes.</p>
+  </div>
+</div>
+
+<div class="screen" id="end" hidden><div class="in" id="endIn"></div></div>
+<div class="sheet" id="sheet" hidden><div class="pn" id="pn"></div></div>
+<script>
+(()=>{
+'use strict';
+/* ---------- règles (identiques à tools/fall-of-democracy/sim.py et à l'architecture) ---------- */
+const BORNES={CG:[0,4],JU:[0,4],SE:[0,4],ET:[0,4],OP:[0,4],X:[0,6],P:[0,5],Lj:[-3,3],Ln:[-3,3],Ld:[-3,3],RUP:[0,9],EXC:[0,9]};
+const CPS=['CG','JU','SE','ET','OP'];
+let S=null;
+function freshState(g){S={g:g||'m',v:{CG:2,JU:2,SE:2,ET:2,OP:2,X:1,P:2,Lj:1,Ln:1,Ld:1,RUP:0,EXC:0},
+  f:{PREUVES:0,VIDEO:0,REESE:0,DEM:0,DEHORS:0,JSORTI:0,VOIE:0,REP:0,JTEMOIN:0,ENREG:0,COMITE:0},d:{},log:[],know:{},places:[],seen:{},end:null};}
+function add(o){for(const k in o){const [lo,hi]=BORNES[k];S.v[k]=Math.max(lo,Math.min(hi,S.v[k]+o[k]))}}
+const v=k=>S.v[k],fl=k=>S.f[k],voieN=()=>S.f.VOIE;
+const cede=()=>CPS.filter(c=>S.v[c]<=0).length;
+
+function choisirVoie(){
+  const crise=CPS.filter(c=>S.v[c]<=1).length+(v('X')>=3?1:0)+(v('RUP')>=1&&v('P')>=3?1:0);
+  const vo=crise<=1?1:crise<=3?2:3;S.f.VOIE=vo;
+  if(vo===2)add({X:1});
+  if(vo===3)add({X:1,SE:-1,ET:-1,CG:-1});
+}
+
+/* Chaque décision : left / right / up, comme dans l'architecture (section 5). */
+const RULE={
+ D1:{left(){add({CG:-1,P:1,X:1})},right(){add({CG:1,P:-1})},up(){add({OP:-1,P:1})}},
+ D2:{left(){add({Lj:1,P:-1})},right(){add({Lj:1,X:1})},up(){add({Lj:-1,X:-1})}},
+ D3:{left(){add({CG:-1,X:1,P:1});add({SE:-1})},right(){add({Lj:1,P:-1});S.f.DEHORS=1;add({SE:-1})},up(){add({SE:1,CG:1});add({SE:-1})}},
+ D4:{left(){add({OP:1,Lj:-1,Ld:1})},right(){add({OP:-1,X:1,Lj:1,Ld:-1})},up(){add({X:1});S.f.VIDEO=1}},
+ D5:{left(){if(fl('DEHORS'))add({Ld:2,Lj:-1,SE:1});else add({Ln:2,CG:1});add({CG:-1})},
+     right(){if(fl('DEHORS'))add({Lj:2,Ld:-1});else add({Lj:1,Ln:-1});S.f.JSORTI=1;add({CG:-1})},
+     up(){if(fl('DEHORS')){add({OP:1,Lj:-1,Ld:-1});S.f.VIDEO=1}else add({P:1,Ln:-1});add({CG:-1})}},
+ D6:{left(){add({P:1,CG:-1,X:1})},right(){add({X:-1})},up(){add({CG:1,OP:1,P:1,X:-1})}},
+ D7:{left(){S.f.REESE=1},right(){add({JU:1});S.f.PREUVES=1},up(){add({P:1,JU:-1});S.f.PREUVES=2}},
+ D8:{left(){add({X:-1});choisirVoie()},
+     right(){add({OP:1,P:-1});if(fl('PREUVES')===1){add({OP:1});S.f.DEM=1}choisirVoie()},
+     up(){add({RUP:1,X:1,OP:-1,ET:-1,P:1});choisirVoie()}},
+ D9:{left(){add({CG:1,EXC:1});rep9(2)},right(){add({CG:-1,X:1,P:1,RUP:voieN()===3?1:0});rep9(-1)},up(){add({P:1});rep9(1)}},
+ D10:{left(){add({P:1,ET:-1,JU:-1});if(voieN()===3)add({RUP:1})},right(){add({JU:1,P:-1});S.f.ENREG=1},up(){add({ET:1})}},
+ D11:{left(){add({Lj:2,JU:-1})},right(){add({Lj:-3,JU:1,P:1})},up(){if(v('Lj')>=2||(fl('JSORTI')&&v('Lj')>=1)){add({OP:1,JU:1});S.f.JTEMOIN=1}else add({Lj:-1})}},
+ D12:{left(){const plein=v('Ln')>=1,dem=fl('PREUVES')===1||(fl('REESE')&&v('P')>=2);add({OP:1,SE:plein?1:0,Ln:-1});if(dem){add({JU:1});S.f.DEM=1}},
+      right(){add({JU:-1,SE:-1,Ln:1})},
+      up(){const plein=v('Ln')>=1;add({JU:plein?1:0});if(fl('REESE')&&plein)S.f.DEM=1}},
+ D13:{left(){add({X:1})},right(){add({EXC:1,X:-2,SE:1,OP:-1});if(voieN()===3)add({RUP:1})},up(){if(voieN()===3)add({EXC:1,X:-1});else add({EXC:1,X:-1,P:1})}},
+ D14:{left(){add({X:-1})},right(){add({CG:v('P')>=2?2:1})},up(){const p=v('P');add({CG:p>=3?-2:-1});if(voieN()>=2)add({RUP:1})}},
+ D15:{left(){const dem=fl('PREUVES')===1||fl('VIDEO')||fl('ENREG');add({OP:1,P:-1});if(dem){add({JU:1});S.f.DEM=1}},
+      right(){const p=v('P');add({RUP:1,ET:-1,SE:p>=3?-1:0})},up(){add({X:-1,EXC:1});S.f.COMITE=1}},
+ D16:{left(){if(voieN()===3&&v('Ld')>=1)add({SE:1})},right(){add({Lj:1});if(v('X')<=3)add({EXC:-1})},up(){if(voieN()===3&&v('P')>=3)add({SE:-1})}}
+};
+function rep9(b){const bonus={1:1,2:0,3:-2}[voieN()];const r=v('CG')+v('SE')+b+bonus>=5?1:0;S.f.REP=r;if(!r)add({X:1})}
+
+/* Les fins (architecture, section 6). Les sauvetages par les liens ne modifient pas l'état : on calcule sur une copie. */
+function verdict(){
+  const se0=v('SE'),ju0=v('JU');
+  const se=(v('Ld')>=2&&se0<1)?1:se0, ju=(v('Ln')>=2&&ju0<1)?1:ju0;
+  const vals={CG:v('CG'),JU:ju,SE:se,ET:v('ET'),OP:v('OP')};const n=CPS.filter(c=>vals[c]<=0).length;
+  if(voieN()>=2&&v('RUP')>=2&&se<=1&&n>=2&&!fl('JTEMOIN'))return 'E';
+  if(v('EXC')>=2&&se>=1)return 'D';
+  if(!fl('REP')&&(n>=2||(n>=1&&se<=0)))return 'C';
+  if(fl('DEM')&&n<=1&&v('X')<=5&&v('P')>=1)return 'A';
+  return 'B';
+}
+/*RULES-END*/
+
+/* ---------- Fall of Democracy — les cartes (première écriture, Claude, 19 novembre 2026) ---------- */
+const G=(m,f)=>S&&S.g==='f'?f:m;
+const SAY=l=>`« ${l} »`;
+
+const WHO={
+  ward:{camp:['r','Républicaine'],n:'Evelyn Ward',l:'ta sénatrice',c:'#c9a35a',d:'Sénatrice républicaine, dans son deuxième mandat, ancienne procureure. Elle a voté avec son parti pendant quatre ans ; elle doute pour la première fois.'},
+  reese:{camp:['r','Républicain'],n:'Calvin Reese',l:'directeur de la communication',c:'#8f9bb0',d:'Brillant, infatigable, sûr de sa cause. C’est lui qui a apporté le classeur rouge.'},
+  jonah:{camp:['t','Pro-Trump'],n:'Jonah Mercer',l:'ton frère',c:'#c0563f',d:'29 ans, électricien. Il a perdu son travail pendant la pandémie et passé l’automne à regarder des vidéos sur l’élection volée.'},
+  daniel:{camp:['n','Neutre (police)'],n:'Daniel',l:'policier du Capitole',c:'#5f7fb8',d:'35 ans, policier du Capitole depuis neuf ans. Il garde l’entrée de ton bâtiment ; à force de cafés à l’aube, vous êtes devenus amis.'},
+  nora:{camp:['n','Non partisane'],n:'Nora',l:'ton amie d’enfance',c:'#9d7bb0',d:'34 ans, juriste au bureau du Parlementaire, qui conseille le Sénat sur la procédure. Elle sait, au mot près, ce que la procédure permet.'},
+  bell:{camp:['d','Démocrate'],n:'Marcus Bell',l:'sénateur démocrate',c:'#2f5fb3',d:'58 ans, sénateur démocrate, ancien procureur comme Ward. Dix ans face à elle à la commission judiciaire : ils se respectent et ne votent jamais pareil. Il est prêt à tout pour que le 6 janvier ne recommence pas.'},
+  maya:{camp:['n','Presse'],n:'Maya Torres',l:'journaliste',c:'#7fa59a',d:'Journaliste politique. Elle connaît ton numéro depuis des années et ne l’utilise que quand c’est grave.'},
+  vane:{camp:['r','Camp Trump'],n:'Lucas Vane',l:'conseiller à la Maison-Blanche',c:'#6e6e78',d:'Conseiller juridique à la Maison-Blanche. Il parle doucement et ne menace jamais.'}
+};
+const LIEUX={
+  coordination:['La salle de coordination','Là où l’on essaie de savoir qui commande la sécurité de la ville.'],
+  annexe:['L’annexe','Une salle sans nom près de la Maison-Blanche, où se réunit l’« autorité de continuité ».'],
+  bureau:['Le bureau de la sénatrice','Au Sénat, de l’autre côté de la rue du Capitole. Des drapeaux, des classeurs, une télévision allumée en permanence.'],
+  foule:['Le rassemblement','Près de la Maison-Blanche, des dizaines de milliers de personnes venues de tout le pays.'],
+  terrasse:['La terrasse ouest','Le côté du Capitole où l’on monte les tribunes des investitures. Le 6 janvier, la foule y fait face à la police.'],
+  couloir:['Les couloirs du Capitole','Du marbre, des portes de bois, des bureaux qui ferment à clé.'],
+  salle:['La salle barricadée','Une petite salle du Capitole, la porte bloquée par un bureau, où des élus se sont réfugiés.'],
+  studio:['En direct','Le téléphone, la voix de Maya, et des millions de gens qui écoutent.'],
+  nuit:['Washington, la nuit','La ville après l’assaut : couvre-feu, lumières des patrouilles.'],
+  motel:['Un motel de Virginie','Là où Jonah se cache.'],
+  cafe:['Un café désert','Le seul endroit où Nora accepte de parler.'],
+  capitole:['Le Capitole','Le siège du Congrès. Le 20 janvier, on y prête serment.'],
+  grilles:['Les grilles','Les clôtures dressées autour du Capitole après le 6 janvier.']
+};
+const PLACE_L={coordination:'Salle de coordination',annexe:'Une annexe sans nom',bureau:'Bureau de la sénatrice',foule:'Au téléphone avec Jonah, au rassemblement',terrasse:'Terrasse ouest du Capitole',couloir:'Couloirs du Capitole',salle:'Une salle barricadée',studio:'Au téléphone, en direct',nuit:'Washington',motel:'Au téléphone avec Jonah, réfugié dans un motel',cafe:'Un café',capitole:'Le Capitole',grilles:'Devant les grilles'};
+const VOIES={1:'Les institutions tiennent encore',2:'Le pays se déchire',3:'Le pouvoir bascule'};
+const vo=()=>S.f.VOIE;
+const dehors=()=>!!S.f.DEHORS;
+
+/* le fil des soucis : en mots, jamais en chiffres */
+const excCmd=()=>vo()!==3&&!!S.d.D13&&S.d.D13!=='left';
+const TIENT={police:'la police du Capitole, pour le Congrès',gardemb:'la Garde, sur ordre de la Maison-Blanche',exception:'le commandement d’exception du Congrès',comite:'le comité d’union',continuite:'les soldats de l’autorité de continuité',fideles:'la Garde fidèle à la Maison-Blanche'};
+function tientAvant(){
+  if(vo()===3)return 'continuite';
+  if(S.f.COMITE)return 'comite';
+  if(excCmd())return 'exception';
+  if(vo()===2&&!S.seen.D14)return 'gardemb';
+  return 'police';
+}
+function tient20(){
+  const e=verdict();
+  if(e==='E')return vo()===3?'continuite':'fideles';
+  if(S.f.COMITE&&vo()!==3)return 'comite';
+  if(e==='D'||excCmd())return 'exception';
+  return 'police';
+}
+const posteD=()=>['fideles','continuite'].includes(tient20())?'derrière le périmètre, face aux grilles':'devant les grilles';
+function tient(){return TIENT[(C[Math.min(idx,C.length-1)]||{}).date==='20 janvier'?tient20():tientAvant()]}
+function fin20(){
+  const e=verdict();
+  if(S.f.COMITE&&vo()!==3)return ['achevé sous la garde du comité d’union','Cette nuit, sous la protection du comité d’union, le Congrès a achevé le décompte : la victoire de Biden est confirmée.'];
+  if(vo()===3||e==='C'||e==='E')return ['achevé par une partie du Congrès, contesté','Cette nuit, le Congrès a achevé le décompte sans les élus qui le contestent, et reconnu la victoire de Biden. La Maison-Blanche sortante refuse ce résultat.'];
+  const d=S.d.D14;
+  return ['achevé, victoire de Biden confirmée',d==='left'?'Ce matin, le Sénat a fini par rejeter la contestation, et le Congrès a achevé le décompte : la victoire de Biden est confirmée.':d==='up'?'Ce matin, la Chambre a refusé de suivre le Sénat, et le Congrès a achevé le décompte : la victoire de Biden est confirmée.':'Ce matin, le Congrès a achevé le décompte : la victoire de Biden est confirmée.'];
+}
+function decompte(){
+  if((C[Math.min(idx,C.length-1)]||{}).date==='20 janvier')return fin20()[0];
+  const d=S.d.D14;
+  if(S.f.COMITE&&vo()!==3)return 'sous la garde du comité d’union';
+  if(vo()!==3&&d==='right')return 'il s’achèvera le 20 au matin';
+  if(vo()!==3&&d==='up')return 'en attente de la Chambre';
+  if(vo()!==3&&(d==='left'||S.seen.D14))return 'en attente du vote du Sénat';
+  return S.f.REP?'bloqué par les contestations':'interrompu depuis le 6 janvier';
+}
+function fil(){
+  const s=S.seen,o=[];
+  if(S.d.D16)return o;
+  const c=C[Math.min(idx,C.length-1)];
+  // le compte à rebours, vu par Eli
+  if(!s.CH2){
+    if(s.PORTE2&&!s.D8)o.push(dehors()?'Ward enfermée':'On frappe à la porte');
+    else if(s.BASCULE&&!s.D8)o.push('Intrusion dans le Capitole');
+    else if(s.S4&&!s.BASCULE)o.push('Foule sur les marches');
+    else if(s.DANIEL&&!s.S4)o.push('Barrières forcées');
+  }else{
+    const j=20-parseInt(c.date||'6',10);
+    o.push(c.date==='19 janvier'?'Treize heures avant la fin du mandat':c.id==='AUBE'?'Six heures avant la fin du mandat':j>0?`J-${j} avant la fin du mandat`:(s.MIDI?'Midi : fin du mandat':'Une minute avant la fin du mandat'));
+    o.push('Décompte : '+decompte());
+    if(S.seen.VOIE)o.push('Qui tient les grilles : '+tient());
+  }
+  if(s.JONAH&&!s.D5)o.push('Jonah dans la foule');
+  if(s.NORA&&!s.D5)o.push('Nora et les coffrets');
+  if(s.REESE&&!s.D7)o.push('Le classeur rouge');
+  if(s.S11&&!s.D11)o.push('Jonah recherché');
+  if(S.v.EXC>=1)o.push('Les pouvoirs d’exception');
+  if(!s.CH2)o.push('La certification');
+  return o;
+}
+
+
+/* une décision : trois options, chacune avec son amorce (lb), sa réplique (line), sa réaction et son effet (RULE) */
+function DEC(id,o){const out={};for(const d of ['left','right','up']){const x=o[d];out[d]={lb:val(x.lb),line:val(x.line),react:x.react,fx(){RULE[id][d]();S.d[id]=d}}}return out}
+
+const C=[
+/* ===================== CHAPITRE 1 — LA LIGNE ROUGE ===================== */
+{id:'OUV',ch:1,type:'pass',place:'capitole',time:'Avant',text:()=>[
+ `⟦H⟧Novembre 2020. Joe Biden, démocrate, bat le président sortant Donald Trump, républicain : sept millions de voix d’avance et 306 grands électeurs contre 232. Ces délégués des États élisent le président.`,
+ `⟦H⟧Trump refuse sa défaite, mais aucun recours n’établit de fraude capable d’inverser le résultat. Le 6 janvier, à 13 h, les deux chambres du Congrès, la Chambre des représentants et le Sénat, se réunissent au Capitole, à Washington, pour compter officiellement les votes des grands électeurs.`,
+ `<b>Ce qui se joue :</b> le pouvoir revient-il au vainqueur, ou le perdant le garde-t-il ?`,
+ `<i>Eli, Ward et leurs proches sont fictifs. « Archives » retrace l’assaut réel. L’assaut suit l’histoire réelle jusqu’à la mise à l’abri des élus, vers 14 h 15. Ensuite, la suite est inventée, et tes choix depuis le matin décident si le pouvoir change de mains.</i>`]},
+{id:'WARD',ch:1,type:'pres',who:'ward',place:'bureau',time:'11 h 30',text:()=>[
+ `Le bureau de la sénatrice sent le café froid et la moquette neuve. Sur la télévision, sans le son, une foule agite des drapeaux près de la Maison-Blanche.`,
+ `Tu es Eli Mercer, 34 ans, ${G('conseiller principal','conseillère principale')} de la sénatrice Evelyn Ward. Tu écris ses discours, et tu lui dis ce que les autres n’osent pas lui dire.`,
+ `Ward, 61 ans, est républicaine, du parti de Trump. Cette ancienne procureure lui est restée loyale pendant quatre ans, mais ce matin, debout à la fenêtre, elle fait tourner son alliance autour de son doigt, parce qu’elle doute. Des collègues attendent sa décision, dont le sénateur Hal Brody.`,
+ `Ton frère Jonah est dans la foule de Trump. Nora, ton amie d’enfance, travaille au Sénat. Daniel, le policier qui garde ton bâtiment, est devenu un ami.`]},
+{id:'REESE',ch:1,type:'pres',who:'reese',place:'bureau',time:'11 h 40',text:()=>[
+ `Calvin Reese, le directeur de la communication de Ward, repose devant toi le classeur rouge qu’il t’a fait lire ce matin, si épais qu’il tient debout tout seul. Il tapote la couverture du doigt. « Tout est là. »`,
+ `Selon lui, ces pages prouvent que le vote a été truqué dans un État décisif : des chiffres suspects, le récit d’un scrutateur qui parle de bulletins comptés deux fois, une vidéo de caisses sorties de sous une table.`,
+ `Tu l’as lu deux fois sans trouver de faille. Reese veut que Ward signe la contestation de cet État : sans la signature d’un sénateur, le Congrès n’en débattra pas.`,
+ `En repartant, il t’ouvre son dossier partagé : « Cet après-midi, transfère tout ça aux chaînes, mes échanges avec l’État compris. »`]},
+{id:'D1',ch:1,type:'dec',hinge:true,who:'ward',place:'bureau',time:'11 h 50',text:()=>[
+ `⟦H⟧Cet après-midi, le Congrès compte les votes État par État. Pour qu’une contestation soit débattue, il faut la signature d’au moins un représentant et d’un sénateur.`,
+ `Pour l’État visé ce matin, un représentant a signé. Il ne manque qu’un sénateur : Ward. Sa signature suffirait à interrompre le décompte pour forcer un débat. Signer ne suffit pas à annuler les votes de l’État.`,
+ `Ward pose ses lunettes sur le classeur rouge. Son téléphone vibre contre le bois du bureau : un texto de Marcus Bell, sénateur démocrate, son adversaire de toujours à la commission judiciaire. « Evelyn, si tu signes, je ne pourrai plus te défendre. »`,
+ `Elle lève les yeux vers toi. « Tu l’as lu, Eli. Je signe, ou pas ? »`,
+ `Que fais-tu ?`,
+ `Tu peux lui conseiller de signer : le camp de Trump gagne du temps, et son parti saluera son courage.`,
+ `Tu peux lui conseiller de refuser : la victoire de Biden avance, mais son parti la traitera de traîtresse. Hal Brody et deux autres attendent son choix pour faire de même.`,
+ `Tu peux lui conseiller de signer en exigeant dix jours d’examen : sa signature ouvrira quand même le débat, même si personne ne donne suite à sa réserve.`],
+ choices:()=>DEC('D1',{
+  left:{lb:'Signer et ralentir le vote',line:'Le dossier tient, sénatrice : vous devez signer.',react:`Ward relit la dernière page, prend son stylo et signe. Reese sourit. Le téléphone sonne aussitôt : deux collègues veulent savoir s’ils peuvent signer aussi.`},
+  right:{lb:'Refuser de signer, laisser le décompte continuer',line:'Ne signez pas, ce n’est pas à nous de trancher.',react:`Ward referme le classeur. Reese quitte la pièce sans un mot. Dans le couloir, un collègue dit assez fort pour être entendu qu’elle « s’est dégonflée ».`},
+  up:{lb:'Signer et demander dix jours d’examen',line:'Signez, mais exigez un examen en dix jours.',react:`Ward ajoute une phrase à la main, puis signe. Reese hausse les épaules : l’important, c’est la signature. En ligne, la phrase ajoutée disparaît ; reste le nom de Ward parmi les contestataires.`}})},
+
+{id:'JONAH',ch:1,type:'pres',who:'jonah',place:'foule',time:'12 h 10',text:()=>[
+ `Ton téléphone vibre dans ta poche : Jonah. Derrière sa voix, un grondement de foule, des haut-parleurs, des klaxons.`,
+ `Ton frère a 29 ans. Électricien, il a perdu son travail pendant la pandémie et passé l’automne devant des vidéos qui affirment que l’élection a été volée. Il a fait quatorze heures de route pour le rassemblement pro-Trump, près de la Maison-Blanche.`,
+ `« Eli ! On marche vers le Capitole, tous ensemble. Il faut que les élus contestent les votes. Les gens comptent sur vous, au Sénat. »`]},
+{id:'D2',ch:1,type:'dec',who:'jonah',place:'foule',time:'12 h 15',text:()=>[
+ `Tu t’écartes vers la fenêtre du bureau, le téléphone collé à l’oreille. Dans l’appareil, des milliers de pas, un chant repris en chœur. Jonah halète : il marche vite, au milieu de ceux qui crient que l’élection a été volée.`,
+ `« Tu es avec nous, oui ou non ? »`,
+ `Que fais-tu ?`,
+ `Tu peux lui demander de quitter la foule et de te rejoindre au bureau, au risque qu’il se sente lâché.`,
+ `Tu peux l’encourager à aller au bout : il croira que tu soutiens la marche.`,
+ `Tu peux lui faire promettre de rester derrière les barrières, sans savoir s’il tiendra parole.`],
+ choices:()=>DEC('D2',{
+  left:{lb:'Le sortir de la foule',line:'Viens au bureau, qu’on parle seul à seul.',react:`« Tu veux m’éloigner de tout ça. » Il hésite, puis promet de passer après. Derrière toi, Ward te cherche du regard : elle attend que tu reviennes à la table.`},
+  right:{lb:'Le pousser à aller au bout',line:'Tiens bon, Jonah, on ne lâchera rien.',react:`Quand Jonah crie ta phrase, les gens autour de lui la reprennent en chœur, puis l’acclament. « Tu vois ? Même ${G('mon frère','ma sœur')} est avec nous ! » Il raccroche avant que tu ajoutes un mot.`},
+  up:{lb:'Lui faire respecter les barrières',line:'Manifeste si tu veux, mais promets-moi de ne franchir aucune barrière.',react:`« Tu parles comme eux, mais d’accord, je reste derrière les barrières. » Il raccroche, et tu ne sais pas s’il le pensait.`}})},
+
+{id:'DANIEL',ch:1,type:'pres',who:'daniel',place:'bureau',time:'12 h 53',text:()=>[
+ `⟦H⟧Vers 12 h 53, des manifestants forcent les premières barrières de police, à l’ouest du Capitole.`,
+ `Daniel, 35 ans, est policier du Capitole. Il garde l’entrée de ton bâtiment depuis six ans ; à force de cafés partagés à l’aube, vous êtes devenus amis. Tu es au bureau de Ward quand il t’appelle en courant : tu entends son souffle, des cris, le fracas d’une barrière renversée.`,
+ `« Eli, des manifestants ont forcé les barrières près du rond-point, à l’ouest du Capitole, et on manque de renforts. Préviens les employés du Sénat : qu’ils restent dans leurs bureaux. »`]},
+{id:'D3',ch:1,type:'dec',hinge:true,who:'ward',place:'bureau',time:'13 h 00',text:()=>[
+ `⟦H⟧À 13 h, le Congrès ouvre la séance de décompte des votes des grands électeurs.`,
+ `Sur la télévision du bureau, la foule déborde une rangée de barrières métalliques. Un policier recule, puis disparaît sous les drapeaux. Tu rappelles Jonah et tu tombes sur sa messagerie.`,
+ `Ward s’est levée, le combiné du téléphone fixe déjà dans la main. « Eli, qu’est-ce qu’on fait ? »`,
+ `Que fais-tu ?`,
+ `Tu peux lui conseiller d’exiger l’arrêt de la séance : la foule obtiendrait ce qu’elle réclame.`,
+ `Tu peux courir chercher Jonah dans la rue, et laisser Ward seule.`,
+ `Tu peux faire alerter tout le Sénat sans arrêter le décompte.`],
+ choices:()=>DEC('D3',{
+  left:{lb:'Exiger l’arrêt du décompte',line:'Demandez le report : on ne vote pas sous la menace.',react:`Ward relaie l’idée à ses collègues. Le mot « report » circule dans le Sénat, puis en sort. Dehors, quelqu’un le lit sur son téléphone et le crie : le Congrès recule.`},
+  right:{lb:'Courir chercher Jonah',line:'Je descends chercher mon frère : couvrez-moi une heure.',react:`Ward te regarde partir sans rien dire. Le tunnel sous la rue, l’escalier, puis le froid qui te saisit au visage : tu cours vers la foule, ton badge du Sénat enfoui dans ta poche.`},
+  up:{lb:'Alerter, garder la séance',line:'Alertez toutes les équipes, mais la séance doit continuer.',react:`Tu transmets l’appel de Daniel aux bureaux du couloir. Ward appelle la police du Capitole. Vous ne demandez pas l’arrêt de la séance.`}})},
+
+{id:'S4',ch:1,type:'scene',who:'maya',place:()=>dehors()?'terrasse':'bureau',time:'13 h 40',text:()=>[
+ dehors()?`Sur la terrasse ouest, tu joues des coudes dans une marée de casquettes rouges. Des grenades lacrymogènes sifflent au-dessus des têtes ; tes yeux brûlent. La foule a envahi les marches. Aucune trace de Jonah. Tu lèves ton téléphone et tu filmes la mêlée au pied des marches.`:`Au bureau de Ward, la télévision montre les marches ouest du Capitole, noires de monde. Quelqu’un a monté le son : des sirènes, des chants, un bruit de verre brisé.`,
+ `Sur les réseaux, un extrait de vingt secondes fait scandale : des policiers frappent un homme à terre. Sans le début de la scène, on croit que la police a attaqué des manifestants pacifiques. Jonah n’apparaît pas dans cet extrait. Autour du Capitole, la colère monte.`,
+ `${dehors()?'En revoyant ce que tu viens de filmer, tu vois':'Daniel t’a envoyé la vidéo complète. Sur ton écran, on voit'} l’homme jeter d’abord une barrière sur un policier. Et juste à côté de lui, casquette rouge, le visage tordu par les cris${dehors()?', que tu n’avais pas reconnu dans la cohue':''} : Jonah.${S.d.D2==='up'?' Lui qui t’avait promis de rester derrière les barrières.':''}`,
+ `Ton téléphone sonne. Maya Torres, journaliste politique que tu connais depuis des années : ${dehors()?'« Un confrère t’a vu filmer au pied des marches. Tu nous envoies tes images ? »':'« On me dit que la police a fait circuler la vidéo complète dans les bureaux du Sénat. Tu l’as ? Tu nous l’envoies ? »'}`]},
+{id:'D4',ch:1,type:'dec',who:'maya',place:()=>dehors()?'terrasse':'bureau',time:'13 h 45',text:()=>[
+ `Tu regardes la vidéo une deuxième fois. La barrière qui vole, le policier qui tombe, puis la riposte que tout le pays a vue. Et Jonah, bien reconnaissable, au premier rang. Au bout du fil, Maya attend ; tu l’entends taper sur son clavier.`,
+ `Que fais-tu ?`,
+ `Tu peux lui envoyer la vidéo entière : elle montre ce qui précède les coups, mais Jonah y est reconnaissable.`,
+ `Tu peux dire à Maya que l’extrait montre bien la scène, sans lui envoyer la vidéo entière : Jonah reste hors champ, mais on continuera de croire que la police a frappé la première.`,
+ `Tu peux garder les images pour plus tard, le temps de tout vérifier, pendant que la fausse version continue de tourner.`],
+ choices:()=>DEC('D4',{
+  left:{lb:'Montrer la vérité, Jonah compris',line:'Voici tout ce que montrent les images, sans coupure.',react:`La vidéo complète arrête la rumeur en vingt minutes, mais elle montre aussi Jonah. Daniel t’écrit un seul mot, « Merci », et Jonah ne répond plus.`},
+  right:{lb:'Couvrir Jonah, laisser le mensonge',line:'Je vous confirme l’extrait : c’est bien ce qui s’est passé.',react:`L’extrait qui protège Jonah est aussi celui qui accuse la police, et il passe en boucle. Maya cite « une source au Sénat » ; Daniel devine laquelle, et il ne t’appelle plus.`},
+  up:{lb:'Garder les images pour plus tard',line:'Je garde les images tant que je n’ai pas tout vérifié.',react:`Tu ranges la vidéo. Pendant ce temps, la version trompeuse continue de tourner, et la colère avec elle. Mais les images sont à toi : elles pourront servir plus tard.`}})},
+
+{id:'NORA',ch:1,type:'pres',who:'nora',place:()=>dehors()?'terrasse':'couloir',time:'14 h 10',text:()=>[
+ `${dehors()?'Sur la terrasse ouest, ton téléphone vibre dans ta poche.':'Tu suis Ward dans le tunnel qui mène au Capitole quand ton téléphone vibre.'} Un message s’affiche, puis un autre, tapés trop vite. Nora, ton amie d’enfance, est juriste : elle conseille le Sénat sur les règles de séance. Elle est quelque part dans les couloirs du Capitole.`,
+ `« Deux stagiaires sont avec moi. J’ai les coffrets qui contiennent les certificats des votes des États, ceux qu’on compte aujourd’hui. Il faut évacuer. J’entends du monde dans l’escalier. »`]},
+{id:'D5',ch:1,type:'dec',hinge:true,who:()=>dehors()?'daniel':'nora',place:()=>dehors()?'terrasse':'couloir',time:'14 h 15',text:()=>dehors()?[
+ `Sur la terrasse ouest, la police du Capitole recule sous les coups. Daniel est au sol, le casque arraché, et ne se relève pas. À quelques mètres, Jonah saigne du front et cherche une sortie dans la bousculade.`,
+ `⟦H⟧Vers 14 h 15, la mise à l’abri des élus commence ; des employés du Sénat mettent les coffrets des certificats en sécurité.`,
+ `Tu ne peux être qu’à un seul endroit.`,
+ `Que fais-tu ?`,
+ `Tu peux te jeter vers Daniel : sans secours, il pourrait ne pas se relever.`,
+ `Tu peux attraper Jonah et le sortir de là : il échapperait peut-être à la prison, et il s’en souviendra.`,
+ `Tu peux tout filmer : personne ne t’en remerciera aujourd’hui, mais ces images pourraient un jour tout prouver.`]:[
+ `Vous sortez du tunnel au Capitole, où Ward devait siéger. Dans les couloirs, des policiers poussent les élus vers les escaliers. Ward te fait signe de la suivre. Au bout du couloir, des pas lourds montent vers l’étage où Nora attend avec les coffrets. Ton téléphone sonne : Jonah. Il est entré avec la foule par une fenêtre brisée, et il est perdu quelque part dans le bâtiment.`,
+ `⟦H⟧Vers 14 h 15, la mise à l’abri des élus commence ; des employés du Sénat mettent les coffrets en sécurité.`,
+ `<i>Nora et cette scène sont inventées.</i>`,
+ `Que fais-tu ?`,
+ `Tu peux courir aider Nora à porter les coffrets du décompte et à mettre ses deux stagiaires à l’abri, pendant que des pas montent l’escalier.`,
+ `Tu peux guider Jonah vers une sortie : perdu là-dedans, il risque la prison, et il s’en souviendra.`,
+ `Tu peux rester près de Ward, pour garder sa confiance au moment où tout se décide.`],
+ choices:()=>dehors()?DEC('D5',{
+  left:{lb:'Sauver Daniel',line:'Daniel, je suis là : ne bouge pas, j’appelle les secours.',react:`Tu tires Daniel à l’abri d’un échafaudage et tu fais signe aux secours. Il serre ta main sans parler. Quand tu te retournes, Jonah a disparu.`},
+  right:{lb:'Sauver Jonah',line:'Jonah, prends ma main, on sort d’ici maintenant.',react:`Tu tires ton frère hors de la bousculade jusqu’à la rue. Il pleure de colère, et derrière vous, Daniel est toujours au sol. Tu ne sauras jamais qui l’a relevé.`},
+  up:{lb:'Filmer pour prouver',line:'Quelqu’un doit montrer ce qui se passe ici.',react:`Tu filmes tout : Daniel au sol, les visages, Jonah dans la foule. Personne ne t’en remerciera aujourd’hui, mais ces images existent.`}})
+ :DEC('D5',{
+  left:{lb:'Sauver Nora et les coffrets',line:'Reste avec les stagiaires, j’arrive.',react:`Tu cours par l’escalier de service jusqu’à Nora et, ensemble, vous portez les coffrets, les deux stagiaires sur vos talons, jusqu’à un bureau qui ferme à clé. Des cris montent dans l’escalier, mais la porte tient. Nora reprend son souffle : « Je te revaudrai ça. »`},
+  right:{lb:'Sauver Jonah',line:'Jonah, sors par où tu es entré et ne touche à rien.',react:`Tu guides ton frère au téléphone jusqu’à une sortie. Nora cesse de répondre. Bien plus tard, elle écrit seulement : « On est vivants. Les coffrets aussi. On les a portés sans toi. »`},
+  up:{lb:'Rester avec Ward',line:'Je reste avec vous, sénatrice, je ne vous lâche pas.',react:`Tu suis Ward vers la salle sécurisée, et elle ne l’oubliera pas. Nora t’écrira plus tard qu’elle a sauvé les coffrets sans toi, avec ses deux stagiaires, en attendant une réponse qui n’est jamais venue.`}})},
+
+{id:'BASCULE',ch:1,type:'pass',place:()=>dehors()?'terrasse':'couloir',time:'14 h 20',text:()=>[
+ `⟦H⟧Vers 14 h 13, des assaillants brisent une fenêtre de l’aile du Sénat et entrent dans le Capitole.`,
+ dehors()?`${S.f.JSORTI?'Depuis la rue où tu as entraîné Jonah':'Depuis la terrasse ouest'}, tu vois la foule s’engouffrer par la brèche, des hommes se hisser par une fenêtre brisée. Un drapeau passe de main en main au-dessus des têtes. L’assaut ne se limite plus aux marches.`:`${({left:'Enfermé'+G('','e')+' avec Nora et les coffrets, tu entends tout à travers la porte.',right:'Le téléphone à l’oreille, tu cours derrière Ward vers l’abri.',up:'Tu cours derrière Ward vers l’abri.'})[S.d.D5]||''} Derrière les portes fermées, les alarmes hurlent. Dans les couloirs de marbre, des portes claquent, des pas courent. Les intrus se répandent vers la rotonde, la grande salle ronde au centre du Capitole. Ils cherchent les élus.`]},
+{id:'PORTE1',ch:1,type:'pass',place:()=>dehors()?'terrasse':'couloir',time:'14 h 30',text:()=>dehors()?[
+ S.f.JSORTI?`Sur le trottoir, Jonah tremble à côté de toi, ta veste sur les épaules. Il regarde la brèche sans rien dire, une main sur la plaie de son front.`:`Tu cherches la casquette rouge de Jonah dans la marée humaine. Il y a des centaines de casquettes rouges. Aucune n’est la sienne.`]:[
+ `À l’étage du dessous, des intrus martèlent les portes et crient des noms d’élus, un par un, comme on appelle quelqu’un pour le dîner. Ils les cherchent.`]},
+{id:'PORTE2',ch:1,type:'pass',place:()=>dehors()?'terrasse':'salle',time:'14 h 40',text:()=>dehors()?[
+ `Ton téléphone vibre. Ward chuchote depuis la salle où des élus se sont réfugiés. Derrière sa voix, des coups sourds contre une porte de bois, et un homme qui hurle un nom.`]:[
+ `${({left:'Tu as rejoint Ward par l’escalier de service, après avoir mis Nora et les coffrets à l’abri.',right:'Tu as rejoint Ward après avoir guidé Jonah dehors.',up:'Tu es resté'+G('','e')+' près de Ward depuis l’évacuation.'})[S.d.D5]||''}`,
+ `Vous êtes enfermés dans une petite salle, la porte bloquée par un bureau renversé. Des élus sont assis par terre, dos au mur ; Reese s’y est glissé juste avant qu’on bloque la porte, et il s’accroupit près de la fenêtre. Des coups ébranlent le bois.${S.f.JSORTI?'':' Parmi les voix, de l’autre côté, il y en a une que tu reconnais : Jonah.'}`]},
+{id:'D6',ch:1,type:'dec',who:'ward',place:()=>dehors()?'terrasse':'salle',time:'14 h 45',text:()=>[
+ dehors()?`Ward est enfermée avec d’autres élus, de l’autre côté des murs que la foule assiège. Au téléphone, elle chuchote ; tu entends les coups reprendre contre leur porte. Autour de toi, la foule chante.`:`Contre le mur, Marcus Bell, le sénateur démocrate qui écrivait à Ward ce matin, tient la main d’une stagiaire qui tremble. Les coups reprennent. Ward se penche vers toi, la voix basse.`,
+ S.d.D1==='right'?`« Eli. Je condamne l’assaut, évidemment. Est-ce que je prends aussi position sur le résultat ? »`:`« Eli. Est-ce que je dois encore soutenir cette contestation ? »`,
+ `Que fais-tu ?`,
+ S.d.D1==='right'?`Tu peux lui conseiller de soutenir quand même la contestation : son camp lui pardonnerait son refus du matin.`:`Tu peux lui conseiller de maintenir sa signature : ses alliés prendraient un retrait en plein assaut pour un aveu de faiblesse.`,
+ `Tu peux lui conseiller de penser d’abord au personnel encore exposé, sans rien dire sur le résultat.`,
+ `Tu peux lui conseiller de condamner l’assaut et de défendre le résultat, devant ses collègues : il n’y aura pas de retour en arrière.`],
+ choices:()=>DEC('D6',{
+  left:{lb:()=>S.d.D1==='right'?'Rejoindre la contestation':'Maintenir la contestation',line:()=>S.d.D1==='right'?'Dénoncez l’assaut, mais soutenez l’objection.':'Ne cédez pas : céder maintenant, ce serait leur donner raison.',react:()=>S.d.D1==='right'?`Ward se redresse et annonce, assez fort pour être entendue, qu’elle soutiendra l’objection malgré son refus du matin. Deux collègues s’écartent d’elle en glissant le long du mur, sans un mot. Contre la porte, les coups continuent.`:`« Tu as raison : si je recule maintenant, je reculerai toujours. » Deux sénateurs s’écartent d’elle sans bruit, le dos contre le mur, et contre la porte, les coups continuent.`},
+  right:{lb:'Sauver le personnel d’abord',line:'Faites évacuer les employés, et ne dites rien sur le résultat.',react:`Ward fait signaler à la police les employés qui n’ont pas encore été mis à l’abri. Puis elle enregistre une vidéo de trente secondes : « Rentrez chez vous, dans la paix. » Elle ne dit rien de la certification. Les deux camps partagent la vidéo, chacun pour ses raisons.`},
+  up:{lb:'Condamner, défendre le vote',line:'Condamnez l’assaut et dites que vous défendrez le résultat.',react:()=>`${dehors()?'Au téléphone, tu entends Ward condamner l’assaut et promettre, devant ses collègues, de défendre le résultat. Plus tard, un message s’affiche :':'Ward se lève et le dit à voix basse, devant ses collègues accroupis, dont plusieurs hochent la tête. Plus tard, elle te serre le bras :'} ${S.d.D1==='right'?'« Tu avais vu juste ce matin. »':'« Merci de m’avoir arrêtée à temps. »'}`}})},
+
+{id:'S7',ch:1,type:'scene',who:'reese',place:()=>dehors()?'terrasse':'salle',time:'15 h 00',text:()=>[
+ `${dehors()?'Accroupi'+G('','e')+' derrière un échafaudage, près du Capitole':'Assis'+G('','e')+' par terre dans la salle barricadée'}, tu ouvres enfin les fichiers que Reese t’a demandé ce matin de transférer aux chaînes${dehors()?'':'. Il s’est réfugié avec vous et parle à des journalistes, son téléphone collé à l’oreille'}.`,
+ `Un échange du 14 décembre attire ton œil. Un responsable électoral de l’État visé écrit à Reese : le recomptage manuel est terminé.`,
+ `Les « bulletins comptés deux fois » du classeur rouge ? Des impressions annulées, mises de côté par le personnel, jamais ajoutées au total. Tu relis la phrase, et ta main se crispe sur le téléphone.`]},
+{id:'S7B',ch:1,type:'scene',who:'reese',place:()=>dehors()?'terrasse':'salle',time:'15 h 02',text:()=>[
+ `Et les caisses de la vidéo ? Des urnes scellées, rangées sous les yeux d’observateurs des deux partis. Trois tribunaux avaient déjà rejeté ces accusations.`,
+ `Reese a répondu : « Compris, on garde le classeur tel quel. » Il savait donc que le dossier ne tenait pas, et c’est pourtant ce classeur qu’il a posé devant Ward ce matin.`]},
+{id:'D7',ch:1,type:'dec',who:'reese',place:()=>dehors()?'terrasse':'salle',time:'15 h 05',text:()=>[
+ dehors()?`Ton téléphone sonne : Reese. Il a vu, dans le dossier partagé, que tu as ouvert ses messages. Sa voix est très calme, trop calme.`:`Reese s’est accroupi à côté de toi. Il lit par-dessus ton épaule ; son souffle sent le café. Il a vu ce que tu lisais.`,
+ S.d.D1==='right'?`« Eli, si ça sort, on dira que l’équipe d’Evelyn a monté ce dossier, et toi avec. Ne fais pas ça. »`:`« Eli, si ça sort, Evelyn est finie, et toi avec elle. Ne fais pas ça. »`,
+ `Que fais-tu ?`,
+ `Tu peux lui laisser jusqu’à ce soir pour avouer lui-même.`,
+ `Tu peux copier les messages pour pouvoir témoigner, et t’en faire un ennemi pour de bon.`,
+ `Tu peux lui promettre que le dossier ne sortira pas : tu protèges Ward, et tu deviens le complice de Reese.`],
+ choices:()=>DEC('D7',{
+  left:{lb:'Lui laisser une chance d’avouer',line:'Dis-le toi-même, Calvin : je te laisse jusqu’à ce soir.',react:()=>dehors()?`Au bout du fil, Reese se tait longtemps. « Tu ne sais pas ce que tu demandes. » Mais il ne raccroche pas.`:`Reese ne répond pas. Il range son téléphone, très lentement. « Tu ne sais pas ce que tu demandes. » Mais il n’efface rien.`},
+  right:{lb:'Garder les preuves du mensonge',line:'Je garde tout, et je témoignerai s’il le faut.',react:()=>dehors()?`Tu copies les messages sur ton propre téléphone. Au bout du fil, Reese souffle : « Alors on est morts tous les deux. »`:`Tu copies les messages sur ton propre téléphone. Reese s’assoit, la tête dans les mains. « Alors on est morts tous les deux. »`},
+  up:{lb:'Enterrer les preuves',line:'Personne ne verra ça, pour l’équipe et pour Evelyn.',react:()=>`Tu fermes le dossier. ${dehors()?'Au bout du fil, Reese laisse échapper un soupir de soulagement.':'Reese te serre l’épaule, soulagé.'} Tu sais maintenant ce que tu protèges. Et il sait que tu le sais.`}})},
+
+{id:'D8',ch:1,type:'dec',hinge:true,who:'maya',place:'studio',time:'15 h 30',text:()=>[
+ `${dehors()?'Tu t’es abrité'+G('','e')+' sous un porche, loin des sirènes.':'Tu t’isoles dans un coin de la salle barricadée.'} Ton téléphone sonne : Maya Torres, la journaliste ${S.d.D4==='left'?'à qui tu as donné la vidéo complète':'qui voulait tes images'}. Elle t’appelle en direct ; tu entends le générique de l’émission. Des millions de gens regardent le Capitole envahi.`,
+ `« Eli, ${S.d.D1==='right'?(S.d.D6==='left'?'la sénatrice a refusé de signer ce matin, puis elle a rejoint la contestation':'on dit que la sénatrice a refusé de signer ce matin'):(S.d.D6==='up'?'la sénatrice a signé ce matin. Des collègues disent qu’elle défend maintenant le résultat':'on a vu la sénatrice signer ce matin')}. Que va faire Evelyn Ward ? »`,
+ `Tout ce que tu diras sera pris pour la position de Ward, même si elle ne t’a rien demandé.`,
+ `Que fais-tu ?`,
+ `Tu peux appeler au calme sans te prononcer sur le résultat : chacun pourra interpréter tes mots à sa façon.`,
+ S.f.PREUVES===1?`Tu peux défendre le résultat et révéler que le dossier de fraude est faux : Reese ne te le pardonnera pas.`:`Tu peux défendre le résultat de l’élection, au nom de Ward, sans qu’elle t’y ait autorisé${G('','e')}.`,
+ `Tu peux déclarer, contre ce que tu viens de lire, que le pouvoir issu de ce vote n’est pas légitime : la foule t’entendra, et le mensonge de Reese sera couvert.`],
+ choices:()=>DEC('D8',{
+  left:{lb:'Calmer, sans trancher',line:'Que chacun rentre chez lui, pour que le Congrès puisse se réunir.',react:`Ta phrase est reprise partout, par tout le monde. Elle ne dit rien de ce que pense Ward. Ce soir, chacun l’aura comprise à sa façon.`},
+  right:{lb:()=>S.f.PREUVES===1?'Démentir le dossier en direct':'Défendre le vote en direct',line:()=>S.f.PREUVES===1?'Le résultat est légal, et le dossier de fraude est faux.':'Le résultat légal sera respecté, quoi qu’il en coûte.',react:()=>S.f.PREUVES===1?`Tu dis que le dossier est fabriqué ; Maya te fait répéter, et tu lui transmets les pièces pendant l’émission. Une heure plus tard, tout le pays connaît le dossier. Ward précise que tu parlais en ton nom.`:`Maya te remercie. Dans le bureau, Reese éteint la télévision. Ward ne t’avait pas autorisé${G('','e')} à parler en son nom, mais elle ne te contredit pas.`},
+  up:{lb:'Déclarer le pouvoir illégitime',line:'Tant que les doutes ne sont pas levés, ce pouvoir n’est pas légitime.',react:`Maya laisse passer un silence avant de demander : « Vous parlez au nom de la sénatrice ? » Tu ne réponds pas, mais dehors, la foule a entendu. Des élus de trois États t’appellent pour savoir qui est derrière toi.`}})},
+{id:'FIN1',ch:1,type:'pass',place:'nuit',time:'17 h',endCh:true,text:()=>[`Le soir tombe sur Washington. Une fumée âcre traîne encore sur la colline du Capitole, et les sirènes ne s’arrêtent plus.`]},
+
+/* ===================== CHAPITRE 2 — QUI GOUVERNE L'AMÉRIQUE ? ===================== */
+{id:'CH2',ch:2,type:'pass',place:'nuit',date:'6 janvier',time:'17 h 30',text:()=>({1:[`À Washington, la police a repris le Capitole avant la nuit. Dans les couloirs, des agents d’entretien balaient le verre et les débris de drapeaux. Les chefs des deux partis veulent reprendre la séance.`,`Le bâtiment est de nouveau accessible, mais le Congrès n’a pas fini de confirmer le résultat : plusieurs élus contestent encore les votes.`],2:[`À Washington, deux quartiers brûlent après l’assaut. Une odeur de pneu fondu flotte jusqu’au Sénat. Les élus ne savent pas s’ils pourront retourner siéger ce soir, et le résultat n’est toujours pas confirmé.`,`Dans les deux camps, des voix réclament des pouvoirs d’exception : des pouvoirs plus larges que ceux autorisés en temps normal.`],3:[`Un groupe d’élus s’allie pour refuser la validation du résultat après l’assaut. La Maison-Blanche sortante annonce qu’elle ne reconnaîtra pas un vote tenu dans ces conditions.`,`Même si le Congrès se réunit, le camp sortant ne reconnaîtra pas sa décision. Le transfert du pouvoir est en jeu.`]})[vo()]},
+{id:'D9',ch:2,type:'dec',hinge:true,who:'ward',place:'capitole',date:'6 janvier',time:'18 h',text:()=>[(S.f.DEHORS?'Le soir venu, tu as rejoint Ward au Capitole, tes vêtements encore imprégnés de gaz. ':'')+({1:`Au Capitole, les camions de la Garde nationale arrivent, phares allumés, et des soldats prennent position devant les portes. Leur déploiement permettrait de rouvrir ce soir les salles où siègent la Chambre et le Sénat.`,2:`La mairie de Washington a imposé un couvre-feu. Dans les couloirs du Sénat, des élus en manteau attendent devant les ascenseurs : beaucoup veulent des garanties de sécurité avant de revenir siéger.`,3:`Dans les couloirs du Sénat, les élus qui refusent le résultat font circuler une lettre : ils demandent de suspendre la séance tant que leurs accusations n’ont pas été examinées.`})[vo()],
+ `Nora te rejoint, encore en tenue de la journée, une trace de poussière sur la joue. ${dehors()?'Elle a mis les coffrets à l’abri avec ses deux stagiaires. ':''}${vo()===2?'« Le couvre-feu municipal est déjà en place. Si on reprend ce soir, il faudra en plus confier les accès du Capitole à la Garde nationale : c’est ce dispositif qui serait une première mesure d’exception. La victoire de Biden pourrait être confirmée avant l’aube. »':'« Si on reprend ce soir, la victoire de Biden peut être confirmée avant l’aube. Mais il faudra fermer la ville, sous la Garde nationale et un couvre-feu : une première mesure d’exception. »'}`,
+ `Ward te regarde, son manteau sur le bras. « Qu’est-ce que je défends devant mes collègues ? »`,
+ `Que fais-tu ?`,
+ vo()===2?`Tu peux lui conseiller de soutenir la reprise ce soir : le décompte pourrait aboutir, mais la Garde nationale prendrait le contrôle des accès au Capitole.`:`Tu peux lui conseiller de soutenir la reprise ce soir, sous couvre-feu : le vote peut aboutir, au prix d’une ville fermée.`,
+ `Tu peux lui conseiller de voter la suspension : personne ne votera sous la menace, et le camp sortant gagnera du temps.`,
+ `Tu peux lui conseiller de proposer un accord entre les deux partis pour reprendre demain, sans nouvelles contestations, sans savoir s’il tiendra.`],
+ choices:()=>DEC('D9',{
+  left:{lb:()=>vo()===2?'Tenter la reprise ce soir, sous la Garde':'Tenter la reprise ce soir, sous couvre-feu',line:'Reprenez ce soir, sous la Garde et portes fermées s’il le faut.',react:`Ward soutient la reprise. ${vo()===2?'La Garde nationale prend le contrôle des accès au Capitole ; le couvre-feu municipal reste en vigueur.':'On ferme le périmètre, la Garde se déploie autour du Capitole, un couvre-feu tombe sur la ville.'} Nora murmure : « C’est la bonne décision, mais c’est une première mesure d’exception, et il faudra se souvenir de la défaire. »`},
+  right:{lb:'Voter la suspension de la séance',line:'Pas ce soir : on ne certifie pas dans les gaz lacrymogènes.',react:`Ward vote la suspension. Reese est déjà au téléphone avec les chaînes : « Le Sénat refuse de certifier sous la menace. »`},
+  up:{lb:'Un accord pour demain',line:'Un accord entre les deux partis : on reprend demain, sans nouvelles objections.',react:`Ward passe la soirée au téléphone, une main sur le front. Son accord tient en une phrase : plus aucune objection, reprise demain à midi. Certains collègues l’acceptent aussitôt, d’autres raccrochent sans répondre.`}})},
+{id:'REP',ch:2,type:'pass',place:()=>S.f.REP?'capitole':'nuit',date:'6 janvier',time:'21 h',text:()=>S.f.REP?[
+ `Tu suis Ward au Capitole, où la séance reprend. Depuis le fond de la salle, tu regardes les élus retrouver leurs sièges entre des vitres brisées et des portes défoncées.${S.d.D9==='up'?' L’accord de Ward n’a pas tenu : les chefs des groupes rappellent les élus ce soir.':S.d.D9==='right'?' La suspension n’a pas réuni assez de voix.':''}`,
+ `Reprendre ne suffit pas à confirmer le résultat. Chaque nouvelle contestation force un débat, et les élus qui refusent le résultat en annoncent d’autres.`]:[
+ `Au bureau de Ward, la télévision tourne en boucle. Les élus ne retournent pas siéger ce soir : le décompte reste interrompu, sans date de reprise.${vo()===3&&S.d.D9!=='right'?' La coalition a retenu ses élus loin du Capitole : sans eux, le quorum n’est pas atteint.':''}${S.d.D9==='left'?' Le Capitole reste fermé et le couvre-feu s’applique : dans les rues vides, seuls passent les camions de la Garde.':''}`,
+ `Nora, assise à côté de toi, à voix basse : « Le mandat finit le 20 à midi. Sans vainqueur reconnu, des règles de succession désignent qui gouverne provisoirement. Les deux camps contesteraient leur application. »`]},
+{id:'VOIE',ch:2,type:'scene',who:'ward',place:()=>({1:'capitole',2:'nuit',3:'bureau'})[vo()],date:'7 janvier',time:'9 h',text:()=>({1:[`Le lendemain matin, Ward t’a chargé${G('','e')} de compter les sénateurs prêts à voter ${S.f.REP?'pour terminer le décompte':'pour reprendre la séance'}. Tu passes de bureau en bureau, un bloc-notes à la main. « Les hésitants te parleront plus librement qu’à moi, t’a-t-elle dit. J’ai besoin de savoir sur qui compter. » Il ne s’agit pas de recompter l’élection.`,`Reese prépare une « commission », un groupe chargé d’examiner les accusations de fraude. Son projet peut encore retarder la confirmation du résultat.`],2:[`La mairie maintient le couvre-feu. Au Sénat, les élus qui contestent le résultat se félicitent que la Garde nationale obéisse à la Maison-Blanche plutôt qu’au Congrès.`,S.f.REP?`Les élus sont revenus hier soir sans achever le décompte. Ce matin, sur ordre de la Maison-Blanche, la Garde a pris les accès du Capitole et les empêche d’y retourner ; la police du Capitole a dû s’effacer. Ward te veut joignable jour et nuit.`:`Ce matin, sur ordre de la Maison-Blanche, la Garde a pris les accès du Capitole ; la police du Capitole a dû s’effacer. Tant que la Garde les tient, la reprise du décompte reste incertaine. Ward te veut joignable jour et nuit.`],3:[`Ward t’envoie la représenter dans une annexe près de la Maison-Blanche : ton badge t’y ouvre une salle sans fenêtre, des tables pliantes, des drapeaux appuyés contre le mur. Le pouvoir sortant y a créé l’« autorité de continuité » : un groupe chargé de le maintenir au pouvoir après la fin du mandat.`,`Tu y entres comme ${G('un conseiller','une conseillère')}, sans droit de décision. « Écoute, et dis-moi ce qu’ils préparent », t’a dit Ward. Des juristes préparent les lettres qui donneraient à ce groupe l’appui d’élus.`]})[vo()]},
+{id:'VANE',ch:2,type:'pres',who:'vane',place:()=>({1:'bureau',2:'coordination',3:'annexe'})[vo()],date:'8 janvier',time:'10 h',text:()=>({1:[`Au bureau de Ward, Nora barre chaque jour perdu sur un calendrier de papier. Le Congrès ${S.f.REP?'cherche à achever le':'prépare la reprise du'} décompte qui doit confirmer le résultat.`,`Le téléphone sonne. Tu mets l’appel sur haut-parleur, devant Ward et Reese : Lucas Vane, juriste à la Maison-Blanche. Il veut retarder le vote de dix jours pour qu’une « commission » examine les accusations.`],2:[`Dans la salle de coordination, des cartes de la ville couvrent les murs. La Garde nationale tient les accès du Capitole, sur ordre de la Maison-Blanche, et interdit le retour des élus. La police du Capitole, écartée, se dit prête à les escorter si on la laisse faire.`,`Tant que la Garde tient les accès, ${S.f.REP?'aucune nouvelle séance ne peut se tenir':'le décompte ne peut pas reprendre'}. Lucas Vane, juriste à la Maison-Blanche, t’appelle : il propose une commission chargée d’examiner les accusations de fraude, et un décret qui interdirait les manifestations dans la ville.`],3:[`Dans l’annexe, des collaborateurs de l’autorité de continuité rédigent les textes qui permettraient au pouvoir sortant de rester en place. On n’entend que les claviers et la ventilation.`,`Lucas Vane, juriste à la Maison-Blanche, s’assied en face de toi et pose une page blanche sur la table : la lettre par laquelle Ward reconnaîtrait cette autorité. « Vous la connaissez mieux que moi. Écrivez-la. »`]})[vo()]},
+{id:'D10',ch:2,type:'dec',who:'vane',place:()=>({1:'bureau',2:'coordination',3:'annexe'})[vo()],date:'8 janvier',time:'10 h 10',text:()=>({1:[`Vane parle doucement, sans jamais hausser le ton. Reese, assis au bord du bureau, promet que la commission calmera la rue. Ward fixe la fenêtre : dix jours de commission, ce sont dix jours de plus sans confirmation de la victoire de Biden.`,`« Dix jours pour regarder les accusations. Qu’est-ce que la sénatrice risque à accepter ? »`,`Que fais-tu ?`,`Tu peux soutenir ce délai au nom de Ward : la rue se calmera peut-être, et le résultat attendra.`,`Tu peux enregistrer Vane pendant qu’il parle, sans rien accepter : sa demande sera gardée mot pour mot.`,`Tu peux refuser le délai : tu ne bloques pas le décompte pour cette commission, mais des objections restent à trancher, et la Maison-Blanche s’en souviendra.`],2:[`${S.v.Ld>=1?'Daniel':'Un policier du Capitole'} t’a dit au téléphone, la voix éteinte : « La Garde nous a écartés des accès. On attend. » Au bout du fil, Vane attend ta réponse.`,`« Avec ce décret, la Maison-Blanche fera lever les barrages de la Garde, et les élus pourront revenir. Sans lui, personne ne revient. »`,`Que fais-tu ?`,`Tu peux soutenir le décret au nom de Ward : les manifestations seraient interdites dans toute la ville.`,`Tu peux enregistrer Vane pendant qu’il parle, sans rien accepter : sa demande sera gardée mot pour mot.`,`Tu peux rejeter le décret : la Garde gardera ses barrages.`],3:[`Le stylo de Vane est posé en travers de la page. Reese, debout derrière lui, la désigne du menton : « Si son nom n’est pas sur la lettre, ils décideront sans elle. »`,`Vane te regarde : « Ward peut nous rejoindre maintenant. Après, il sera trop tard. »`,`Que fais-tu ?`,`Tu peux écrire la lettre toi-même, au nom de Ward, sans la consulter : son nom sera derrière le pouvoir sortant.`,`Tu peux poser ton téléphone sur la table et enregistrer Vane, en laissant la page blanche.`,`Tu peux repousser la page : Ward ne signera pas, et ta place ici disparaîtra.`]})[vo()],
+ choices:()=>DEC('D10',({
+ 1:{left:{lb:'Accepter dix jours de doute',line:'Je soutiens la commission, parce que nous devons dissiper les doutes.',react:`Vane te remercie et cite le soutien de Ward dans un communiqué. Reese se félicite du délai obtenu. Avec la voix de Ward, la commission a la majorité au Sénat : les chefs des deux chambres annoncent que le vote final n’aura pas lieu avant le 18 janvier. Nora entoure la date sur son calendrier, sans un mot.`},
+    right:{lb:'Enregistrer Vane',line:'Je vous enregistre, pour rapporter exactement votre demande.',react:`Vane marque une pause, puis répète son offre, mot pour mot. L’enregistrement garde ses paroles. Ward te reproche d’avoir enregistré un conseiller de la Maison-Blanche : si l’enregistrement sort, on dira qu’elle négociait en secret.`},
+    up:{lb:'Refuser : finir le vote',line:'Non, le Congrès doit terminer son travail.',react:`Vane met fin à l’appel sans hausser le ton. Ward fait prévenir les collègues hésitants : ils devront assumer ensemble la reprise.`}},
+ 2:{left:{lb:'Soutenir le décret anti-manifs',line:'La sénatrice soutient votre décret, parce qu’il faut protéger la reprise.',react:`Vane met le nom de Ward dans sa déclaration. La Garde garde pourtant ses barrages tant que le décret n’est pas signé : aucun élu ne revient.`},
+    right:{lb:'Enregistrer la pression',line:'Je vais enregistrer votre demande et ses conditions.',react:`Vane reformule lentement la commission et le décret. Tu gardes ses paroles. Ward s’inquiète d’être associée à une conversation désormais enregistrée.`},
+    up:{lb:'Rejeter le décret',line:'Pas de décret : la Garde doit obéir au Congrès.',react:`Vane répond qu’il trouvera d’autres soutiens. Ward transmet ton refus aux responsables du Congrès, mais les deux téléphones continuent de sonner.`}},
+ 3:{left:{lb:'Écrire la lettre du pouvoir sortant',line:'Donnez-moi la page, je l’écris moi-même.',react:`Tu écris au nom de Ward, sans l’avoir consultée, et les mots viennent trop facilement. Vane relit, hoche la tête, et annonce que le nom de Ward figurera dans la prochaine déclaration. Ward l’apprend par la radio ; elle ne dément pas, pour ne pas avouer qu’on a parlé à sa place. Reese te fait une place à la table centrale.`},
+    right:{lb:'Enregistrer sa demande',line:'Dites-moi ce que vous voulez : j’enregistre, pour ne rien trahir.',react:`Vane expose calmement sa demande devant le téléphone posé sur la table. Tu repars avec l’enregistrement, et la page toujours blanche. Ward te reproche d’avoir enregistré un conseiller de la Maison-Blanche : si l’enregistrement sort, on dira qu’elle négociait en secret.`},
+    up:{lb:'Laisser la page blanche',line:'Je n’écrirai pas ça, et Ward ne signera pas.',react:`Vane plie la page en deux, sans un mot, et la range dans sa serviette. Reese détourne les yeux. Quand tu regagnes le couloir, la chaise qu’on te réservait à la table centrale a déjà disparu.`}}})[vo()])},
+
+{id:'S11',ch:2,type:'scene',who:'jonah',place:'motel',date:'10 janvier',time:'23 h',text:()=>{const sorti=S.f.JSORTI?' « Le 6, tu m’as sorti de là. »':'';return ({
+ 1:[`Il est presque minuit quand Jonah t’appelle d’un motel de Virginie. Derrière lui, une télévision : les enquêteurs diffusent des photos de l’assaut. Sa casquette rouge est sur l’une d’elles.${S.d.D4==='left'?' L’image vient de ta vidéo.':''}`,
+    `Il jure qu’il voulait seulement trouver la sortie, puis il baisse la voix : il connaît des noms, et il sait ce qui se prépare pour le 20 janvier.${sorti}`],
+ 2:[`Il est presque minuit. Jonah t’envoie deux captures d’écran. La première : l’avis des enquêteurs qui le recherchent.${S.d.D4==='left'?' L’image vient de ta vidéo.':''} La seconde : la liste d’un groupe qui traque les « collabos », ceux qui ont, selon eux, lâché le mouvement, comme Jonah, parti du Capitole avant les autres. Son nom est sur les deux.`,
+    `Puis il t’appelle. Une sirène passe sous ses fenêtres ; il se tait, puis reprend : il a entendu parler d’une mobilisation pour le 20 janvier.${sorti}`],
+ 3:[`Il est presque minuit. Jonah chuchote, comme s’il craignait qu’on l’écoute. Un message circule : si la coalition garde le pouvoir, les assaillants ne seront pas poursuivis. Mais la photo de Jonah figure sur un avis de recherche.${S.d.D4==='left'?' Elle vient de ta vidéo.':''}`,
+    `« Ton nom est dans leurs bureaux. Tu peux savoir si c’est vrai. » Il connaît des hommes qui préparent le 20 janvier.${sorti}`]})[vo()]}},
+{id:'D11',ch:2,type:'dec',hinge:true,who:'jonah',place:'motel',date:'10 janvier',time:'23 h 10',text:()=>[
+ `Tu entends Jonah marcher de long en large dans la chambre du motel. Les ressorts d’un lit grincent quand il s’assoit. Il a entendu des hommes parler d’empêcher le transfert du pouvoir le 20. Sans son témoignage, les enquêteurs n’auront pas ces informations.`,
+ ({1:`« Tu peux encore m’aider, Eli. Mais ne me demande pas de trahir les autres. »`,2:`« Les enquêteurs me cherchent, et ce groupe m’a déjà mis sur sa liste. Si je parle, ils ne me lâcheront plus. »`,3:`« Ils promettent que les assaillants ne seront pas poursuivis. Est-ce que je peux les croire ? »`})[vo()],
+ `Que fais-tu ?`,
+ `Tu peux le cacher chez toi : tu protèges ton frère, au risque de te mettre en cause.`,
+ `Tu peux le pousser à se rendre aux enquêteurs : il répondra de ce qu’il a fait, et vous ne serez peut-être plus jamais proches.`,
+ `Tu peux lui demander de témoigner sur ce qui se prépare pour le 20 : il ne le fera que s’il te fait encore confiance.`],
+ choices:()=>{const dette=()=>S.f.JSORTI&&S.v.Lj<2?'« Tu m’as sorti de la foule, le 6. Je te dois bien ça. » ':'';
+  const fin20=' Les enquêteurs prennent ses déclarations. Jonah te demande de ne plus en parler au téléphone.';
+  const remercie=' Ward, elle, te remercie : un frère en fuite, dans son équipe, c’était le scandale assuré.';
+  return DEC('D11',({
+ 1:{left:{lb:'Le cacher chez toi',line:'Viens chez moi, tu ne resteras pas seul ce soir.',react:`Jonah frappe chez toi à trois heures du matin, capuche baissée, un sac de sport à l’épaule. En lui ouvrant la porte, tu caches un homme recherché, et cet homme est ton frère. Il s’endort tout habillé sur le canapé.`},
+    right:{lb:'Le pousser à se rendre',line:'Je veux que tu te rendes, avec un avocat.',react:`Jonah te supplie de changer d’avis, puis accepte d’écouter. Le lendemain, il se présente aux enquêteurs. Quelque chose s’est cassé entre vous.${remercie}`},
+    up:{lb:'Lui demander de témoigner',line:'Raconte ce que tu sais, et je viendrai avec toi.',react:()=>S.f.JTEMOIN?`${dette()}Jonah se tait longtemps, puis te demande de l’accompagner. Il raconte aux enquêteurs ce qu’il a entendu lui-même.${fin20}`:`Jonah souffle que les gens dont il parle sont les seuls à ne pas l’avoir abandonné. Il raccroche avant de donner un nom.`}},
+ 2:{left:{lb:'Le cacher chez toi',line:'Je te cache chez moi, et on décidera ensuite.',react:`Jonah accepte, en te reprochant de n’offrir aucune solution durable. Tu lui fais un lit à l’abri des regards ; la peur entre avec lui dans l’appartement.`},
+    right:{lb:'Le pousser à se rendre',line:'Rends-toi aux enquêteurs, et je t’accompagne.',react:`Jonah hurle que tu choisis une institution qu’il ne reconnaît plus. Il finit par se présenter aux enquêteurs. Cette rupture-là ne se réparera pas facilement.${remercie}`},
+    up:{lb:'Lui demander de témoigner',line:'Raconte les préparatifs du 20, et je viendrai avec toi.',react:()=>S.f.JTEMOIN?`${dette()}Jonah accepte de dire ce qu’il a entendu lui-même, à condition que les enquêteurs protègent sa famille.${fin20}`:`Un long silence, puis le grincement du lit. « Pourquoi je te ferais encore confiance, Eli ? » Il raccroche avant d’avoir donné un seul nom, et quand tu rappelles, tu tombes sur sa messagerie.`}},
+ 3:{left:{lb:'Le cacher chez toi',line:'Je te cache chez moi, mais n’accepte aucune de leurs promesses.',react:`Jonah vient dormir chez toi. Il est soulagé d’avoir une porte fermée, mais la coalition continue de parler en son nom sans qu’il la contredise.`},
+    right:{lb:'Le pousser à se rendre',line:'Rends-toi, avant tout accord avec eux.',react:`Jonah t’accuse de ne plus comprendre le monde qui naît. Il se présente quand même aux enquêteurs. Ceux qui lui promettaient l’impunité cessent de répondre à ses appels.${remercie}`},
+    up:{lb:'Lui demander de témoigner',line:'Témoigne sur ce qui se prépare, et je viendrai avec toi.',react:()=>S.f.JTEMOIN?`${dette()}Jonah accepte de décrire les réunions où il était et ce qu’il y a entendu. Pour la première fois, il ne t’appelle plus pour demander ta protection, mais pour t’offrir son aide.${fin20}`:`Jonah répond que tu fréquentes désormais les gens que tu devrais craindre. Il refuse de te dire ce qu’il sait.`}}})[vo()])}},
+
+{id:'S12',ch:2,type:'scene',who:'nora',place:'cafe',date:'12 janvier',time:'8 h',text:()=>({1:[`Au café, Nora tient sa tasse à deux mains sans boire. Elle ouvre un carnet à spirale. Le 6 janvier, pendant l’évacuation, elle a entendu au téléphone le général Brandt, l’officier qui préparait l’envoi des renforts militaires.`,`Il disait attendre des instructions avant de les envoyer. Nora a noté ses mots, mais elle ignore de qui devaient venir ces instructions.`],2:[`Au café, Nora pose son carnet ouvert entre les tasses. Elle te montre les heures des appels entendus le 6 janvier : le général Brandt, l’officier qui préparait l’envoi des renforts, disait attendre des instructions.`,`Une unité chargée de protéger le Capitole a ensuite reçu un ordre contraire. Le carnet ne dit pas qui l’a donné.`],3:[`Ton badge t’ouvre encore l’annexe. Un dossier sans signature y circule : l’équipe de Vane y présente le retard des renforts du 6 janvier comme nécessaire au retour au calme.`,`Tu en parles à Nora, dans un café désert. Elle n’a jamais vu ce dossier. Mais ce jour-là, elle a entendu au téléphone le général Brandt, l’officier qui préparait l’envoi des renforts.`]})[vo()]},
+{id:'S12B',ch:2,type:'scene',who:'nora',place:'cafe',date:'12 janvier',time:'8 h 05',text:()=>{const moitie=S.v.Ln>=1?'':' Elle ne te montre que la moitié de ses notes : depuis le 6 janvier, elle ne te fait plus tout à fait confiance.';return ({
+ 1:[`Le Congrès tente de se remettre au travail. Si Nora parle trop vite, on criera à l’accusation. Si elle se tait, ceux qui ont tardé pourront se défausser.`,`Elle tourne le carnet vers toi.${moitie}`],
+ 2:[`À la télévision du café, deux porte-parole se contredisent. Nora détourne les yeux de l’écran. « Si je parle, chacun prendra la phrase qui l’arrange. Si je me tais, ils raconteront ce qu’ils veulent. »`,`Elle tourne le carnet vers toi.${moitie}`],
+ 3:[`Nora a noté aussitôt ce que disait Brandt : il « attendait des instructions d’ailleurs ». « Ne me demande pas de confirmer ce que je ne sais pas. »`,`Elle tourne le carnet vers toi.${moitie}`]})[vo()]}},
+{id:'D12',ch:2,type:'dec',who:'nora',place:'cafe',date:'12 janvier',time:'8 h 15',text:()=>[
+ `Le café est presque vide, et derrière le comptoir, la machine à expresso siffle. Nora pose la main à plat sur le carnet. Ce qu’elle a entendu sur le retard des renforts est vrai, mais ne dit pas qui a donné les ordres.`,
+ ({1:`« Ce que j’ai entendu est vrai. Ce que ça prouve, je ne le sais pas. »`,2:`« Je n’ai qu’une partie des faits. Mais cette partie, je l’ai entendue. »`,3:`« Ils ont déjà une version officielle. Je n’y reconnais pas mes mots. »`})[vo()],
+ `Que fais-tu ?`,
+ `Tu peux la pousser à publier ses notes${S.f.PREUVES===1?', et y joindre les courriels de Reese que tu as copiés le 6':''} : son nom risque de circuler, même si son récit ne dit pas qui a donné l’ordre.`,
+ `Tu peux l’aider à garder ses notes pour elle : Nora est protégée, mais personne ne demandera de comptes à Brandt.`,
+ `Tu peux lui proposer de les confier à un juge, sans publication immédiate${S.v.Ln>=1?'':' ; si elle en garde une partie, le juge risque de ne rien pouvoir conclure'}.`],
+ choices:()=>{const dem=t=>(!S.t.dem12&&S.d.D12==='left'&&S.f.PREUVES===1&&S.t.demAvant)?t+` Tu y ajoutes les courriels du 14 décembre que tu as copiés le 6, déjà transmis à Maya : un autre mensonge du 6 janvier, celui du classeur rouge.`:S.t.dem12?t+(S.d.D12==='left'?(S.f.PREUVES===1?` Tu y ajoutes les courriels du 14 décembre que tu as copiés le 6 : un autre mensonge du 6 janvier, celui du classeur rouge, où Reese savait le dossier faux.`:` Reese, à qui tu avais laissé le 6 une chance d’avouer, a fini par te remettre ses messages du 14 décembre ; tu les ajoutes à la publication : le classeur rouge était faux.`):` Reese a fini par remettre à Nora le fil de messages du 14 décembre ; elle le joint à sa déposition. Quand la pièce devient publique, Maya en publie le contenu.`):t;
+  const P=(a,b)=>()=>dem(S.t.plein12?a:b);
+  return DEC('D12',({
+ 1:{left:{lb:'Tout publier, exposer Nora',line:'Publions ton témoignage, avec tes réserves.',react:P(`Nora te montre ses notes complètes ; la presse rapporte fidèlement ce qu’elle a entendu. Brandt, qui a attendu des instructions au lieu d’envoyer les renforts, est relevé de son commandement le temps de l’enquête. Le nom de Nora finit par circuler ; elle est suspendue.`,`Les extraits incomplets donnent lieu à des lectures contradictoires. Nora est exposée sans que les pages manquantes puissent éclairer le récit.`)},
+    right:{lb:'Enterrer les notes',line:'Je veux te protéger. Gardons ces notes pour nous.',react:`Nora referme son carnet, soulagée sur le moment. Brandt reste à son poste. Le silence commence à lui peser plus que sa peur.`},
+    up:{lb:'Confier les notes à un juge',line:'Remets ces notes à un juge, pas aux journaux.',react:P(`Nora remet un témoignage complet à un juge fédéral. L’enquête sera lente, mais sa déposition existe.`,`Nora ne dépose que ce qu’elle accepte de dire. Le juge relève les manques sans pouvoir les combler.`)}},
+ 2:{left:{lb:'Tout publier, exposer Nora',line:'Publions tes notes, sans inventer le reste.',react:P(`Les notes complètes deviennent un point de repère au milieu des récits contradictoires. Brandt, qui a attendu des instructions au lieu d’envoyer les renforts, est relevé de son commandement le temps de l’enquête. Nora, reconnue comme la source, perd son anonymat et son poste.`,`Les passages incomplets sont cités par des camps opposés, pour des conclusions incompatibles. Nora est exposée sans pouvoir reprendre la main sur le récit.`)},
+    right:{lb:'Enterrer les notes',line:'Gardons ces notes hors du conflit.',react:`Nora range le carnet et te remercie. Au journal du soir, les deux porte-parole répètent leurs versions, et personne ne les contredit.`},
+    up:{lb:'Confier les notes à un juge',line:'Confions ton récit à la justice.',react:P(`Nora remet toutes ses notes à un juge. Une enquête ne mettra pas fin à la crise ce soir, mais elle ne porte plus seule ce qu’elle a entendu.`,`Nora dépose une version partielle et refuse de nommer un témoin qu’elle n’a pas consulté. Le juge accepte la déposition, en notant ses limites.`)}},
+ 3:{left:{lb:'Tout publier, exposer Nora',line:'Rendons public ce que tu as vraiment entendu.',react:P(`Tu publies ses notes complètes, avec leurs incertitudes. Le dossier sans signature devient contesté ; Brandt est écarté. Nora est mise à l’écart de son travail le jour même.`,`Tu n’as que des notes fragmentaires. Le lendemain, un démenti officiel les reprend point par point. Nora est exposée, son nom circule, et rien n’est démontré. Elle ne répond plus à tes messages.`)},
+    right:{lb:'Enterrer les notes',line:'Je veux te protéger. N’en parlons à personne.',react:`Nora referme son carnet et le glisse dans son sac, sans paraître rassurée. Elle laisse son café refroidir. À la télévision du comptoir, le récit officiel continue de circuler, intact.`},
+    up:{lb:'Confier les notes à un juge',line:'Déposons ton témoignage devant un juge.',react:P(`Nora remet ses notes complètes à un juge qui accepte de les enregistrer. Rien ne bascule tout de suite, mais le document existe hors de l’appareil de Vane.`,`Nora ne remet que ce qu’elle accepte de montrer, et garde le reste du carnet dans son sac. Le juge enregistre une déclaration incomplète, en notant ses limites d’une écriture serrée.`)}}})[vo()])}},
+
+{id:'S13',ch:2,type:'scene',who:()=>S.v.Ld>=1&&vo()<3?'daniel':'nora',place:()=>({1:'grilles',2:'coordination',3:'bureau'})[vo()],date:'15 janvier',time:'9 h',text:()=>({1:[`Devant les grilles du Capitole, des ouvriers tendent des barbelés sur les clôtures. Tu lis sur ton téléphone le projet du sénateur démocrate Marcus Bell, soutenu par les deux partis : accès bloqués, surveillance des groupes du 6 janvier, manifestations interdites.`,S.v.Ld>=1?`Daniel t’explique au téléphone que ses collègues dorment peu et craignent un nouvel assaut.`:`Un policier en faction, les yeux cernés, te dit que ses collègues dorment peu et craignent un nouvel assaut.`,`Nora te montre une clause qui permet de prolonger ces restrictions sans limite. « Après, il sera trop tard pour retirer les mesures. »`],2:[`Tu accompagnes Ward dans la salle de coordination. ${S.v.Ld>=1?'Daniel':'Un officier'} vous montre l’ordre du jour : la Garde, sur ordre de la Maison-Blanche, tient toujours les accès et refoule les élus ; la police du Capitole n’a plus que l’intérieur.`,`Le sénateur démocrate Marcus Bell propose une loi d’urgence pour placer police et Garde sous un seul commandement, celui du Congrès, et limiter les rassemblements.`,`Au téléphone, Nora craint que ce commandement de crise ne garde ensuite la main. « Après, il sera trop tard pour retirer les mesures. »`],3:[`Au bureau de Ward, tu apprends que ce matin, devant l’entrée du Capitole, des soldats ont refoulé le sénateur démocrate Marcus Bell, carte d’élu à la main. Vane fait circuler des « mesures de continuité » : couvre-feu, rassemblements suspendus, Capitole sous contrôle.`,`Nora t’appelle : une clause permettrait à la Maison-Blanche de prolonger seule ces restrictions, sans nouveau vote. « Après, il sera trop tard pour les retirer. »`]})[vo()]},
+{id:'D13',ch:2,type:'dec',hinge:true,who:'ward',place:()=>({1:'bureau',2:'coordination',3:'bureau'})[vo()],date:'15 janvier',time:'9 h 15',text:()=>[...(S.v.EXC>=1?[`<b>Nora te le rappelle :</b> ${vo()===2?'le dispositif d’exception du 6 janvier est toujours en vigueur : la Garde tient encore les accès du Capitole.':'le couvre-feu du 6 janvier est toujours en vigueur.'} ${S.v.EXC>=2?'Deux mesures d’exception sont déjà en place.':'Une mesure d’exception est déjà en place.'} Une de plus, et il deviendra très difficile de revenir en arrière.`]:[]),...({1:[`De retour au bureau, Ward a posé le texte sur sa table de travail, au milieu des tasses vides. Elle te rappelle que Marcus Bell était barricadé avec elle le 6 janvier : il lui demande de voter ces restrictions pour éviter un nouvel assaut.`,`« Je peux obtenir une date de fin, mais ils réclament le droit de renouveler. »`,`Que fais-tu ?`,`Tu peux lui conseiller de refuser les pouvoirs d’exception et de protéger le Congrès avec les règles existantes.`,`Tu peux lui conseiller de voter le texte : des restrictions sans date de fin.`,`Tu peux lui conseiller d’exiger trente jours renouvelables : c’est les accepter quand même.`],2:[`Ward relit l’ordre de la Garde, puis le retourne face contre la table, comme si elle ne voulait plus le voir. Marcus Bell craint que la police et la Garde finissent par se tirer dessus.`,`« Si je refuse, la Garde de la Maison-Blanche gardera les accès. Si j’accepte, qui contrôlera ce commandement ? »`,`Que fais-tu ?`,`Tu peux lui conseiller de refuser la loi et d’exiger des ordres conformes au droit.`,`Tu peux lui conseiller de la voter : un seul commandement, et des rassemblements limités.`,`Tu peux lui conseiller d’exiger trente jours renouvelables : c’est l’accepter quand même.`],3:[`Ward regarde, par la porte entrouverte, les soldats qui gardent le couloir. La Maison-Blanche applique déjà une partie du dispositif sans vote du Congrès.`,`« Le Sénat vote ce soir. Je peux voter contre, voter pour, ou exiger une limite. Que ferais-tu ? »`,`Que fais-tu ?`,`Tu peux lui conseiller de voter contre : c’est contester le droit de la Maison-Blanche à imposer ces mesures.`,`Tu peux lui conseiller de voter pour : le dispositif aura l’appui de Ward.`,`Tu peux lui conseiller d’exiger trente jours : c’est le limiter, tout en le reconnaissant.`]})[vo()]],
+ choices:()=>DEC('D13',({
+ 1:{left:{lb:'Refuser les pouvoirs d’exception',line:'Protégeons le Congrès avec le droit ordinaire.',react:`Ward refuse le texte et réclame les moyens prévus par les règles existantes. Un nouvel incident éclate près des grilles ; ses adversaires l’en rendent aussitôt responsable.`},
+    right:{lb:'Voter les pouvoirs d’exception',line:'Votez-les, pour que le 6 janvier ne recommence pas.',react:()=>`Ward soutient le texte. La capitale se calme sous les restrictions. ${S.v.Ld>=1?'Daniel peut enfin rentrer dormir':'Les policiers peuvent enfin dormir'}, mais aucune date de retour à la normale n’est fixée.`},
+    up:{lb:'Pouvoirs d’exception pour trente jours',line:'Trente jours, et chaque renouvellement soumis au vote.',react:`Le texte est adopté pour trente jours ; chaque prolongation exigera un nouveau vote. La plupart des sénateurs votent pour. Nora montre la clause : elle ne limite pas le nombre de renouvellements.`}},
+ 2:{left:{lb:'Refuser les pouvoirs d’exception',line:'Pas d’exception : exigez des ordres conformes au droit.',react:`Ward s’oppose au texte et exige que la Garde rende les accès au Congrès. La crise reste visible ; plusieurs collègues l’accusent de préférer la procédure à la sécurité.`},
+    right:{lb:'Voter les pouvoirs d’exception',line:'Votez ces mesures, il faut éviter un nouvel affrontement.',react:`Le dispositif d’urgence est adopté dans la nuit. Au matin, les ordres sont clairs, les patrouilles circulent ensemble, et les rues se vident. Aux carrefours, les contrôles d’exception, eux, restent en place.`},
+    up:{lb:'Pouvoirs d’exception pour trente jours',line:'Trente jours, et chaque renouvellement soumis au vote.',react:`Ward obtient trente jours renouvelables et présente l’accord comme une protection contre les abus. Nora répond qu’on pourra renouveler tant que la peur dominera.`}},
+ 3:{left:{lb:'Refuser le coup de force',line:'Votez contre, ces pouvoirs ne viennent pas du Congrès.',react:`Ward annonce son opposition et demande sur quelle base constitutionnelle repose le dispositif. Vane la dénonce comme irresponsable. La tension monte encore.`},
+    right:{lb:'Couvrir le coup de force',line:'Votez pour, il faut empêcher l’effondrement.',react:`Ward soutient le dispositif. Vane présente son vote comme une preuve de légitimité. Des soldats contrôlent désormais l’accès des élus au bâtiment.`},
+    up:{lb:'Pouvoirs d’exception pour trente jours',line:'Trente jours, et chaque renouvellement soumis au vote.',react:`Vane accepte une première période de trente jours, mais refuse un nouveau vote pour chaque prolongation. Ward soutient quand même le texte. Nora te dit que cet appui reconnaît déjà le principe de l’exception.`}}})[vo()])},
+
+{id:'INST',ch:2,type:'pass',place:'capitole',date:'16 janvier',time:'Pendant ce temps',text:()=>{const v=S.v;return [
+ `Pendant ce temps, loin du bureau de Ward, le pays tient ou se défait.`,
+ v.JU>=2?(S.f.REP?`Un juge fédéral ordonne au Congrès de poursuivre le décompte. Les élus qui voulaient le suspendre font appel.`:`Un juge fédéral déclare la suspension illégale et ordonne de reprendre le décompte. Les élus qui la réclamaient font appel.`):v.JU<=0?`Un juge fédéral ordonne de reprendre le décompte. L’ordre reste sans effet : un juge ne commande ni la police ni l’armée.`:`Plusieurs recours restent devant les tribunaux. Aucun juge ne veut trancher avant le vote du Congrès.`,
+ v.CG>=2?`La Chambre des représentants refuse de suivre les sénateurs qui contestent : sans l’accord des deux chambres, aucun vote d’État ne peut être écarté.`:v.CG<=0?`La Chambre et le Sénat ne siègent plus ensemble : chacune se réunit de son côté et adopte des textes que l’autre ne reconnaît pas.`:`À la Chambre comme au Sénat, quelques voix séparent ceux qui défendent le résultat et ceux qui le contestent.`,
+ (v.SE>=2?(vo()===2?`La Garde nationale fait savoir qu’elle obéira au Congrès : elle lèvera bientôt ses barrages.`:`La police du Capitole et la Garde nationale obéissent au Congrès.`):v.SE<=0?`Deux commandants chargés de la sécurité obéissent à la Maison-Blanche plutôt qu’au Congrès.`:`Des commandants attendent de voir qui, du Congrès ou de la Maison-Blanche, l’emportera.`)+(v.ET>=2?` Les États maintiennent leurs résultats officiels.`:v.ET<=0?` Trois États transmettent au Congrès de nouveaux résultats qui contredisent ceux qu’ils avaient déjà envoyés.`:` Dans deux États, des élus veulent revoir les résultats officiels.`)]}},
+{id:'D14',ch:2,type:'dec',hinge:true,who:'ward',place:'bureau',date:'17 janvier',time:'22 h',text:()=>[
+ ({1:`Demain, le Sénat vote sur la dernière contestation, celle de l’État du classeur rouge, ${S.d.D1==='right'?'relancée par d’autres sénateurs que Ward':'que Ward a signée le 6 au matin'}. Écarter ses votes ne renverserait pas l’élection : Biden garderait la majorité. Mais le camp sortant exigerait aussitôt le même débat pour les autres États contestés, et le décompte pourrait ne pas s’achever avant le 20 janvier. S’il la rejette, le décompte peut s’achever et la victoire de Biden sera confirmée. S’il l’accepte, il faudra encore l’accord de la Chambre.`,2:`Sous la pression des deux partis, la Garde a levé ses barrages, et les élus peuvent de nouveau siéger, mais le décompte n’a pas repris. Demain, le Sénat vote sur la dernière contestation, celle de l’État du classeur rouge, ${S.d.D1==='right'?'relancée par d’autres sénateurs que Ward':'que Ward a signée le 6 au matin'}. Pour écarter ses votes, il faudrait aussi l’accord de la Chambre. Même alors, Biden garderait la majorité ; mais le camp sortant exigerait aussitôt le même débat pour les autres États contestés, et le décompte pourrait ne pas s’achever avant le 20 janvier. Sans décompte achevé, le 20 janvier peut arriver sans vainqueur reconnu.`,3:`Demain, le Sénat décide s’il reconnaît l’autorité de continuité. Le mandat expire dans trois jours : si le Sénat la reconnaît, le pouvoir sortant dira que les élus lui ont demandé de rester.`})[vo()],
+ `Il est dix heures du soir. Ward a éteint le plafonnier ; seule la lampe de bureau éclaire trois documents posés côte à côte. Elle se frotte les yeux. « Je ne sais plus si nous essayons de sauver le pays ou de gagner une guerre contre lui-même. Dis-moi ce que nous devons faire. »`,
+ `Que fais-tu ?`,
+ `Tu peux lui proposer une médiation : faire négocier les deux partis avant le vote, et gagner un jour.`,
+ vo()===3?`Tu peux lui conseiller de voter contre la reconnaissance de l’autorité de continuité : Ward refuserait de couvrir le maintien du pouvoir sortant.`:`Tu peux lui conseiller de voter contre la contestation, pour que les votes transmis par l’État restent dans le décompte.`,
+ vo()===3?`Tu peux lui conseiller de voter pour cette reconnaissance : le pouvoir sortant pourrait se réclamer de l’appui de Ward.`:`Tu peux lui conseiller de voter pour la contestation, afin de faire écarter ces votes.`],
+ choices:()=>DEC('D14',{
+  left:{lb:'Négocier encore',line:'Proposez une médiation, dans le cadre de la loi.',react:`Ward appelle Marcus Bell. Ensemble, ils réunissent six sénateurs des deux partis dans son bureau jusqu’à l’aube. Le vote est repoussé de vingt-quatre heures : rien n’est réglé, mais tout le monde respire.`},
+  right:{lb:()=>vo()===3?'Rejeter l’autorité de continuité':'Valider le vote de Biden',line:'Défendez le résultat : le pays a voté.',react:()=>S.t.p14>=2?`Le lendemain, ${vo()===3?'Ward vote contre la résolution':'Ward vote contre la contestation, donc pour le résultat'}, et quatre collègues avec elle. Hal Brody s’arrête devant toi : « Le 6 au matin, j’attendais de voir si elle signerait. Aujourd’hui, je vote avec elle. »`:`Le lendemain, ${vo()===3?'Ward vote contre la résolution':'Ward vote contre la contestation, donc pour le résultat'}, presque seule de son groupe. Hal Brody passe devant elle sans la regarder : tu n’as plus assez de crédit pour qu’ils la suivent.`},
+  up:{lb:()=>vo()===3?'Reconnaître l’autorité de continuité':'Bloquer le résultat',line:()=>vo()===3?'Reconnaissez cette autorité. Si vous cédez maintenant, tout aura été pour rien.':'Contestez. Si vous cédez maintenant, tout aura été pour rien.',react:()=>S.t.p14>=3?`Le lendemain, ${({1:'Ward vote pour l’objection',2:'Ward vote pour écarter les votes contestés',3:'Ward vote pour la résolution de continuité'})[vo()]}, et trois collègues avec elle, Hal Brody le premier. Leur vote donne l’avantage aux partisans de ${vo()===3?'l’autorité de continuité':'la contestation'}.`:`${({1:'ward vote pour l’objection',2:'ward vote pour écarter les votes contestés',3:'ward vote pour la résolution de continuité'})[vo()].replace('ward','Le lendemain, Ward')}. Même Hal Brody ne la suit pas : il garde les yeux sur son pupitre quand elle se tourne vers lui. Tu n’as plus assez de crédit pour qu’ils l’écoutent.`}})},
+
+{id:'D15',ch:2,type:'dec',hinge:true,who:'maya',place:'nuit',date:'19 janvier',time:'23 h',text:()=>{const couvre=vo()===2||S.d.D9==='left'||(vo()===3&&S.v.EXC>=1);return [
+ couvre?`23 h, couvre-feu. Les sirènes se répondent d’un quartier à l’autre, un hélicoptère balaie la rue de son projecteur, et un soldat contrôle tes papiers, la main sur son arme.`:`23 h. Des blindés tiennent les carrefours, des barrages entourent le Capitole, et dans les rues vides, on n’entend que tes pas. Demain midi, le mandat sortant prend fin.`,
+ S.f.JTEMOIN?`Près d’une station-service, des agents fédéraux font monter des hommes dans un fourgon. Maya te le confirme : les arrestations viennent du témoignage de Jonah. Le plan du 20 ne sortira pas de cette nuit.`:`Sous un pont, des hommes chargent des caisses dans des camionnettes. Tu reconnais deux visages du 6 janvier. Tu repenses à ce que Jonah a laissé entendre sur demain.`,
+ (vo()===3?{left:`La médiation de Ward n’a rien réglé : le Sénat n’a toujours pas voté. L’autorité de continuité compte ses soutiens sans l’attendre.`,right:`Le Sénat a refusé, de quelques voix, de reconnaître l’autorité de continuité, et Ward a voté contre elle. La Maison-Blanche répond que ce vote ne l’engage pas : l’autorité compte ses soutiens sans le Sénat.`,up:`Le Sénat a reconnu, de quelques voix, l’autorité de continuité, et Ward a voté pour elle. La Chambre refuse de suivre : l’autorité compte maintenant ses soutiens pour midi.`}:{left:`La médiation de Ward n’a rien réglé : le Sénat n’a toujours pas voté, et le décompte n’est pas fini.`,right:`Le Sénat a rejeté la contestation, et Ward a voté contre elle. Si rien ne l’arrête, le décompte s’achèvera demain matin, avant le serment.`,up:`Le Sénat a adopté la contestation, et Ward a voté pour elle. Pour que les votes de l’État soient écartés, il faut encore l’accord de la Chambre : le décompte l’attend, et elle doit trancher avant midi.`})[S.d.D14],
+ `Ward t’a laissé${G('','e')} libre de ta nuit : « Va là où ta voix pèsera le plus. »`,
+ `Trois endroits t’attendent cette nuit : le studio de Maya Torres, la journaliste ; l’hôtel où la coalition, les élus et les conseillers qui veulent garder le pouvoir sortant au-delà de midi, compte ses soutiens ; le sous-sol d’une église où les chefs des deux camps négocient.`,
+ `Que fais-tu ?`,
+ `Tu peux aller au studio de Maya et raconter en direct ce que tu sais${S.f.PREUVES===1||S.f.VIDEO||S.f.ENREG?', avec ce que tu as gardé : '+(()=>{const it=[];if(S.f.PREUVES===1)it.push('les messages de Reese');if(S.f.VIDEO)it.push('les images du 6 janvier');if(S.f.ENREG)it.push('l’enregistrement de Lucas Vane');return it.length>1?it.slice(0,-1).join(', ')+' et '+it[it.length-1]:it[0]})():', sans pièce nouvelle : seulement ce que tu as vu depuis le 6 janvier'} : Ward ne te le pardonnera pas.`,
+ `Tu peux aller à l’hôtel de la coalition et appeler pour elle élus et commandants. Elle veut que les grilles du Capitole restent fermées à midi, pour empêcher le serment : elle parie que, sans serment, personne n’osera chasser le pouvoir sortant.`,
+ `Tu peux aller à l’église et pousser les deux camps à signer le même texte avant midi : leur comité d’union garderait les pouvoirs d’exception « jusqu’au retour au calme ».${S.v.EXC>=1?' Ce serait une mesure d’exception de plus.':''}`]},
+ choices:()=>DEC('D15',{
+  left:{lb:'Révéler en direct ce que tu sais',line:'Je raconte tout, demain matin, en direct.',react:()=>{const it=[];if(S.f.PREUVES===1)it.push('les messages de Reese');if(S.f.VIDEO)it.push('les images du 6 janvier');if(S.f.ENREG)it.push('l’enregistrement de Lucas Vane');if(it.length)return `Au studio de Maya, tu prends place devant le micro. Tu viens avec ce que tu as gardé : ${it.length>1?it.slice(0,-1).join(', ')+' et '+it[it.length-1]:it[0]}. Maya diffuse tout à 7 heures. Cette fois, personne ne peut dire qu’il ne savait pas. Ward te retire tes accès à 7 h 05.`;return `Au studio de Maya, tu prends place devant le micro. Tu parles, mais tu n’apportes aucune pièce nouvelle : ta parole contre la leur. Ward te retire tes accès dans l’heure.`}},
+  right:{lb:'Aider la coalition à tenir',line:'Que les grilles restent fermées à midi : sans serment, personne n’osera vous chasser.',react:()=>S.t.p15>=3?`À l’hôtel de la coalition, on te confie la liste des commandants hésitants, et tu passes la nuit à les appeler. À 3 heures, l’un d’eux, un commandant de police, te demande quels ordres suivre à midi. Tu lui réponds : ceux de la Maison-Blanche.`:`À l’hôtel de la coalition, les couloirs sentent la moquette et le café réchauffé. On te confie quelques numéros ; personne ne te rappelle. Tu n’es plus sûr${G('','e')} que ta voix compte.`},
+  up:{lb:'Union sous pouvoirs d’exception',line:'Formez ensemble un comité d’union qui gardera les pouvoirs d’exception le temps que ça passe.',react:`Dans le sous-sol de l’église, tu tiens la porte fermée sur le froid et les sirènes. À 4 heures du matin, les chefs des deux camps signent un texte : un « comité d’union provisoire » gardera les pouvoirs d’exception jusqu’au retour au calme${vo()===3?'':', et le décompte s’achèvera sous sa protection'}. Il commandera les forces d’exception ; les unités de la Garde fidèles à la Maison-Blanche, elles, n’ont rien signé. Personne ne définit le calme.`}})},
+
+{id:'AUBE',ch:2,type:'pass',place:()=>vo()===3||S.f.REP?'capitole':'nuit',date:'20 janvier',time:'6 h',text:()=>{const e=verdict(),comite=S.f.COMITE&&vo()!==3,croupe=vo()===3||e==='C'||e==='E',d=S.d.D14;return [
+ `Six heures du matin, le 20 janvier. Tu n’as pas dormi. Sur ton téléphone, les alertes de la nuit défilent.`,
+ comite?`Le comité d’union a tenu parole : à l’aube, sous la protection des forces d’exception, le Congrès s’est réuni et a achevé le décompte. La victoire de Biden est confirmée.`:
+ croupe?`Vers 2 heures, le Congrès s’est réuni sous la protection de la police du Capitole, sans les élus qui contestent le résultat. À 4 heures, il a achevé le décompte et reconnu la victoire de Biden. ${vo()===3?'La Maison-Blanche sortante répond que ce vote ne vaut rien sans ses partisans, et prépare sa propre cérémonie pour midi.':'La Maison-Blanche sortante répond que ce vote ne vaut rien sans ses partisans, et appelle les unités qui lui sont fidèles à ne pas laisser passer le cortège.'}`:
+ d==='left'?`À 5 heures, après une nuit de négociation, le Sénat a fini par voter : il rejette la contestation. Le Congrès a aussitôt achevé le décompte. La victoire de Biden est confirmée.`:
+ d==='up'?`À 5 heures, la Chambre a refusé de suivre le Sénat : faute d’accord des deux chambres, les votes de l’État restent dans le décompte. Le Congrès l’a achevé dans la foulée. La victoire de Biden est confirmée.`:
+ `Comme prévu, le Congrès s’est réuni à l’aube et a achevé le décompte. La victoire de Biden est confirmée.`,
+ (()=>{const a=tientAvant(),b=tient20();
+  if(a==='continuite'&&b==='police')return `Cette nuit, les soldats de l’autorité de continuité ont quitté les grilles pour protéger la Maison-Blanche, où se prépare l’autre cérémonie. La police du Capitole a repris les grilles, pour le Congrès.`;
+  if(a==='continuite'&&b==='exception')return `Cette nuit, le Congrès a placé les soldats qui tiennent le Capitole sous le commandement d’exception qu’il a voté : c’est à lui qu’ils obéissent désormais.`;
+  if(b==='fideles')return `Cette nuit, sur ordre de la Maison-Blanche, des unités de la Garde ont repris position devant le Capitole et repoussé la police derrière le périmètre${a==='exception'?' : le commandement d’exception n’a pas pu les en empêcher':a==='comite'?' : le comité d’union n’a pas pu les en empêcher':''}.`;
+  if(a!==b&&b==='exception')return `Cette nuit, le commandement d’exception a pris les grilles : la police et la Garde sont sous ses ordres.`;
+  return ({police:`La police du Capitole tient toujours les grilles, pour le Congrès.`,exception:`Le commandement d’exception voté par le Congrès tient toujours les grilles : la police et la Garde sont sous ses ordres.`,comite:`Le comité d’union tient les grilles avec les forces d’exception. Les unités de la Garde restées fidèles à la Maison-Blanche n’ont rien signé, et il ne les commande pas.`,continuite:`Les soldats de l’autorité de continuité tiennent toujours les grilles.`})[b];})(),
+ `Il reste le serment, à midi, devant les grilles du Capitole.`].filter(Boolean)}},
+{id:'D16',ch:2,type:'dec',hinge:true,final:true,who:'daniel',place:'grilles',date:'20 janvier',time:'11 h 59',text:()=>[
+ vo()===3?`Midi moins une. Tu es devant les grilles du Capitole, où un serment se prépare. Le vent fait claquer les drapeaux sur l’estrade. La Maison-Blanche annonce une cérémonie concurrente : l’autorité de continuité refuse de quitter le pouvoir à midi.`:`Midi moins une. Sur les marches ouest, derrière les grilles, la cérémonie se prépare. Le vent fait claquer les drapeaux sur l’estrade. À midi, le mandat précédent se termine.${S.v.EXC>=1?' Les pouvoirs d’exception, eux, ne s’arrêtent pas à midi.':''}`,
+ S.f.COMITE&&vo()===3?`L’accord signé cette nuit à l’église a confié les pouvoirs d’exception au comité d’union. Il n’a pas obtenu le départ du pouvoir sortant.`:``,
+ ({police:`La police du Capitole tient les grilles, pour le Congrès. Mais ${vo()===3?'des soldats ralliés à l’autorité de continuité attendent dehors':'un commandant de la Garde attend dehors, sur ordre de la Maison-Blanche sortante'} : le chef de la police a fait garder les grilles fermées jusqu’à nouvel ordre, le temps de voir s’ils bougent.`,
+  exception:`Le commandement d’exception voté par le Congrès tient les grilles : la police et la Garde sont sous ses ordres, Daniel compris. Il a fait garder les grilles fermées jusqu’à nouvel ordre, et n’a pas encore dit s’il ouvrirait au cortège.`,
+  comite:`Le comité d’union tient les grilles avec les forces d’exception. Il a promis d’ouvrir au cortège, mais des unités de la Garde fidèles à la Maison-Blanche menacent dehors : pour l’instant, il fait garder les grilles fermées jusqu’à nouvel ordre.`,
+  fideles:`Les unités de la Garde fidèles à la Maison-Blanche tiennent les grilles extérieures. Leur commandant a ordonné à la police, repoussée derrière le périmètre, de garder fermée la grille intérieure : personne ne passe.`,
+  continuite:`Les soldats de l’autorité de continuité tiennent les grilles extérieures. Ils ont ordonné à la police du Capitole, qui ne garde plus que l’intérieur, de garder fermée la grille intérieure : personne ne passe.`})[tient20()],
+ S.v.Ld>=1?`${S.f.DEHORS?'Daniel a repris le travail malgré sa blessure du 6 janvier ; aujourd’hui, il est de service '+posteD():'Daniel est de service '+posteD()}. Il t’appelle, la voix serrée : « Eli. On m’ordonne de garder ma grille fermée, et le cortège du serment est juste derrière. J’obéis, ou j’ouvre ? »`:`Tu appelles Daniel${S.f.DEHORS?', qui a repris le travail malgré sa blessure du 6 janvier':''}, de service ${posteD()}. Il décroche, sèchement : on lui ordonne de garder sa grille fermée, et le cortège du serment attend derrière.`,
+ S.v.EXC>=1?(S.v.X>3?`Un message de Ward s’affiche : aucun retrait des mesures d’exception ne passera aujourd’hui.`:`Un message de Ward s’affiche : si tu le lui demandes maintenant, elle peut faire voter ce soir la levée ${S.f.COMITE?'des pouvoirs du comité d’union':S.d.D13&&S.d.D13!=='left'?'des restrictions votées le 15 janvier':vo()===2?'du dispositif de la Garde décidé le 6 janvier':'du couvre-feu du 6 janvier'}${S.v.EXC>=2?', pas des autres mesures':''}.`):``,
+ `C’est le dernier moment où ta voix compte.`,
+ `Que fais-tu ?`,
+ `Tu peux dire à Daniel de désobéir pour suivre la Constitution : ouvrir sa grille au cortège sans attendre l’ordre.`,
+ S.v.EXC>=1?(S.v.X>3?`Tu peux appeler Ward et exiger la fin des pouvoirs d’exception, même si elle t’a prévenu${G('','e')} que rien ne passera aujourd’hui.`:`Tu peux demander à Ward de faire lever cette mesure : elle n’obtiendra rien de plus, et pas avant ce soir.`):`Tu peux quitter les grilles pour l’hôpital, auprès des blessés du 6 janvier, pendant que le pays regarde le serment.`,
+ vo()===3?`Tu peux dire à Daniel d’obéir à ceux qui tiennent la ville : soutenir la Maison-Blanche sortante.`:`Tu peux lui dire d’obéir : garder sa grille fermée jusqu’à nouvel ordre.`].filter(Boolean),
+ choices:()=>DEC('D16',{
+  left:{lb:'Désobéir : ouvrir au cortège',line:'Suis la Constitution, Daniel : ouvre, même sans ordre.',react:()=>(vo()===3&&S.t.ld16>=1?(S.v.SE>=2?`Daniel le dit à son unité. Un à un, ils se tournent vers le Capitole, et les unités voisines les suivent.`:`Daniel le dit à son unité, qui le suit. Mais à l’autre bout de la ville, d’autres unités ont déjà choisi l’autre camp.`):vo()===3?`Au bout du fil, un silence, puis Daniel raccroche sans répondre. Depuis le 6 janvier, il ne te doit plus rien, et tu ne sais pas quels ordres il suivra.`:S.d.D15==='left'?`${S.t.ld16>=1?'Daniel souffle : « Compris. »':'Daniel raccroche sans répondre.'} Tu restes devant les grilles pendant que, de l’autre côté, Ward rejoint les élus : ton badge ne t’ouvre plus rien.`:`${S.t.ld16>=1?'Daniel souffle : « Compris. » Il raccroche.':'Daniel raccroche sans répondre : tu ne sais pas quels ordres il suivra.'} Tu rejoins Ward sur les marches. Il reste quelques secondes avant midi.`)+grilles16('left')},
+  right:{lb:()=>S.v.EXC>=1?(S.v.X>3?'Exiger la fin des pouvoirs d’exception':'Faire lever une mesure d’exception'):'Aller voir les blessés',line:()=>S.v.EXC>=1?(S.v.X>3?'Rendez les pouvoirs d’exception aujourd’hui, pas demain.':'Si vous ne pouvez lever qu’une mesure aujourd’hui, faites-le.'):'Je vais voir ceux que le 6 janvier a brisés.',react:()=>(()=>{
+   if(S.t.exc16===0)return `Tu quittes les grilles pour l’hôpital où sont encore soignés des blessés du 6 janvier.`;
+   if(S.t.x16>3)return `Ward te répond que le retrait ne passera pas aujourd’hui ; tu insistes, et elle raccroche.`;
+   return `Avant que midi sonne, Ward te rappelle : elle a obtenu l’appui de douze élus des deux partis. Le retrait d’une mesure sera voté ce soir. Derrière elle, tu entends la fanfare qui s’accorde.`})()+grilles16('right')},
+  up:{lb:()=>vo()===3?'Obéir au pouvoir de fait':'Obéir : attendre l’ordre',line:()=>vo()===3?'Obéis à ceux qui tiennent le pays, c’est fini.':'Obéis à ton ordre, Daniel, et attends.',react:()=>(vo()===3&&S.t.p16>=3?`Daniel ne répond pas. Derrière lui, tu entends son commandant annoncer que l’unité suivra les ordres de la Maison-Blanche. Ce que feront les autres, tu ne le sais pas.`:`Daniel souffle : « D’accord. J’attends. » Il raccroche.`)+grilles16('up')}})}
+,
+{id:'MIDI',ch:2,type:'pass',endGame:true,place:'grilles',date:'20 janvier',time:'Midi',text:()=>{const e=verdict();return ({
+ A:[`Midi.`,`${S.d.D14==='up'?'La Chambre a refusé de suivre le Sénat, et le Congrès a fini le décompte.':S.d.D14==='left'?'Le Sénat a fini par voter contre la contestation, et le Congrès a fini le décompte.':'Le Congrès a fini le décompte.'} Sur les marches, le président élu prête serment. Derrière les grilles, la foule applaudit, ou se tait.`,`Le pouvoir change de mains, alors qu’il aurait pu ne pas le faire.`],
+ B:[`Midi.`,`${S.d.D14==='up'?'La Chambre n’a pas suivi le Sénat. Faute d’accord des deux chambres, les votes contestés sont restés dans le décompte.':S.d.D14==='left'?'Le Sénat a fini par voter contre la contestation, et le décompte, interrompu le 6 janvier, a abouti.':'Le décompte, interrompu le 6 janvier, a fini par aboutir.'} Le président élu prête serment, sous les huées d’une partie de la foule.`,S.f.DEM?`Les pièces sont publiques, mais le serment ne met pas fin à la dispute.`:`Le dossier de fraude reste un sujet de dispute.`],
+ C:[`Midi.`,`Deux serments, à deux kilomètres l’un de l’autre. Le Congrès a achevé le décompte dans la nuit, sans les élus qui le contestaient, et reconnaît le vainqueur de l’élection. La Maison-Blanche sortante organise l’autre serment, celui de l’autorité de continuité.`,`Au Capitole, les grilles se sont ouvertes au cortège du Congrès. En ville, une partie de l’armée attend de savoir à quel président obéir.`],
+ D:[`Midi.`,`Le décompte s’est achevé sous la protection des pouvoirs d’exception. Le serment est prêté, au milieu des soldats et des barbelés.`,`Les pouvoirs d’exception, eux, ne s’arrêtent pas à midi.${S.d.D13==='up'?' Tu avais obtenu une date, pas la fin des pouvoirs.':''}`],
+ E:[`Midi.`,`Au Capitole, l’estrade reste vide. Des unités se rallient à la Maison-Blanche ; les autres ne rouvrent pas l’accès au Capitole.`,`Au Capitole, personne ne prête serment.`]})[e]}}];
+
+/* D16 : ce que fait Daniel, et qui tient les grilles (la tuile Midi reste le verdict) */
+function grilles16(dir){
+  const e=verdict(),k=S.t.k16,dis=dir==='left'&&S.t.ld16>=1,mb=dir==='up'&&vo()===3&&S.t.p16>=3,bascule=(k==='continuite'||k==='fideles')&&e!=='E';
+  let g,dn;
+  if(e==='E'){
+   g=k==='fideles'?'les grilles restent fermées : les unités fidèles à la Maison-Blanche ne bougent pas.':k==='continuite'?'les grilles restent fermées : les soldats de l’autorité de continuité bouclent le Capitole.':'les soldats ralliés à l’autorité de continuité reprennent les grilles, et la police du Capitole se replie : elles restent fermées.';
+   dn=dis?'Sur ton conseil, Daniel désobéit et ouvre la grille intérieure ; les soldats le désarment aussitôt. Ta voix a compté pour lui, pas pour les grilles.':mb?'L’unité de Daniel obéit et passe du côté de la Maison-Blanche : ton conseil a fait pencher la balance.':'Daniel obéit et garde sa grille fermée.';
+  }else{
+   const qui=k==='exception'?'le commandement d’exception':k==='comite'?'le comité d’union':'le chef de la police';
+   g=bascule?'les soldats qui tenaient les grilles hésitent, puis reculent : la police du Capitole les rouvre au cortège du Congrès.':
+    e==='D'?(k==='comite'?'dans la minute, le comité d’union fait ouvrir les grilles, et les forces d’exception escortent le cortège entre deux rangées de barbelés.':'dans la minute, le commandement d’exception fait ouvrir les grilles, et la Garde, sous ses ordres, escorte le cortège entre deux rangées de soldats.'):
+    `dans la minute, ${qui} donne l’ordre d’ouvrir les grilles${e==='C'?' au cortège du Congrès':''}${k==='police'?(vo()===3?' ; les soldats ralliés à l’autorité de continuité restent à distance':' ; le commandant de la Garde proteste, puis s’écarte'):''}.${e==='C'?' À deux kilomètres, la Maison-Blanche sortante prépare l’autre serment, sous la garde de ses propres soldats.':''}`;
+   dn=dis?(bascule||(vo()===3&&e!=='D')?'Sur ton conseil, Daniel désobéit et ouvre sa grille le premier ; d’autres policiers l’imitent. C’est ta voix qui a fait tourner son unité.':'Sur ton conseil, Daniel désobéit et ouvre sa grille quelques secondes avant l’ordre : le cortège passe par là. Il devra répondre de sa désobéissance ; les grilles, elles, se seraient ouvertes sans lui.'):
+    mb?'L’unité de Daniel obéit et rejoint la Maison-Blanche, mais elle ne peut rien empêcher.':'Daniel obéit, attend l’ordre, puis ouvre sa grille.';
+  }
+  if(dis&&e!=='E'&&!bascule&&!(vo()===3&&e!=='D')){
+   const g2=g.replace('dans la minute','quelques secondes plus tard');
+   return ' Sur ton conseil, Daniel désobéit et ouvre sa grille sans attendre : le cortège passe par là. '+g2[0].toUpperCase()+g2.slice(1)+' Daniel devra répondre de sa désobéissance ; les grilles, elles, se seraient ouvertes sans lui.';
+  }
+  const ph=dir==='right'?'Sur ton téléphone, en direct : '+g:g[0].toUpperCase()+g.slice(1);
+  return ' '+ph+' '+dn;
+}
+/* valeurs lues avant l'effet, pour que la réaction dise ce qui s'est passé (S.t : temporaire, hors règles) */
+const BEFORE={
+ D12(){S.t.plein12=S.v.Ln>=1;S.t.demAvant=S.f.DEM},
+ D14(){S.t.p14=S.v.P},D15(){S.t.p15=S.v.P},D16(){S.t.ld16=S.v.Ld;S.t.x16=S.v.X;S.t.p16=S.v.P;S.t.exc16=S.v.EXC;S.t.k16=tient20()}
+};
+const AFTER={D12(){S.t.dem12=!!(S.f.DEM&&!S.t.demAvant)}};
+
+/* gros titres : seulement aux basculements que le joueur peut lire (évalués après l'effet) */
+const UNE={
+ D8:d=>d==='up'?'« Eli Mercer, de l’équipe de Ward : “Ce pouvoir n’est plus légitime” »':(d==='right'&&S.f.DEM?'« Eli Mercer, de l’équipe de Ward, affirme que le dossier de fraude a été fabriqué »':''),
+  D10:d=>d==='left'?(vo()===3?'« Une sénatrice rejoint l’autorité de continuité »':'« La Maison-Blanche obtient le soutien d’une sénatrice »'):'',
+ D12:d=>d==='left'&&S.t.plein12?'« Renforts retardés le 6 janvier : les notes d’une juriste mettent en cause l’état-major »':(S.t.dem12?'« Classeur rouge : des courriels montrent que Reese savait le dossier faux »':''),
+ D13:d=>d==='up'?'« Ward accepte des mesures de trente jours, renouvelables »':d==='right'?(vo()===3?'« Ward vote les “mesures de continuité” »':'« Des pouvoirs d’exception votés au Congrès »'):'',
+ D14:d=>d==='right'&&S.t.p14>=2?'« Quatre collègues suivent Ward et défendent le résultat »':(d==='up'&&S.t.p14>=3?(vo()===3?'« Ward et trois collègues soutiennent l’autorité de continuité »':'« Ward et trois collègues relancent la contestation »'):''),
+ D15:d=>d==='left'&&S.f.PREUVES===1?'« Les preuves de la manipulation diffusées en direct »':d==='left'&&S.f.ENREG?'« Un conseiller de la Maison-Blanche enregistré : sa demande diffusée en direct »':d==='left'&&S.f.VIDEO?'« De nouvelles images du 6 janvier diffusées sur Capitol 24 »':(d==='up'?'« Un comité d’union provisoire prend les pouvoirs d’exception »':'')
+};
+
+/* vers quel camp chaque choix fait pencher la balance (r : camp Trump, l : respect du vote, x : pouvoirs d'exception, p : tes proches, sans trancher) */
+const BAL={
+ D1:{left:'r',right:'l',up:'r'}, D2:{left:'p',right:'r',up:'l'}, D3:{left:'r',right:'p',up:'l'}, D4:{left:'l',right:'r',up:'p'},
+ D5:{left:'p',right:'p',up:'p'}, D6:{left:'r',right:'p',up:'l'}, D7:{left:'p',right:'l',up:'r'}, D8:{left:'p',right:'l',up:'r'},
+ D9:{left:'lx',right:'r',up:'p'}, D10:{left:'r',right:'l',up:'l'}, D11:{left:'p',right:'l',up:'l'}, D12:{left:'l',right:'p',up:'l'},
+ D13:()=>vo()===3?{left:'l',right:'rx',up:'x'}:{left:'l',right:'x',up:'x'},
+ D14:{left:'p',right:'l',up:'r'}, D15:{left:'l',right:'r',up:'x'},
+ D16:()=>vo()===3?{left:'l',right:'l',up:'r'}:{left:'l',right:'l',up:'p'}};
+const BAL_TXT={r:'le camp Trump',l:'le respect du vote',x:'les pouvoirs d’exception',p:'tes proches, sans trancher'};
+
+/* ---------- moteur et interface ---------- */
+const COULISSES=/coulisses/.test(location.hash);
+const TESTEUR=/*TESTEUR*/false;
+const VERSION='v30';
+const $=id=>document.getElementById(id);
+function val(x){return typeof x==='function'?x():x}
+function fresh(g){freshState(g);S.t={};if(TESTEUR)S.test={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),debut:Date.now(),chDebut:Date.now(),ch:{},carnet:0,reprises:0,signal:[],reponses:null}}
+const okCard=c=>!c.when||c.when();
+let idx=0,phase='card',pending=null,cardEl=null;
+
+function showCard(c){
+  if(c.id==='D1'&&!S.know.bell)S.know.bell=[];
+  S.t=S.t||{};if(S.t.cur!==c.id){S.t.prev=S.t.cur;S.t.cur=c.id}
+  S.seen[c.id]=true;
+  if(c.id==='REP')nouvelle(S.f.REP?'« Le Congrès reprend la séance malgré l’assaut »':'« Pas de reprise ce soir : le décompte est suspendu »');
+  if(c.id==='MIDI')nouvelle({A:'« Le serment est prêté : le pouvoir change de mains »',B:'« Serment sous les huées : le pays reste divisé »',C:'« Deux serments, deux autorités rivales »',D:'« Investiture sous pouvoirs d’exception »',E:'« Aucun serment : le pouvoir sortant reste en place »'}[verdict()]);
+  const pl=val(c.place);if(pl&&!S.places.includes(pl))S.places.push(pl);
+  const w=val(c.who);if(w&&!S.know[w])S.know[w]=[];
+}
+function applyChoice(c,dir){
+  if(BEFORE[c.id])BEFORE[c.id]();
+  const ch=c.choices()[dir];ch.fx();
+  if(AFTER[c.id])AFTER[c.id](dir);
+  const w=val(c.who),pl=val(c.place);
+  S.log.push({ch:c.ch,id:c.id,dir,lb:ch.lb,line:ch.line,where:PLACE_L[pl],when:(c.date||'6 janvier')+' · '+c.time});
+  if(w&&S.know[w])S.know[w].push(SAY(ch.line));
+  const une=UNE[c.id]?UNE[c.id](dir):'';nouvelle(une);
+  return {react:val(ch.react),line:ch.line,une};
+}
+const KEY=TESTEUR?'fod-test-partie':'fod-partie';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:VERSION,S,idx,phase,pending}))}catch(e){}};
+const unsave=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+function loadSave(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');return x&&x.S&&!x.S.end&&x.v===VERSION?x:null}catch(e){return null}}
+
+/* ---------- dessins : chaque lieu est peint au canvas ---------- */
+function rng(seed){let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
+function hash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function paint(cv,kind,seedStr){
+  const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(10,r.width),h=Math.max(10,r.height);cv.width=w*dpr;cv.height=h*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);const R=rng(hash(seedStr||kind));
+  const grad=(y0,y1,a,b)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+  const glow=(cx,cy,rad,col,a)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=a;x.fillStyle=g;x.fillRect(cx-rad,cy-rad,rad*2,rad*2);x.globalAlpha=1};
+  const sky=(a,b)=>{x.fillStyle=grad(0,h,a,b);x.fillRect(0,0,w,h)};
+  const dome=(cx,base,s,col)=>{x.fillStyle=col;
+    x.fillRect(cx-s*1.9,base-s*.35,s*3.8,s*.35);            // corps
+    x.fillRect(cx-s*.75,base-s*.75,s*1.5,s*.42);            // tambour
+    for(let i=0;i<9;i++){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(cx-s*.7+i*s*.17,base-s*.72,2,s*.36)}x.fillStyle=col;
+    x.beginPath();x.ellipse(cx,base-s*.75,s*.62,s*.55,0,Math.PI,0);x.fill();
+    x.fillRect(cx-s*.06,base-s*1.42,s*.12,s*.16);x.beginPath();x.arc(cx,base-s*1.45,s*.06,0,7);x.fill()};
+  const crowd=(y0,n,col)=>{for(let i=0;i<n;i++){const px=R()*w,py=y0+R()*(h-y0),s=4+((py-y0)/(h-y0+1))*9;x.fillStyle=col;x.beginPath();x.arc(px,py-s*1.2,s*.55,0,7);x.fill();x.fillRect(px-s*.6,py-s*.8,s*1.2,s*1.6)}};
+  const flags=(y0,n)=>{for(let i=0;i<n;i++){const px=R()*w,py=y0+R()*h*.15;x.strokeStyle='rgba(200,200,190,.5)';x.lineWidth=1.5;x.beginPath();x.moveTo(px,py);x.lineTo(px,py+h*.22);x.stroke();
+    x.fillStyle=R()<.5?'rgba(176,58,46,.85)':'rgba(48,72,120,.85)';x.fillRect(px,py,14+R()*10,9+R()*5)}};
+  const lights=(n)=>{for(let i=0;i<n;i++){const px=R()*w,py=h*(.5+R()*.45);glow(px,py,30+R()*40,R()<.5?'rgba(220,60,50,.7)':'rgba(60,110,230,.7)',.8)}};
+  const marble=()=>{sky('#2a2b2e','#121316');for(let i=0;i<4;i++){const cx=w*(.12+i*.26);x.fillStyle='rgba(220,214,200,.10)';x.fillRect(cx-8,h*.15,16,h*.85);
+    x.strokeStyle='rgba(220,214,200,.12)';x.lineWidth=2;x.beginPath();x.arc(cx+w*.13,h*.32,w*.11,Math.PI,0);x.stroke()}
+    x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,h*.82,w,h*.18)};
+  switch(kind){
+    case 'capitole':{sky('#1b2433','#0a0d13');glow(w*.5,h*.15,h*.9,'rgba(200,190,160,.18)',1);dome(w*.5,h*.86,h*.42,'#d9d3c3');glow(w*.5,h*.6,h*.6,'rgba(217,178,92,.18)',1);
+      x.fillStyle='#07090d';x.fillRect(0,h*.86,w,h*.14);break}
+    case 'annexe':case 'bureau':{sky('#22201c','#0e0d0b');glow(w*.72,h*.32,h*.75,'rgba(217,178,92,.45)',1);
+      x.fillStyle='#3a2a1c';x.fillRect(w*.08,h*.66,w*.84,h*.1);x.fillStyle='#1a130c';x.fillRect(w*.12,h*.76,w*.05,h*.24);x.fillRect(w*.83,h*.76,w*.05,h*.24);
+      x.fillStyle='#a8322a';x.save();x.translate(w*.32,h*.6);x.rotate(-.06);x.fillRect(-w*.09,-h*.05,w*.18,h*.07);x.restore();
+      x.strokeStyle='#9a9a90';x.lineWidth=2;x.beginPath();x.moveTo(w*.12,h*.08);x.lineTo(w*.12,h*.6);x.stroke();x.fillStyle='rgba(48,72,120,.9)';x.fillRect(w*.12,h*.1,w*.12,h*.12);
+      x.fillStyle='#0b0f16';x.fillRect(w*.56,h*.2,w*.3,h*.2);x.fillStyle='rgba(120,160,220,.35)';x.fillRect(w*.57,h*.21,w*.28,h*.18);break}
+    case 'foule':{sky('#9aa5b0','#4b525a');x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,h*.55,w,2);flags(h*.25,9);crowd(h*.5,120,'rgba(25,26,30,.9)');break}
+    case 'terrasse':{sky('#5f6670','#262a30');dome(w*.68,h*.5,h*.28,'#bdb7a8');
+      x.strokeStyle='rgba(30,30,30,.8)';x.lineWidth=2;for(let i=0;i<6;i++){x.beginPath();x.moveTo(w*(.05+i*.07),h*.35);x.lineTo(w*(.05+i*.07),h*.62);x.stroke()}x.beginPath();x.moveTo(w*.05,h*.4);x.lineTo(w*.4,h*.4);x.stroke();
+      glow(w*.3,h*.55,h*.4,'rgba(230,230,210,.25)',1);flags(h*.35,6);crowd(h*.55,140,'rgba(18,18,22,.92)');lights(3);break}
+    case 'couloir':{marble();glow(w*.5,h*.2,h*.5,'rgba(230,220,190,.25)',1);x.fillStyle='#3b2a1d';x.fillRect(w*.42,h*.42,w*.16,h*.4);x.fillStyle='#d9b25c';x.beginPath();x.arc(w*.555,h*.63,2.5,0,7);x.fill();break}
+    case 'coordination':case 'salle':{sky('#1c1d1f','#0b0b0c');glow(w*.5,h*.1,h*.6,'rgba(220,230,240,.25)',1);
+      for(let i=0;i<7;i++){const cx=w*(.1+i*.13),cy=h*(.7+(i%2)*.06);x.fillStyle='#2a2c30';x.fillRect(cx-9,cy,18,4);x.fillRect(cx-8,cy+4,2,h*.12);x.fillRect(cx+6,cy+4,2,h*.12);
+        x.fillStyle='#14161a';x.beginPath();x.arc(cx,cy-18,7,0,7);x.fill();x.fillRect(cx-8,cy-11,16,13);glow(cx+3,cy-6,10,'rgba(140,180,255,.8)',.9)}break}
+    case 'studio':{sky('#0d0f14','#050608');glow(w*.5,h*.45,h*.6,'rgba(217,178,92,.25)',1);
+      x.fillStyle='#14171c';x.beginPath();x.roundRect?x.roundRect(w*.38,h*.18,w*.24,h*.64,14):x.rect(w*.38,h*.18,w*.24,h*.64);x.fill();
+      x.fillStyle='rgba(120,160,220,.25)';x.fillRect(w*.4,h*.24,w*.2,h*.48);for(let i=0;i<14;i++){x.fillStyle='rgba(236,232,222,.6)';x.fillRect(w*.42,h*(.3+i*.025),w*.16*R(),2)}
+      x.fillStyle='#c2413a';x.beginPath();x.arc(w*.82,h*.2,5,0,7);x.fill();glow(w*.82,h*.2,30,'rgba(194,65,58,.8)',1);break}
+    case 'nuit':{sky('#0a0e18','#020306');for(let i=0;i<40;i++){x.fillStyle=`rgba(230,230,240,${R()*.4})`;x.fillRect(R()*w,R()*h*.4,1,1)}
+      dome(w*.5,h*.72,h*.26,'#2c3240');glow(w*.5,h*.55,h*.3,'rgba(217,178,92,.18)',1);
+      x.fillStyle='#05070b';for(let i=0;i<12;i++){const bw=w*(.05+R()*.08),bh=h*(.1+R()*.25);x.fillRect(R()*w,h-bh,bw,bh)}lights(5);break}
+    case 'motel':{sky('#120c14','#050306');glow(w*.3,h*.3,h*.5,'rgba(200,60,120,.45)',1);x.fillStyle='rgba(230,90,150,.9)';x.font=`${Math.round(h*.09)}px monospace`;x.fillText('MOTEL',w*.14,h*.33);
+      x.fillStyle='#1d1a1f';x.fillRect(w*.05,h*.5,w*.9,h*.5);for(let i=0;i<5;i++){x.fillStyle=i===2?'rgba(240,210,140,.7)':'rgba(40,40,50,1)';x.fillRect(w*(.1+i*.17),h*.6,w*.1,h*.16)}break}
+    case 'cafe':{sky('#2a2620','#121010');glow(w*.5,h*.15,h*.6,'rgba(230,200,140,.35)',1);x.fillStyle='rgba(180,200,210,.12)';x.fillRect(w*.05,h*.1,w*.4,h*.5);
+      x.fillStyle='#4a3a2a';x.beginPath();x.ellipse(w*.6,h*.72,w*.25,h*.06,0,0,7);x.fill();x.fillStyle='#e9e3d4';x.save();x.translate(w*.58,h*.7);x.rotate(.1);x.fillRect(-w*.07,-h*.03,w*.14,h*.05);x.restore();
+      x.fillStyle='#ddd';x.beginPath();x.arc(w*.72,h*.69,6,0,7);x.fill();break}
+    case 'grilles':{sky('#3d434b','#15181c');dome(w*.5,h*.6,h*.3,'#a9a397');
+      x.strokeStyle='rgba(15,15,18,.9)';x.lineWidth=2;for(let i=0;i<w/9;i++){x.beginPath();x.moveTo(i*9,h*.55);x.lineTo(i*9,h);x.stroke()}x.lineWidth=3;x.beginPath();x.moveTo(0,h*.58);x.lineTo(w,h*.58);x.stroke();
+      x.strokeStyle='rgba(180,180,180,.5)';x.lineWidth=1;for(let i=0;i<w/14;i++){x.beginPath();x.arc(i*14,h*.55,5,0,7);x.stroke()}
+      for(let i=0;i<6;i++){const cx=w*(.1+i*.16);x.fillStyle='#23261f';x.beginPath();x.arc(cx,h*.78,7,0,7);x.fill();x.fillRect(cx-8,h*.8,16,h*.2)}break}
+  }
+}
+
+/* ---------- images ---------- */
+// portraits : fichier, centre du visage (x, y en fraction de l'image), cadrage vertical dans la bande de la carte
+const PORT={ward:['img/p_ward.jpg',.52,.50,45],jonah:['img/p_jonah.jpg',.51,.54,50],nora:['img/p_nora.jpg',.55,.36,30],
+  daniel:['img/p_daniel.jpg',.47,.43,38],reese:['img/p_reese.jpg',.55,.43,38],vane:['img/p_vane.jpg',.49,.48,42],bell:['img/p_bell.jpg',.49,.52,45],maya:['img/p_maya.jpg',.5,.5,45],eli:['img/p_eli.jpg',.5,.45,42]};
+// scènes : identifiant de carte -> [fichier, cadrage vertical] (une fonction si l'image dépend de la partie)
+const D5ART=()=>dehors()?['img/s_D5_dehors.jpg',45]:['img/s_D5_coffrets.jpg',40];
+const D13ART=()=>[`img/s_D13_v${vo()}.jpg`,vo()===1?45:35];
+const S_=(f,y=40)=>[`img/${f}.jpg`,y];
+const S4ART=()=>S_(dehors()?'s_S4_dehors':'s_S4_dedans'), D6ART=()=>S_(dehors()?'s_D6_dehors':'s_PORTE',35);
+const ART={OUV:['img/p_eli.jpg',42],D1:S_('s_D1',30),D2:S_('s_D2',35),D3:S_('s_D3',35),S4:S4ART,D4:S4ART,D5:D5ART,BASCULE:()=>dehors()?S_('s_S4_dehors'):S_('s_BASCULE',45),PORTE1:()=>dehors()?S_('s_D6_dehors',35):S_('s_D5_dedans',50),PORTE2:()=>dehors()?S_('s_D6_dehors',35):S_('s_PORTE',35),
+  D6:D6ART,S7:()=>dehors()?S_('s_D6_dehors',35):S_('s_S7',30),S7B:()=>dehors()?S_('s_D6_dehors',35):S_('s_S7',30),S12B:S_('s_S12',30),D7:()=>dehors()?S_('s_D6_dehors',35):S_('s_S7',30),D8:S_('s_D8',35),FIN1:S_('s_FIN1',40),
+  CH2:()=>S_(`s_CH2_v${vo()}`),D9:S_('s_D9',30),REP:()=>S_(S.f.REP?'s_REP_oui':'s_REP_non'),VOIE:()=>S_(`s_VOIE_v${vo()}`,35),
+  D10:()=>S_(`s_D10_v${vo()}`,30),S11:S_('s_S11',35),D11:S_('s_S11',35),S12:S_('s_S12',30),D12:S_('s_S12',30),
+  S13:D13ART,D13:D13ART,INST:S_('s_INST',40),D14:S_('s_D14',30),D15:S_('s_D15_rue',40),AUBE:()=>S_(S.f.REP||vo()===3?'s_REP_oui':'s_D15_rue',40),MIDI:()=>S_(vo()===3?'s_D16_v3':'s_D16_v12',30),D16:()=>S_(vo()===3?'s_D16_v3':'s_D16_v12',30)};
+function picOf(c){
+  const a=val(ART[c.id]);if(a)return a;
+  const w=val(c.who);if(c.type==='pres'&&PORT[w])return [PORT[w][0],PORT[w][3]];
+  return null;
+}
+const camp=w=>WHO[w]&&WHO[w].camp?`<span class="parti ${WHO[w].camp[0]}">${WHO[w].camp[1]}</span>`:'';
+function medStyle(w){const p=PORT[w];if(!p)return `background:${WHO[w].c}`;
+  const x=Math.round((p[1]*3-.5)/2*100),y=Math.round((p[2]*3.75-.5)/2.75*100);
+  return `background:${WHO[w].c} url(${p[0]}) ${x}% ${y}%/300% auto no-repeat`}
+
+/* ---------- la chaîne d'information ---------- */
+const ARCHIVES=[[720,'Un rassemblement se tient près de la Maison-Blanche'],[773,'Les premières barrières de police sont franchies près du Peace Circle'],[780,'Le Congrès ouvre la séance commune de décompte des votes'],[851,'Des assaillants pénètrent dans le Capitole par l’aile du Sénat'],[855,'Vers 14 h 15, la mise à l’abri des élus commence']];
+/* typographie : espaces insécables avant : ; ! ? » et après « (jamais une ligne qui commence par « : ») */
+const NB=s=>String(s).replace(/ ([:;!?»])/g,'\u00A0$1').replace(/« /g,'«\u00A0');
+const minutesDe=t=>{const m=/(\d+) h ?(\d+)?/.exec(t||'');return m?(+m[1])*60+(+(m[2]||0)):0};
+const SPECIAL={REP:1,INST:1,MIDI:1};
+function nouvelle(x){if(!x||!S)return;S.news=S.news||[];if(S.news[S.news.length-1]!==x)S.news.push(x)}
+function direct(c){
+  if(c.ch===1&&!S.seen.BASCULE&&minutesDe(c.time)<855){const m=minutesDe(c.time);const l=ARCHIVES.filter(a=>a[0]<=m).map(a=>`${Math.floor(a[0]/60)} h ${String(a[0]%60).padStart(2,'0')} · ${a[1]}`);
+    return {tag:'Archives',ch:'6 janv. 2021 · heure de Washington',tx:(l.length?l.reverse():['13 h 00 · Le Congrès doit valider l’élection présidentielle']).slice(0,3)}}
+  const n=(S.news||[]).slice(-4).reverse();
+  return {tag:'Direct fictif',ch:'Capitol 24',tx:n.length?n.map(x=>x.replace(/^« | »$/g,'')):['Washington sous tension après l’assaut du Capitole']}
+}
+function renderDirect(c){
+  const d=direct(c);$('liveTag').textContent=d.tag;$('liveCh').textContent=d.ch;
+  const txt=d.tx.join('   ◆   ');const el=$('liveTx');
+  if(el.dataset.t!==txt){el.dataset.t=txt;el.textContent=txt;el.style.animation='none';void el.offsetWidth;el.style.animation=''}
+}
+
+/* ---------- resituer les personnages : à chaque chapitre, la première mention après leur présentation rappelle qui ils sont pour Eli ---------- */
+const APPO={Jonah:'ton frère',Nora:'ton amie d’enfance',Daniel:'ton ami policier',Reese:'le directeur de la communication de Ward',Ward:'ta sénatrice',Maya:'la journaliste',Vane:'le juriste de la Maison-Blanche',Brody:'le sénateur qui attendait la décision de Ward',Bell:'le sénateur démocrate'};
+const PRES={Jonah:'JONAH',Nora:'NORA',Daniel:'DANIEL',Reese:'REESE',Ward:'WARD',Vane:'VANE',Maya:'S4'};
+const SANS_RAPPEL={OUV:1,WARD:1,JONAH:1,DANIEL:1,NORA:1,REESE:1,VANE:1};
+function situer(c,paras){
+  if(SANS_RAPPEL[c.id])return paras;
+  S.rel=S.rel||{};const k='c'+c.ch;const R=S.rel[k]=S.rel[k]||{};
+  const ici={};
+  return paras.map(p=>{
+    for(const n in APPO){
+      if(R[n]&&R[n]!==c.id)continue;
+      if(ici[n])continue;
+      if(PRES[n]&&S.t&&S.t.prev===PRES[n])continue;
+      if(c.ch===1&&PRES[n]&&!S.seen[PRES[n]])continue;
+      if(c.ch===1&&n==='Maya'&&c.id==='S4')continue;
+      const re=new RegExp('(^|[^A-Za-zÀ-ÿ’\'])'+n+'(?![A-Za-zÀ-ÿ])','g');let m,fait=false;
+      while(!fait&&(m=re.exec(p))){
+        const i=m.index+m[1].length,avant=p.slice(Math.max(0,i-12),i),apres=p.slice(i+n.length);
+        if(/(Evelyn|Calvin|Lucas|Hal|Marcus|sénatrice|sénateur|général) $/.test(avant))continue;
+        if(/^\s*[,:]/.test(apres)||/^ [A-ZÀ-Ý]/.test(apres))continue;
+        const ouvre=(p.slice(0,i).match(/«/g)||[]).length,ferme=(p.slice(0,i).match(/»/g)||[]).length;if(ouvre>ferme)continue;
+        if(/<[^>]*$/.test(p.slice(0,i)))continue;
+        const fin=/^\s*([.!?…);]|$)/.test(apres);
+        p=p.slice(0,i)+n+', '+APPO[n]+(fin?'':',')+apres;fait=true;R[n]=c.id;ici[n]=1;
+      }
+    }
+    return p;
+  });
+}
+
+/* ---------- interface ---------- */
+const CHT={1:'La ligne rouge',2:'Qui gouverne l’Amérique ?'};
+function where(c){return `<b>Chapitre ${c.ch} · ${CHT[c.ch]}</b><br>${c.date||'6 janvier'} 2021 · ${c.time} · ${PLACE_L[val(c.place)]||''}`}
+function render(){
+  const c=C[idx];
+  $('where').innerHTML=where(c);
+  renderDirect(c);
+  const f=fil();$('fil').innerHTML=f.length?'<span class="lbl">Souci</span>'+f.slice(0,3).map(t=>`<span>${t}</span>`).join('')+(f.length>3?`<span class="more">+${f.length-3}</span>`:''):'';
+  const st=$('stage');st.innerHTML='';
+  const el=document.createElement('div');const isReact=phase==='react';
+  const paras=isReact?null:situer(c,val(c.text)).map(NB);
+  const long=!isReact&&paras.join(' ').length>520;
+  el.className='card '+(isReact?'react':c.type)+(c.hinge&&!isReact?' hinge':'')+(long?' long':'')+(SPECIAL[c.id]&&!isReact?' special':'');
+  const w=val(c.who),kind=val(c.place)||'capitole';
+  const kindLbl={pass:'Passage',pres:'Présentation',scene:'Scène',dec:'Décision'}[c.type];
+  el.innerHTML=`<div class="pic"><canvas></canvas>${SPECIAL[c.id]&&!isReact?'<span class="tag">Édition spéciale · direct fictif</span>':c.hinge&&!isReact?'<span class="tag">Charnière</span>':''}<span class="kind">${isReact?'Réaction':kindLbl}</span></div>
+   <div class="body">${w&&WHO[w]?`<div class="who"><div class="med" style="${medStyle(w)}">${PORT[w]?'':WHO[w].n[0]}</div><div class="n">${WHO[w].n}${camp(w)}<small>${WHO[w].l}</small></div></div>`:''}
+   <div class="txt">${isReact?`<p class="said">${NB(SAY(pending.line))}</p><p>${NB(pending.react)}</p>${pending.une?`<p class="une"><span>Alerte · Capitol 24 · direct fictif</span>${NB(pending.une)}</p>`:''}`:paras.map(p=>p.startsWith('⟦H⟧')?`<p class="histp"><span class="hist">Fait historique</span>${p.slice(3)}</p>`:`<p${c.type==='dec'&&(p==='Que fais-tu ?'||p.startsWith('—'))?' class="q"':c.type==='dec'&&p.startsWith('Tu peux')?' class="tp"':''}>${p}</p>`).join('')}</div></div>
+   <div class="band" id="band"><span class="d"></span><span class="t"></span><span class="k"></span></div>`;
+  st.appendChild(el);cardEl=el;
+  requestAnimationFrame(()=>paint(el.querySelector('canvas'),kind,c.id));
+  const art=picOf(c);
+  if(art){const im=new Image();im.className='art';im.alt='';im.src=art[0];im.style.objectPosition=`50% ${art[1]}%`;im.onerror=()=>im.remove();el.querySelector('.pic').insertBefore(im,el.querySelector('.pic').children[1]||null)}
+  const isDec=c.type==='dec'&&!isReact,ch=isDec?c.choices():null;
+  [['cLeft','left'],['cRight','right'],['cUp','up']].forEach(([id,d])=>{const b=$(id);if(ch){b.hidden=false;b.querySelector('.lb').innerHTML=pastilles(bal(c,d))+ch[d].lb;b.dataset.bal=bal(c,d);b.dataset.line=ch[d].line}else b.hidden=true});
+  $('hint').textContent=isDec?'Glisse ou touche un choix':'Touche ou glisse pour continuer';
+  bindDrag(el,ch);
+  arme=null;
+  const tx=el.querySelector('.txt');const more=()=>el.classList.toggle('more',tx.scrollHeight-tx.scrollTop-tx.clientHeight>6);
+  requestAnimationFrame(more);tx.addEventListener('scroll',more);
+  save();
+}
+function next(){
+  if(phase==='react'){if(C[idx].final)S.t.final={line:pending.line,react:pending.react};phase='card';pending=null;advance();return}
+  const c=C[idx];if(c.endCh){showCh1End();return}if(c.endGame){showEnd();return}
+  advance();
+}
+function advance(){
+  idx++;while(idx<C.length&&!okCard(C[idx]))idx++;
+  if(idx>=C.length){showEnd();return}
+  showCard(C[idx]);render();
+}
+function choose(dir){
+  const c=C[idx];if(c.type!=='dec'||phase!=='card')return;
+  pending=applyChoice(c,dir);phase='react';render();
+}
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let busy=false;
+function fly(dir,then){
+  if(busy)return;
+  if(!cardEl){then();return}
+  busy=true;const go=then;then=()=>{busy=false;go()};
+  const dx=dir==='left'?-600:dir==='right'?600:0,dy=dir==='up'?-700:0;
+  cardEl.style.transition='transform .22s ease-in,opacity .22s';cardEl.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/40}deg)`;cardEl.style.opacity='0';
+  setTimeout(then,reduce?0:200);
+}
+const lineTxt=l=>NB('« '+String(l).replace(/<[^>]+>/g,'')+' »');
+function bindDrag(el,ch){
+  let sx=0,sy=0,dx=0,dy=0,down=false,dir=null;const band=el.querySelector('#band');
+  const showBand=d=>{if(!ch||!d){band.style.opacity=0;['cLeft','cRight','cUp'].forEach(id=>$(id).classList.remove('hot'));return}band.style.opacity=1;band.querySelector('.d').innerHTML={left:'← ',right:'→ ',up:'↑ '}[d]+ch[d].lb;band.querySelector('.t').textContent=lineTxt(ch[d].line);{const k=bal(C[idx],d);band.querySelector('.k').innerHTML=k?pastilles(k)+balTexte(k):''}
+    band.classList.toggle('go',Math.hypot(dx,dy)>90);['cLeft','cRight','cUp'].forEach(id=>$(id).classList.toggle('hot',(id==='cLeft'&&d==='left')||(id==='cRight'&&d==='right')||(id==='cUp'&&d==='up')))};
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${Math.min(dy,30)}px) rotate(${dx/30}deg)`;
+    dir=Math.abs(dx)<24&&Math.abs(dy)<24?null:(-dy>Math.abs(dx)?'up':dx<0?'left':'right');showBand(dir)});
+  const end=()=>{if(!down)return;down=false;const far=Math.hypot(dx,dy)>90;
+    if(far&&dir){if(ch){if(arme===dir){armer(dir)}else{el.style.transition='transform .18s';el.style.transform='';armer(dir)}}else fly(dir,next)}
+    else if(Math.hypot(dx,dy)<8&&!ch){next()}
+    else{el.style.transition='transform .18s';el.style.transform='';showBand(null)}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{if(!down)return;down=false;el.style.transition='transform .18s';el.style.transform='';if(!arme)showBand(null)});
+}
+['cLeft','cRight','cUp'].forEach(id=>{const d=id==='cLeft'?'left':id==='cRight'?'right':'up';const b=$(id);
+  b.addEventListener('click',()=>armer(d));
+  b.addEventListener('mouseenter',()=>{const band=cardEl&&cardEl.querySelector('#band');if(!band)return;band.style.opacity=1;band.querySelector('.d').innerHTML={left:'← ',right:'→ ',up:'↑ '}[d]+b.querySelector('.lb').innerHTML;band.querySelector('.t').textContent=lineTxt(b.dataset.line);band.querySelector('.k').innerHTML=b.dataset.bal?pastilles(b.dataset.bal)+balTexte(b.dataset.bal):''});
+  b.addEventListener('mouseleave',()=>{if(arme)return;const band=cardEl&&cardEl.querySelector('#band');if(band)band.style.opacity=0})});
+const bal=(c,d)=>{const m=val(BAL[c.id]);return m&&m[d]?m[d]:''};
+// pastilles de balance retirées à la demande de Tanguy (23 nov.) : ce sont les intitulés des choix qui disent ce qu'ils engagent
+const pastilles=k=>'';
+const balTexte=k=>'';
+/* pré-sélection : un premier appui montre le choix, un second dans la même direction le valide */
+let arme=null;
+function desarmer(){arme=null;['cLeft','cRight','cUp'].forEach(id=>$(id).classList.remove('hot','arme'));const band=cardEl&&cardEl.querySelector('#band');if(band)band.style.opacity=0;const c=C[idx];if(c&&c.type==='dec'&&phase==='card')$('hint').textContent='Glisse ou touche un choix'}
+function armer(d){
+  const c=C[idx];if(!c||c.type!=='dec'||phase!=='card')return;
+  if(arme===d){arme=null;fly(d,()=>choose(d));return}
+  arme=d;const ch=c.choices();const band=cardEl&&cardEl.querySelector('#band');
+  if(band){band.style.opacity=1;band.classList.add('go');band.querySelector('.d').innerHTML={left:'← ',right:'→ ',up:'↑ '}[d]+ch[d].lb;band.querySelector('.t').textContent=lineTxt(ch[d].line);band.querySelector('.k').innerHTML=bal(c,d)?pastilles(bal(c,d))+balTexte(bal(c,d)):''}
+  const ids={left:'cLeft',right:'cRight',up:'cUp'};['cLeft','cRight','cUp'].forEach(id=>{$(id).classList.toggle('hot',id===ids[d]);$(id).classList.toggle('arme',id===ids[d])});
+  $('hint').textContent=`Appuie encore sur ${({left:'←',right:'→',up:'↑'})[d]} ou glisse à nouveau pour confirmer`;
+}
+document.addEventListener('keydown',e=>{
+  if(e.repeat||$('app').hidden||!$('sheet').hidden)return;
+  const c=C[idx];const dec=c&&c.type==='dec'&&phase==='card';
+  const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up'}[e.key];
+  if(dec&&m){e.preventDefault();armer(m)}
+  else if(dec&&arme&&(e.key==='Enter'||e.key===' ')){e.preventDefault();armer(arme)}
+  else if(dec&&e.key==='Escape'){desarmer()}
+  else if(!dec&&(m||e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();fly(m||'left',next)}
+});
+
+/* ---------- fin du chapitre 1 ---------- */
+function retained1(){
+  const d=S.d,o=[];
+  o.push('<b>L’objection</b> : '+({left:'tu as conseillé à Ward de signer.',right:'tu lui as conseillé de ne pas signer.',up:'elle a signé, avec une réserve.'})[d.D1]);
+  o.push('<b>Jonah, à midi</b> : '+({left:'tu lui as demandé de te rejoindre.',right:'tu lui as dit de ne rien lâcher.',up:'tu lui as fait promettre de rester derrière les barrières.'})[d.D2]);
+  o.push('<b>Les barrières</b> : '+({left:'tu as poussé Ward à exiger le report.',right:'tu es parti'+G('','e')+' chercher ton frère.',up:'tu as alerté les équipes et défendu la séance.'})[d.D3]);
+  o.push('<b>La vidéo</b> : '+({left:'tu as tout publié, Jonah compris.',right:'tu as confirmé la version qui protège Jonah.',up:'tu as gardé les images.'})[d.D4]);
+  o.push('<b>14 h 15</b> : '+(S.f.DEHORS?({left:'tu as aidé Daniel.',right:'tu as sorti Jonah de la foule.',up:'tu as filmé.'}):({left:'tu as guidé Nora à l’abri.',right:'tu as guidé Jonah dehors.',up:'tu as suivi Ward.'}))[d.D5]);
+  o.push('<b>Ward, dans l’assaut</b> : '+({left:S.d.D1==='right'?'tu lui as dit de rejoindre la contestation.':'tu lui as dit de maintenir la contestation.',right:'tu lui as dit de faire sortir le personnel, sans parler du résultat.',up:'tu lui as dit de condamner l’assaut et de défendre le résultat.'})[d.D6]);
+  o.push('<b>Le classeur rouge</b> : '+({left:'tu as laissé à Reese une chance d’avouer.',right:'tu as gardé les preuves.',up:'tu as caché les preuves.'})[d.D7]);
+  o.push('<b>En direct</b> : '+({left:'tu as appelé à la désescalade.',right:S.f.PREUVES===1?'tu as défendu le résultat et révélé que le dossier de fraude était faux.':'tu as dit que le résultat serait respecté.',up:'tu as dit que ce pouvoir n’était plus légitime.'})[d.D8]);
+  return o;
+}
+const VOIE_TXT={1:'La police a repris le Capitole, et le Congrès peut encore se réunir.',2:'L’assaut a duré trop longtemps, et le pays se déchire.',3:'Une coalition refuse la certification, avec le soutien de la Maison-Blanche.'};
+function showCh1End(){
+  $('app').hidden=true;const e=$('end');e.hidden=false;e.scrollTop=0;
+  $('endIn').innerHTML=`<div class="kicker">Fin du chapitre 1</div><h2>La ligne rouge</h2>
+   <div class="carton"><span class="kicker">Ton chapitre 2 · voie ${['','I','II','III'][vo()]}</span><br>${VOIES[vo()]}. ${VOIE_TXT[vo()]}</div>
+   <p class="lede">Ce que ce chapitre a retenu de toi :</p><ul class="kept">${retained1().map(x=>`<li>${x}</li>`).join('')}</ul>
+   <button class="cta" type="button" id="goCh2">Chapitre 2 · Qui gouverne l’Amérique ?</button>
+   <button class="ghost" type="button" id="carnet2">Ouvrir le carnet</button>`;
+  if(TESTEUR){S.test.ch[1]=minutes(S.test.chDebut);envoyer()}
+  $('goCh2').onclick=()=>{if(TESTEUR)S.test.chDebut=Date.now();e.hidden=true;$('app').hidden=false;advance()};
+  $('carnet2').onclick=()=>openCarnet('ou');
+  save();
+}
+
+/* ---------- les fins ---------- */
+const TITRE={A:'La République tient',B:'La victoire empoisonnée',C:'Deux présidents',D:'L’ordre avant tout',E:'Le dernier vote'};
+const SOUS={A:'La démocratie résiste',B:'La démocratie survit, fracturée',C:'La crise constitutionnelle',D:'La démocratie est suspendue',E:'La République tombe'};
+function monde(e){
+  return {
+  A:[`20 janvier, midi. Le transfert du pouvoir a lieu. Les élus des deux partis qui ont refusé de céder se tiennent sur les marches, côte à côte, sans se regarder.`,
+     `8 novembre 2022, jour des élections de mi-mandat. Les files d’attente sont longues. Des résultats sont contestés ici et là, puis acceptés. Dans les files, personne ne parle de la sénatrice Ward, et c’est bon signe.`],
+  B:[`20 janvier, midi. Le transfert a lieu derrière des grilles et des barbelés. Il a eu lieu ; c’est tout ce qu’on peut en dire.`,
+     `8 novembre 2022 : on vote, mais un électeur sur trois pense toujours que l’élection de 2020 a été volée. Dans plusieurs États, des candidats font campagne sur une promesse : ne plus jamais certifier un résultat qui leur déplaît.`],
+  C:[`20 janvier, midi. Deux cérémonies, deux serments, deux autorités. Les forces de sécurité se partagent, et certains États suivent le Congrès, d’autres la Maison-Blanche.`,
+     `8 novembre 2022. On vote dans la moitié du pays. Ailleurs, les bureaux restent fermés : les autorités locales ne reconnaissent pas le gouvernement qui organise le scrutin.`],
+  D:[S.f.COMITE?`20 janvier, midi. La transition a lieu sous les pouvoirs d’exception confiés au comité d’union. Il devait les rendre au retour au calme.`:S.d.D13==='up'?`20 janvier, midi. La transition a lieu sous la protection de pouvoirs d’exception votés « pour trente jours ».`:`20 janvier, midi. La transition a lieu sous des pouvoirs d’exception présentés comme temporaires.`,
+     S.f.COMITE?`Au printemps, le comité les exerce toujours. Les manifestations restent interdites ; les listes de surveillance ouvertes après le 6 janvier s’allongent.`:S.d.D13==='up'?`Trente jours plus tard, ils sont renouvelés, puis renouvelés encore. Les manifestations restent interdites ; les listes de surveillance ouvertes après le 6 janvier s’allongent.`:`Ils devaient disparaître avec la crise, mais ils restent en vigueur. Les manifestations restent interdites ; les listes de surveillance ouvertes après le 6 janvier s’allongent.`,
+     `8 novembre 2022. Les élections de mi-mandat sont « reportées pour raisons de sécurité ». Une majorité d’Américains approuve, parce qu’elle a peur d’un nouveau 6 janvier.`],
+  E:[`20 janvier, midi. Le résultat des urnes est écarté. ${vo()===3?'L’autorité de continuité reste en place. Une partie du Congrès et des forces de sécurité la reconnaît.':'Le pouvoir sortant reste en place, avec l’appui de la coalition et d’une partie des forces de sécurité.'} Les opposants les plus visibles sont arrêtés dans la semaine.`,
+     `8 novembre 2022. Il n’y a pas d’élections cette année.`]}[e];
+}
+const CARTON={A:'La démocratie n’a pas été sauvée par un héros. Elle l’a été par beaucoup de gens qui ont dit non au bon moment.',
+  B:'Le pays a tenu, mais il ne sait pas s’il tiendra la prochaine fois.',
+  C:'Le pays n’a pas choisi entre deux présidents. Il a cessé d’être un seul pays.',
+  D:'Personne n’a renversé la démocratie. On l’a mise à l’abri, et on a oublié de l’en faire sortir.',
+  E:'La bannière étoilée flotte encore sur le Capitole. Mais on ne vote plus librement.'};
+function proches(e){
+  const d=S.d,f=S.f,V=S.v,o=[];
+  // Jonah
+  let j;
+  if(f.JTEMOIN)j=`Jonah a témoigné, et il vit sous un autre nom, dans un autre État. Chaque année, il t’envoie une carte postale sans signature.`;
+  else if(d.D11==='right')j=e==='E'?`Jonah a été libéré par le nouveau pouvoir, qui en a fait un exemple. Il ne t’a jamais reparlé.`:`Jonah a été condamné, et il ne répond pas à tes lettres${V.Lj<=-2?' : il ne les ouvre même pas':''}.`;
+  else if(e==='E'&&V.Lj>=1)j=`Jonah, devenu une figure célébrée du nouveau pouvoir, passe à la télévision et te considère comme ${G('un héros','une héroïne')}.`;
+  else if(d.D11==='left')j=`Jonah n’a jamais été retrouvé : il a vécu chez toi, puis ailleurs, et vous ne parlez jamais du 6 janvier.`;
+  else j=V.Lj>=1?`Jonah a échappé aux enquêteurs, et il t’appelle encore, parfois, pour parler d’autre chose.`:`Jonah a cessé de répondre à tes appels.`;
+  if(f.JSORTI&&!f.JTEMOIN)j+=` Il n’a jamais oublié que, le 6 janvier, tu l’as sorti de là.`;
+  o.push(['Jonah',j]);
+  // Nora
+  let n;
+  if(e==='E')n=`Nora est partie à l’étranger. Elle enseigne le droit constitutionnel américain à des étudiants qui n’en verront jamais l’application.`;
+  else if(d.D12==='left')n=`Nora a perdu son poste au Sénat et enseigne le droit à Baltimore. ${V.Ln>=1?'Vous déjeunez ensemble chaque mois.':'Elle ne t’a pas pardonné de l’avoir exposée.'}`;
+  else if(d.D12==='up')n=`Nora a témoigné devant le juge. Elle travaille toujours au Sénat${e==='D'?', dans un bâtiment qu’on ne peut plus approcher sans badge':''}.`;
+  else if(d.D12==='right'&&V.Ln>=2&&V.JU<=0)n=`Nora a gardé ses notes hors des journaux. Quand les recours ont cessé d’avancer, elle en a remis une copie à un juge, sans te demander la permission.`;
+  else n=`Nora a gardé ses notes, et elle les relit parfois. ${V.Ln>=2?'Elle te remercie toujours de l’avoir protégée.':'Elle ne t’en parle plus.'}`;
+  o.push(['Nora',n]);
+  // Daniel
+  let dn;
+  if(e==='E')dn=V.Ld>=1?`Daniel a perdu son emploi après avoir refusé de reconnaître les nouvelles autorités.`:`Daniel porte l’uniforme du nouveau pouvoir, et vous ne vous parlez plus.`;
+  else if(e==='D')dn=`Daniel commande une section de la zone fermée autour du Capitole, et il dit que c’est provisoire.`;
+  else if(e==='C')dn=V.Ld>=2?`Daniel est resté du côté du Congrès quand les forces se sont partagées, et grâce à lui, son unité aussi.`:`Daniel a dû choisir ses ordres, le 20 janvier. Il ne t’a jamais dit lesquels.`;
+  else dn=V.Ld>=2?`Daniel a repris son service avec une cicatrice à la tempe, souvenir de la barrière du 6 janvier, et ton numéro toujours en favori.`:V.Ld<=0?`Daniel a repris son service, mais il ne t’a jamais reparlé de la vidéo.`:`Daniel a repris son service, et vous vous voyez à Noël.`;
+  o.push(['Daniel',dn]);
+  // Ward
+  const w={A:`Evelyn Ward a perdu sa primaire en 2022. Elle dit que c’était le prix de ce mois de janvier, et qu’elle le paierait encore.`,
+    B:`Evelyn Ward a été réélue, et elle ne parle jamais du 6 janvier.`,
+    C:S.d.D14==='up'?`Evelyn Ward a voté la contestation, puis a siégé avec le Congrès quand le pays s’est coupé en deux. Aucun des deux camps ne lui fait confiance.`:`Evelyn Ward siège toujours au Sénat, mais les partisans du pouvoir sortant la tiennent pour une usurpatrice.`,
+    D:f.COMITE?`Evelyn Ward siège au « comité d’union provisoire » né de ta nuit du 19 janvier. Il gouverne toujours, parce que personne n’a jamais défini le retour au calme.`:(S.d.D13==='up'?`Evelyn Ward préside la commission qui renouvelle les mesures d’exception, tous les trente jours.`:`Evelyn Ward préside la commission chargée de revoir les mesures, et elle les maintient au nom de la sécurité.`),
+    E:`Evelyn Ward siège dans une assemblée qui n’a plus de pouvoir, où elle vote ce qu’on lui demande.`}[e];
+  o.push(['Evelyn Ward',w]);
+  o.push(['Marcus Bell',{A:`Marcus Bell a serré la main de Ward sur les marches, le 20 janvier. En 2022, il a fait campagne pour elle, contre son propre parti, dans son État.`,
+    B:`Marcus Bell ne parle plus à Ward : il dit qu’elle a choisi son camp trop tard.`,
+    C:`Marcus Bell était au premier rang du serment reconnu par le Congrès. Une moitié du pays tient ce serment pour une usurpation.`,
+    D:`Marcus Bell voulait protéger la démocratie. Il défend aujourd’hui chaque prolongation des pouvoirs d’exception, en répétant que c’est provisoire.`,
+    E:`Marcus Bell a été arrêté la deuxième semaine, et Ward n’a rien dit.`}[e]]);
+  if(f.ENREG)o.push(['L’enregistrement de Lucas Vane',(e==='A'||e==='B')?`Tu l’as remis à la commission d’enquête du Congrès, qui l’a écouté en séance publique. Vane a quitté Washington.`:e==='E'?`Il dort sur une clé, dans un tiroir. Tu sais ce qu’il vaudrait si quelqu’un, un jour, pouvait encore l’écouter.`:`Tu l’as fait circuler, mais il s’est perdu dans le bruit : Vane n’a jamais été entendu.`]);
+  return o;
+}
+function toi(e){
+  const nL=S.log.filter(x=>['D1','D3','D6','D7','D8','D9','D10','D12','D14','D15','D16'].includes(x.id)&&LEG[x.id]===x.dir).length;
+  const nR=S.v.RUP;
+  if(e==='E'){
+    if(S.d.D15==='left')return `Tu repasses devant le Capitole. Ward t’a retiré tes accès ; les nouvelles autorités ne te les ont pas rendus. Dehors, les soldats sont toujours là.`;
+    if(S.d.D16==='left')return `À la dernière minute, tu as dit de suivre la Constitution. Les nouvelles autorités l’ont noté : tu n’as plus de bureau au Capitole. Dehors, les soldats sont toujours là.`;
+    if(S.d.D11!=='right'&&S.v.Lj>=1)return `Tu occupes un bureau au Capitole. Le soir, ton téléphone sonne : c’est Jonah. « Tu te rends compte, Eli ? On a gagné. » Tu regardes par la fenêtre, où les soldats sont toujours là, et pour la première fois de ta vie, tu n’oses pas répondre à ton propre frère.`;
+    if(S.d.D11==='right')return `Tu occupes un bureau au Capitole. Le nouveau pouvoir a libéré Jonah et fait de lui un exemple : il passe à la télévision, mais il ne t’appelle pas. Tu regardes par la fenêtre : dehors, les soldats sont toujours là.`;
+    return S.v.RUP>=2||S.d.D10==='left'?`Tu occupes un bureau au Capitole et tu as gagné, dit-on, mais ton téléphone ne sonne plus : ni Jonah, ni Nora, ni Daniel. Dehors, les soldats sont toujours là.`:`Tu passes devant le Capitole, où les soldats sont toujours là, et ton téléphone ne sonne plus.`}
+  if(e==='D'&&nR===0)return `Tu as soutenu des protections qui devaient passer, et elles sont restées. Tu ne sais pas à quel moment tu aurais dû dire non, mais tu sais qu’il y en avait un.`;
+  if(e==='C'&&nR>=2)return `Tu as soutenu la rupture, ${nR} fois, à voix haute, et aucun des deux pouvoirs ne s’est imposé à tout le pays. Personne ne te le pardonne tout à fait, ni dans un camp ni dans l’autre.`;
+  if(nR>=2)return `Tu as soutenu la rupture, ${nR} fois, à voix haute, et elle n’a pas eu lieu. Personne ne te le pardonne tout à fait, ni dans un camp ni dans l’autre.`;
+  if(nL>=7&&S.d.D15==='left')return `Ward t’a retiré tes accès, et tu as perdu des amis et une partie de ta famille, mais tu as gardé autre chose, que tu as du mal à nommer.`;
+  return `Tu as passé ces deux semaines à essayer de tenir tout le monde à la fois. Tu ne sais pas encore ce que tu as tenu.`;
+}
+const LEG={D1:'right',D3:'up',D6:'up',D7:'right',D8:'right',D9:'left',D10:'up',D12:'left',D14:'right',D15:'left',D16:'left'};
+const REEL=[
+ `<b>Le 6 janvier 2021</b>, peu après 14 h, l’assaut a interrompu le décompte ; les élus des deux chambres ont été mis à l’abri. Le Sénat a repris ses travaux vers 20 h, puis la Chambre. La certification de la victoire de Joe Biden a été achevée vers 3 h 40, le 7 janvier. Le transfert du pouvoir a eu lieu le 20 janvier.`,
+ `Quatre participants au rassemblement sont morts le 6 janvier, de causes différentes. Le policier du Capitole Brian Sicknick est mort le lendemain ; le médecin légiste a conclu à une mort naturelle après des AVC, en indiquant que les événements de la veille avaient joué un rôle dans son état. Environ 140 policiers ont été agressés pendant l’assaut.`,
+ `Plus de 1 500 personnes ont été inculpées au niveau fédéral. Le 20 janvier 2025, jour de son retour à la Maison-Blanche, Donald Trump a commué la peine de quatorze d’entre elles, gracié les autres personnes condamnées, et ordonné au ministère de la Justice de demander l’abandon des poursuites encore en cours.`,
+ `En décembre 2022, le Congrès a réformé la loi de 1887 : une objection exige désormais la signature d’un cinquième des membres de chaque chambre.`,
+ `Evelyn Ward, Eli Mercer, Jonah, Nora, Daniel, Calvin Reese, Maya Torres, Lucas Vane, le général Brandt, et les sénateurs Marcus Bell et Hal Brody n’ont jamais existé. Leurs scènes sont inventées dès le début ; la suite politique, après l’évacuation, l’est aussi.`];
+const FINS_KEY='fod-fins';
+function comparer(e){
+  const d=S.d;
+  return [
+   ['Le soir du 6 janvier','Le Sénat reprend vers 20 h, puis la Chambre ; la victoire de Biden est validée vers 3 h 40.',S.f.REP?'La séance reprend le soir même, mais le décompte traîne.':'La séance ne reprend pas, et le décompte s’arrête.'],
+   ['Les coffrets des certificats','Sauvés par des employés du Sénat pendant l’évacuation.',S.f.DEHORS?'Tu étais dehors : dans cette partie, c’est Nora qui les a mis à l’abri.':d.D5==='left'?'Sauvés par Nora et toi, par l’escalier de service.':'Sauvés par Nora et ses deux stagiaires, sans toi.'],
+   ['Le 20 janvier à midi','Biden prête serment ; le pouvoir change de mains.',{A:'Le serment est prêté ; le pouvoir change de mains.',B:'Le serment est prêté, sous les huées.',C:'Deux serments, deux autorités.',D:'Le serment est prêté, sous des pouvoirs d’exception.',E:'Au Capitole, personne ne prête serment : le pouvoir sortant reste en place.'}[e]],
+   ['Novembre 2022','Les élections de mi-mandat ont lieu.',{A:'On vote.',B:'On vote, dans la méfiance.',C:'On vote dans la moitié du pays.',D:'Les élections sont « reportées ».',E:'Il n’y a pas d’élections.'}[e]]];
+}
+const VINGT={left:'Le 20 janvier, tu as défendu l’autorité constitutionnelle.',right:()=>{const jo='';if(S.t.exc16===0)return 'Le 20 janvier, tu es allé'+G('','e')+' voir les blessés du 6 janvier.'+jo;if(S.t.x16>3)return 'Le 20 janvier, tu as exigé la fin des pouvoirs d’exception, mais personne ne l’a votée.';return 'Le 20 janvier, tu as demandé à Ward de faire lever une mesure d’exception. '+(S.v.EXC>=1?'Le soir, une mesure a été levée ; les autres sont restées.':'Le soir, la mesure a été levée : il n’en reste plus aucune.')+jo},up:()=>vo()===3?'Le 20 janvier, tu as dit d’obéir à ceux qui tenaient le pays.':'Le 20 janvier, tu as dit de suivre les ordres sur place.'};
+/* la collection des fins : celles obtenues, lisibles ; les autres, grisées */
+function finsObtenues(){try{return JSON.parse(localStorage.getItem(FINS_KEY)||'[]')}catch(_){return []}}
+function collection(nouvelle){
+  const got=finsObtenues();
+  const cartes=['A','B','C','D','E'].map(c=>got.includes(c)
+    ?`<div class="fcard${c===nouvelle?' new':''}"><div class="kicker">${c===nouvelle?'Nouvelle · ':''}Fin ${c}</div><div class="t">${TITRE[c]}</div><div class="d">${SOUS[c]}</div></div>`
+    :`<div class="fcard lock"><div class="kicker">Fin ${c}</div><div class="t">? ? ?</div><div class="d">Encore à découvrir.</div></div>`).join('');
+  return `<div class="bilan"><div class="kicker">Tes fins · ${got.length} sur 5</div><div class="coll">${cartes}</div></div>`;
+}
+function collStart(){const z=$('collStart');if(!z)return;z.innerHTML=finsObtenues().length?collection(null):''}
+function showEnd(){
+  const e=verdict();S.end={e};unsave();
+  $('app').hidden=true;const el=$('end');el.hidden=false;el.scrollTop=0;
+  try{const got=finsObtenues();if(!got.includes(e)){got.push(e);localStorage.setItem(FINS_KEY,JSON.stringify(got))}}catch(_){}
+  if(TESTEUR){S.test.ch[2]=minutes(S.test.chDebut);envoyer()}
+  /* la fin en tuiles : le titre et le pays, puis une tuile par partie, puis la destinée et la collection */
+  const tete=`<div class="kicker">${TITRE[e]}</div>`;
+  const pages=[
+   `<img class="endimg" src="img/f_${e}.jpg" alt="" onerror="this.remove()"><div class="kicker">Fin ${e} · ${SOUS[e]}</div><h2>${TITRE[e]}</h2>
+    <div class="prose">${S.t.final?`<p class="said">${SAY(S.t.final.line)}</p>`:''}${monde(e).map(p=>`<p>${p}</p>`).join('')}</div>`,
+   `${tete}<h3 class="fin-h">Ce que sont devenus les tiens</h3><ul class="kept">${proches(e).map(([k,t])=>t.startsWith(k)?`<li><b>${k}</b>${t.slice(k.length)}</li>`:`<li><b>${k}</b> : ${t.charAt(0).toLowerCase()+t.slice(1)}</li>`).join('')}</ul>`,
+   `${tete}<h3 class="fin-h">Toi</h3><div class="prose"><p>${val(VINGT[S.d.D16])||''}</p><p>${toi(e)}</p></div>`,
+   `${tete}<h3 class="fin-h">Dans la réalité, dans ta partie</h3><div class="cmp">${comparer(e).map(([t,r,p])=>`<div><b>${t}</b><p><span>Dans la réalité</span>${r}</p><p><span>Dans ta partie</span>${p}</p></div>`).join('')}</div>
+    <p class="small">Ce jour-là, il s’en est fallu de peu : selon la commission d’enquête, les émeutiers sont passés à une douzaine de mètres du vice-président pendant son évacuation ; des employés du Sénat ont mis les certificats en sécurité.</p>`,
+   `${tete}<h3 class="fin-h">Ce qui s’est réellement passé</h3><div class="prose">${REEL.map(p=>`<p>${p}</p>`).join('')}</div>`,
+   `<div class="kicker">Ce qu’il en reste</div><div class="carton">${CARTON[e]}</div>
+    ${collection(e)}
+    ${TESTEUR?questionsHTML():''}
+    <div class="row"><button class="cta" type="button" id="again">Rejouer l’Histoire</button></div>
+    <div class="row"><button class="ghost" type="button" id="facts">Les sources</button><button class="ghost" type="button" id="carnetEnd">Ton parcours</button></div>`];
+  let k=0;
+  const draw=()=>{
+    const last=k===pages.length-1;
+    $('endIn').innerHTML=`<div class="fin-tuile">${NB(pages[k])}</div>`+(last?'':`<div class="row"><button class="cta" type="button" id="finNext">Suite →</button></div><p class="small fin-pos">${k+1} / ${pages.length}</p>`);
+    el.scrollTop=0;
+    if(last){
+      $('again').onclick=()=>{el.hidden=true;$('start').hidden=false;collStart()};
+      if(TESTEUR)brancherQuestions();
+      $('facts').onclick=()=>openCarnet('faits');
+      $('carnetEnd').onclick=()=>openCarnet('ou');
+      endNext=null;
+    }else $('finNext').onclick=()=>{k++;draw()};
+  };
+  endNext=()=>{if(k<pages.length-1){k++;draw()}};
+  draw();
+}
+let endNext=null;
+document.addEventListener('keydown',ev=>{if($('end').hidden||!endNext)return;if(['Enter',' ','ArrowRight','ArrowDown'].includes(ev.key)){ev.preventDefault();endNext()}});
+
+/* ---------- carnet ---------- */
+let tab='ou';
+function openCarnet(t){if(TESTEUR&&S&&S.test)S.test.carnet++;tab=t||tab;$('sheet').hidden=false;drawCarnet()}
+const NOMS={CG:'Le Congrès',JU:'La justice',SE:'Les forces de sécurité',ET:'Les États',OP:'L’opinion',X:'Escalade',P:'Ton influence',Lj:'Lien avec Jonah',Ln:'Lien avec Nora',Ld:'Lien avec Daniel',RUP:'Ruptures déclarées',EXC:'Mesures d’exception'};
+function bulles(ks){return `<div class="bulles">${ks.map(k=>`<button type="button" class="bulle" data-f="${k}"><span class="med" style="${medStyle(k)}">${PORT[k]?'':WHO[k].n[0]}</span><span>${WHO[k].n.split(' ')[0]}</span></button>`).join('')}</div>`}
+function drawCarnet(){
+  const c=C[Math.min(idx,C.length-1)];
+  const tabs=[['ou','Où tu en es'],['perso','Personnages'],['lieux','Washington']];if(S.end)tabs.push(['faits','Les faits']);if(COULISSES)tabs.push(['coulisses','Coulisses']);if(!tabs.some(t=>t[0]===tab))tab='ou';
+  let h=`<header><h2>Carnet</h2><button class="ib" type="button" id="xC">Fermer</button></header>
+  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${tab===k}" data-t="${k}">${l}</button>`).join('')}</div><div class="mem">`;
+  if(tab==='ou'){
+    h+=`<div><h3>Chapitre ${c.ch} · ${CHT[c.ch]} <small>${c.date||'6 janvier'} · ${c.time}</small></h3><p>${PLACE_L[val(c.place)]||''}${vo()?` · ta voie : ${VOIES[vo()].toLowerCase()}`:''}</p></div>`;
+    {const ks=Object.keys(S.know);if(ks.length)h+=`<div><h3>Les tiens</h3>${bulles(ks)}</div>`}
+    const f=fil();if(f.length&&!S.end)h+=`<div><h3>Ce qui te préoccupe</h3>${f.map(t=>`<p>${t}</p>`).join('')}</div>`;
+    for(const ch of [1,2]){const l=S.log.filter(x=>x.ch===ch);if(l.length)h+=`<div><h3>Tes choix · chapitre ${ch}</h3>${l.map(x=>`<p>${SAY(x.line)} <span style="color:var(--frost-dim)">· ${x.when}, ${x.where}</span></p>`).join('')}</div>`}
+    if(!S.log.length)h+='<p class="u">Aucun choix encore.</p>';
+  }else if(tab==='perso'){
+    const ks=Object.keys(S.know);
+    h+=ks.length?bulles(ks)+ks.map(k=>`<div class="fiche" id="f-${k}"><div class="fh"><div class="med grand" style="${medStyle(k)}">${PORT[k]?'':WHO[k].n[0]}</div><div><h3>${WHO[k].n}${camp(k)}</h3><small class="rel">${WHO[k].l}</small></div></div><p class="u">${WHO[k].d}</p>${S.know[k].length?'<p>Tes choix dans ses scènes :</p>'+S.know[k].map(t=>`<p>${t}</p>`).join(''):''}</div>`).join(''):'<p class="u">Personne encore.</p>';
+  }else if(tab==='lieux'){
+    h+=`<div><h3>Ce qui se joue</h3><p>Le démocrate Joe Biden a gagné l’élection de novembre 2020. Le président sortant, le républicain Donald Trump, refuse sa défaite et affirme sans preuve qu’elle lui a été volée. Le 6 janvier, le Congrès doit valider la victoire de Biden. Le camp de Trump veut l’en empêcher : par des objections au Congrès, et par la foule dans la rue. Une partie des républicains le suit, une autre non : Ward hésite entre les deux.</p></div>`;
+    h+=`<div><h3>La certification</h3><p>Le 6 janvier, le Congrès compte les votes des grands électeurs. En 2021, une objection écrite devait être signée par au moins un membre de chaque chambre ; les chambres en débattaient alors séparément, deux heures au plus. Pour écarter les votes d’un État, il fallait l’accord des deux chambres. Depuis la réforme de 2022, il faut la signature d’un cinquième des membres de chaque chambre.</p></div>`;
+    if(S.seen.REP)h+=`<div><h3>Le 20 janvier</h3><p>À midi, le mandat sortant prend fin, quoi qu’il arrive. Sans résultat reconnu, le 20e amendement et la loi de succession prévoient un intérim ; leur application serait contestée.</p></div>`;
+    h+=S.places.map(k=>`<div><h3>${LIEUX[k][0]}</h3><p>${LIEUX[k][1]}</p></div>`).join('');
+  }else if(tab==='faits'){
+    h+=REEL.map(p=>`<p>${p}</p>`).join('')+`<div><h3>Sources</h3>
+    <p><a href="https://www.govinfo.gov/app/details/GPO-J6-REPORT" target="_blank" rel="noopener">Rapport final de la commission d’enquête de la Chambre sur le 6 janvier (GovInfo)</a></p>
+    <p><a href="https://www.justice.gov/usao-dc/capitol-breach-cases" target="_blank" rel="noopener">Département de la Justice — poursuites liées à l’assaut du Capitole</a></p>
+    <p><a href="https://crsreports.congress.gov/product/pdf/RL/RL32717" target="_blank" rel="noopener">Congressional Research Service — le décompte des votes électoraux</a></p>
+    <p><a href="https://www.archives.gov/founding-docs/amendments-11-27" target="_blank" rel="noopener">Archives nationales — le 20e amendement</a></p>
+    <p><a href="https://www.law.cornell.edu/uscode/text/3/15" target="_blank" rel="noopener">Code des États-Unis, titre 3, § 15 — le décompte des votes</a></p>
+    <p><a href="https://www.whitehouse.gov/presidential-actions/2025/01/granting-pardons-and-commutation-of-sentences-for-certain-offenses-relating-to-the-events-at-or-near-the-united-states-capitol-on-january-6-2021/" target="_blank" rel="noopener">Proclamation du 20 janvier 2025 (grâces et commutations)</a></p></div>`;
+  }else{
+    h+=`<p class="u">Pour le concepteur : ce que le joueur ne voit jamais.</p><table>${Object.keys(NOMS).map(k=>`<tr><td>${NOMS[k]}</td><td>${S.v[k]}</td></tr>`).join('')}
+      ${Object.keys(S.f).map(k=>`<tr><td>${k}</td><td>${S.f[k]}</td></tr>`).join('')}<tr><td>Fin si la partie s’arrêtait ici</td><td>${verdict()}</td></tr></table>`;
+  }
+  h+='</div>';$('pn').innerHTML=h;
+  $('xC').onclick=()=>{$('sheet').hidden=true};
+  $('pn').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;drawCarnet()});
+  $('pn').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(tab!=='perso'){tab='perso';drawCarnet()}const f=document.getElementById('f-'+b.dataset.f);if(f)f.scrollIntoView({behavior:'smooth',block:'start'})});
+}
+$('bCarnet').onclick=()=>openCarnet();
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').hidden=true});
+
+/* ---------- démarrage ---------- */
+function begin(g){fresh(g);idx=0;phase='card';pending=null;$('start').hidden=true;$('end').hidden=true;$('app').hidden=false;showCard(C[0]);render()}
+collStart();
+try{const n=document.createElement('p');n.className='small';n.textContent='Version '+VERSION.replace('v','')+(TESTEUR?' · version de test':'');document.querySelector('#start .in').appendChild(n)}catch(_){}
+$('goM').onclick=()=>begin('m');$('goF').onclick=()=>begin('f');
+const sv=loadSave();
+if(sv){$('resume').hidden=false;$('resume').onclick=()=>{S=sv.S;if(TESTEUR&&S.test){S.test.reprises++;S.test.chDebut=Date.now()}idx=sv.idx;phase=sv.phase;pending=sv.pending;$('start').hidden=true;$('app').hidden=false;render()}}
+requestAnimationFrame(()=>paint($('coverCv'),'capitole','cover'));
+addEventListener('resize',()=>{if(cardEl){const c=C[idx];paint(cardEl.querySelector('canvas'),val(c.place)||'capitole',c.id)}});
+
+/* crochet de test */
+window.__T={get S(){return S},set S(v){S=v},fresh,C,picOf,situer,okCard,showCard,applyChoice,verdict,retained1,proches,fil,RULE,
+  get idx(){return idx},set idx(v){idx=v},showEnd,showCh1End};
+
+/* ---------- mode testeur : rapports envoyés dans la base de la page ---------- */
+function minutes(t){return Math.round((Date.now()-t)/6000)/10}
+let base=null,envoi=Promise.resolve(),etatBase='';
+if(TESTEUR){
+  $('bFlag').hidden=false;
+  $('noteTest').hidden=false;
+  (async()=>{try{const c=window.claude;if(!c||!c.use)return;const db=await c.use('db'),u=await c.use('user');if(!db||!u)return;base={db,id:await u.id()}}catch(_){base=null}})();
+}
+function rapport(){
+  const t=S.test;
+  return {version:VERSION,quand:new Date().toISOString(),genre:S.g,voie:S.f.VOIE||null,fin:S.end?S.end.e:null,termine:!!S.end,
+    minutes:{chapitre1:t.ch[1]??null,chapitre2:t.ch[2]??null,total:minutes(t.debut)},carnet:t.carnet,reprises:t.reprises,
+    choix:S.log.map(x=>({carte:x.id,geste:x.dir,amorce:String(x.lb)})),signalements:t.signal,reponses:t.reponses};
+}
+function envoyer(){
+  if(!TESTEUR||!S||!S.test)return;
+  const r=rapport();
+  if(!base){etatBase='local';return}
+  const ref=base.db.doc(`rapports/${base.id}/parties/${S.test.id}`);
+  envoi=envoi.then(()=>ref.set(r)).then(()=>{etatBase='ok'}).catch(err=>{etatBase='erreur'});
+}
+function texteRapport(){return JSON.stringify(rapport(),null,1)}
+$('bFlag').onclick=()=>{
+  const c=C[Math.min(idx,C.length-1)];
+  $('sheet').hidden=false;
+  $('pn').innerHTML=`<header><h2>Signaler cette carte</h2><button class="ib" type="button" id="xC">Fermer</button></header>
+   <div class="mem"><p class="u">Carte : ${c.id}${phase==='react'?' (réaction)':''}. Qu’est-ce qui n’est pas clair ? (facultatif)</p>
+   <textarea id="remarque" rows="4" style="width:100%;box-sizing:border-box;font:inherit;background:var(--void);color:var(--frost);border:1px solid var(--rib-2);border-radius:8px;padding:8px"></textarea>
+   <button class="cta" type="button" id="envoiSignal">Signaler</button></div>`;
+  $('xC').onclick=()=>{$('sheet').hidden=true};
+  $('envoiSignal').onclick=()=>{S.test.signal.push({carte:c.id,reaction:phase==='react',remarque:$('remarque').value.trim().slice(0,600)});envoyer();save();$('sheet').hidden=true;$('hint').textContent='Merci, carte signalée'};
+};
+function questionsHTML(){return `<div class="reveal"><div class="kicker">Version de test · trois questions</div>
+  <p>Qu’est-ce qui t’a le plus marqué ?</p><textarea id="q1" rows="3" style="width:100%;box-sizing:border-box;font:inherit;background:var(--hull);color:var(--frost);border:1px solid var(--rib-2);border-radius:8px;padding:8px"></textarea>
+  <p>Qu’est-ce que tu n’as pas compris, ou qui t’a fait décrocher ?</p><textarea id="q2" rows="3" style="width:100%;box-sizing:border-box;font:inherit;background:var(--hull);color:var(--frost);border:1px solid var(--rib-2);border-radius:8px;padding:8px"></textarea>
+  <p>Envie de rejouer pour voir une autre fin ?</p><div class="row" id="q3">${['Pas du tout','Un peu','Oui','Tout de suite'].map((l,i)=>`<button class="ghost" type="button" data-v="${i}">${l}</button>`).join('')}</div>
+  <button class="cta" type="button" id="envoiQ">Envoyer mes réponses</button><p class="small" id="etatQ"></p></div>`}
+function brancherQuestions(){
+  let envie=null;
+  $('q3').querySelectorAll('button').forEach(b=>b.onclick=()=>{envie=+b.dataset.v;$('q3').querySelectorAll('button').forEach(x=>x.style.borderColor=x===b?'var(--copper)':'')});
+  $('envoiQ').onclick=async()=>{
+    S.test.reponses={marque:$('q1').value.trim().slice(0,1500),pasCompris:$('q2').value.trim().slice(0,1500),envieDeRejouer:envie};
+    envoyer();await envoi;
+    if(base&&etatBase==='ok'){$('etatQ').textContent='Merci, tes réponses et ton rapport de partie sont arrivés.';$('envoiQ').disabled=true}
+    else $('etatQ').innerHTML=`L’envoi automatique n’a pas marché. Copie ce texte et envoie-le à Tanguy :<textarea readonly rows="8" style="width:100%;box-sizing:border-box;font:12px monospace;background:var(--void);color:var(--frost);margin-top:8px">${texteRapport().replace(/</g,'&lt;')}</textarea>`;
+  };
+}
+
+})();
+</script>
+<script>window.YM={"jeu": "fall", "version": "2026-12-08"};</script>
+<script src="../config.js"></script>
+<script src="../panel.js"></script>
+</body>
+</html>

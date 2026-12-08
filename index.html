@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOUR MOVE — panel de test</title>
+<style>
+/* VOICE : une salle de projection avant la séance, sobre et dorée.
+   IDEA : un présentoir d'affiches de cinéma ; chaque histoire est une affiche qu'on choisit.
+   PICTURE : les six affiches elles-mêmes.
+   COLOUR and TYPE : nuit d'encre, or pâle ; serif de livre (polices du système, la page marche sans internet).
+   LAYOUT : titre court, puis une grille de six affiches, la démo officielle en premier. */
+:root{--nuit:#0d0b0a;--ink:#f3ead8;--doux:#b9ab92;--or:#d6b46a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(ellipse at top,#2a1f15 0%,var(--nuit) 62%);color:var(--ink);min-height:100%}
+body{font:17px/1.5 "Iowan Old Style","Palatino","Georgia",serif;padding:clamp(24px,4vw,56px) max(4vw,16px) 48px}
+header{max-width:1240px;margin:0 auto 28px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.marque{font:600 15px/1 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:.32em;color:var(--or)}
+h1{margin:6px 0 0;font-weight:500;font-size:clamp(32px,4.2vw,50px);line-height:1.05;text-wrap:balance}
+header p{margin:0;color:var(--doux);font-size:16px;max-width:30em}
+.grille{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}
+@media(max-width:900px){.grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grille{grid-template-columns:minmax(0,1fr)}}
+a.h{display:flex;flex-direction:column;color:inherit;text-decoration:none;border-radius:14px;outline:none}
+.aff{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#1d1710;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(214,180,106,.35);transition:transform .25s ease,box-shadow .25s ease}
+.aff img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.aff .titre{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 16px;background:linear-gradient(transparent,rgba(8,6,4,.92));font-size:clamp(24px,2.4vw,32px);line-height:1.05;font-weight:600}
+.aff .badge{position:absolute;top:12px;left:12px;font:600 12px/1 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:.08em;background:var(--or);color:#1a1209;padding:7px 10px;border-radius:999px}
+a.h:hover .aff,a.h:focus-visible .aff{transform:translateY(-6px);box-shadow:0 26px 50px rgba(0,0,0,.65),0 0 0 2px var(--or)}
+.info{padding:12px 4px 0}
+.info .t{font-size:20px;font-weight:600}
+.info .q{margin-top:2px;color:var(--doux);font-size:15.5px;line-height:1.45}
+.info .f{margin-top:6px;font:600 13px/1.3 "Avenir Next","Helvetica Neue",sans-serif;color:var(--or)}
+@media(prefers-reduced-motion:reduce){.aff{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="marque">YOUR MOVE</div><h1>Choisis ton histoire</h1></div>
+  <p>Chaque histoire se joue en trois gestes : glisse la carte à gauche, à droite ou vers le haut, puis refais le même geste pour confirmer. Tes choix reviennent.</p>
+</header>
+<style>
+#ym-panel{max-width:1240px;margin:0 auto 30px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:20px clamp(16px,2.4vw,28px);border-radius:14px;background:rgba(214,180,106,.08);box-shadow:0 0 0 1px rgba(214,180,106,.35)}
+@media(max-width:760px){#ym-panel{grid-template-columns:minmax(0,1fr)}}
+#ym-panel h2{margin:0 0 8px;font-size:22px;font-weight:600}
+#ym-panel ol{margin:0;padding-left:1.2em;color:var(--ink)}#ym-panel li{margin:0 0 6px}
+#ym-panel .onglet{display:inline-block;background:#f3c64b;color:#1a1408;font:600 13px/1 "Avenir Next","Helvetica Neue",sans-serif;padding:4px 7px;border-radius:5px}
+#ym-panel label{display:block;font-weight:600;margin:0 0 6px}
+#ym-panel input{width:100%;font:17px/1.3 inherit;font-family:inherit;padding:11px 12px;border-radius:8px;border:1px solid rgba(214,180,106,.6);background:#17120d;color:var(--ink)}
+#ym-panel input:focus-visible{outline:2px solid var(--or)}
+#ym-panel .ok{margin-top:8px;font:600 14px/1.3 "Avenir Next","Helvetica Neue",sans-serif;color:var(--or);min-height:1.3em}
+#ym-panel .petit{margin-top:12px;font-size:14px;color:var(--doux)}
+</style>
+<section id="ym-panel" aria-labelledby="ym-t">
+  <div>
+    <h2 id="ym-t">Merci de tester nos histoires</h2>
+    <ol>
+      <li>Écris ton prénom ou un pseudo, puis choisis une histoire. Joue comme tu en as envie, autant de parties que tu veux.</li>
+      <li>Si un écran n’est pas clair (tu ne sais plus qui parle, pourquoi, ce que ton choix va faire), touche l’onglet <span class="onglet">Pas clair ?</span> sur le bord droit, et dis-nous ce qui t’a arrêté.</li>
+      <li>À chaque fin, trois questions rapides : ta note, ce qui t’a plu, ce qui t’a gêné.</li>
+    </ol>
+  </div>
+  <div>
+    <label for="ym-pseudo">Ton prénom ou pseudo</label>
+    <input id="ym-pseudo" type="text" maxlength="30" autocomplete="nickname" placeholder="Par exemple : Camille">
+    <div class="ok" id="ym-ok" aria-live="polite"></div>
+    <p class="petit">Ce qui est enregistré : ton pseudo, le temps passé sur chaque écran, tes choix, les fins atteintes, tes signalements et tes réponses. Rien d’autre, ni nom complet, ni adresse. Ces histoires sont des prototypes en cours d’écriture : merci de ne pas les diffuser.</p>
+  </div>
+</section>
+<script>
+{
+  const i=document.getElementById('ym-pseudo'),ok=document.getElementById('ym-ok');
+  let v='';try{v=localStorage.getItem('ym-testeur')||''}catch(e){}
+  i.value=v;ok.textContent=v?'C’est noté, '+v+'. Choisis une histoire.':'';
+  const garde=()=>{const n=i.value.replace(/\s+/g,' ').trim();try{if(n)localStorage.setItem('ym-testeur',n)}catch(e){}ok.textContent=n?'C’est noté, '+n+'. Choisis une histoire.':''};
+  i.addEventListener('change',garde);i.addEventListener('keydown',e=>{if(e.key==='Enter'){garde();i.blur()}});
+  document.addEventListener('click',e=>{const a=e.target.closest('a.h');if(!a)return;garde();if(!i.value.trim()){e.preventDefault();i.focus();ok.textContent='Écris d’abord ton prénom ou un pseudo.'}});
+}
+</script>
+
+<main class="grille" id="g"></main>
+<script>
+{
+const H=[
+ {t:"Sa Majesté, c’est vous\u00a0!",i:"majeste",u:"Sa-Majeste-cest-vous/Sa-Majeste-cest-vous-jeu.html",b:"Démo · 5 minutes",titre:true,
+  q:"Versailles, 1685. Tu ranges les chaussettes du roi, et un ambassadeur te prend pour Louis XIV.",f:"Comédie historique · 6 fins"},
+ {t:"Débranche-moi",i:"debranche",u:"Debranche-moi/Debranche-moi-jeu.html",titre:true,
+  q:"2032, ta première nuit à la maintenance d’un labo d’IA. À 23 h 42, l’écran s’allume\u00a0: «\u00a0À 6 heures, ils vont me tuer.\u00a0»",f:"Thriller · 6 fins"},
+ {t:"The Edge of the World",i:"edge",u:"The-Edge-of-the-World/The-Edge-of-the-World-jeu.html",titre:true,
+  q:"Ton premier jour à la NASA. Avant minuit, tu tiendras un secret que personne n’aurait dû voir.",f:"Histoire courte"},
+ {t:"Le Monde en apnée",i:"apnee",u:"Le-Monde-en-apnee/Le-Monde-en-apnee-jeu.html",
+  q:"27 octobre 1962, dans l’Atlantique. À bord d’un sous-marin soviétique traqué, la guerre a peut-être commencé.",f:"Histoire courte"},
+ {t:"Fall of Democracy",i:"fall",u:"Fall-of-Democracy/Fall-of-Democracy-jeu.html",
+  q:"Washington, 6 janvier 2021. Tu conseilles une sénatrice, et l’histoire suit tes choix.",f:"Uchronie · 2 chapitres"},
+ {t:"Les Enfants du Vide",i:"enfants",u:"Les-Enfants-du-Vide/Les-Enfants-du-Vide-jeu.html",
+  q:"Tu as grandi à bord d’un vaisseau parti il y a 163 ans. Dans deux jours, on décidera de ta vie.",f:"Campagne"},
+ {t:"Le Sel et la Couronne",i:"sel",u:"Le-Sel-et-la-Couronne/Le-Sel-et-la-Couronne-jeu.html",
+  q:"Une vie entière, de seize à soixante ans, dans le royaume de Calvère : un frère, un amour, une couronne.",f:"Campagne · 7 chapitres"}
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('g').innerHTML=H.map(h=>
+ '<a class="h" href="'+h.u+'"><div class="aff"><img src="accueil/img/'+h.i+'.jpg" alt="">'+(h.b?'<span class="badge">'+esc(h.b)+'</span>':'')+(h.titre?'<div class="titre">'+esc(h.t)+'</div>':'')+'</div>'+
+ '<div class="info">'+(h.titre?'':'<div class="t">'+esc(h.t)+'</div>')+'<div class="q">'+esc(h.q)+'</div><div class="f">'+esc(h.f)+'</div></div></a>').join('');
+}
+</script>
+</body>
+</html>

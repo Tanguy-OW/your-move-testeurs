@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Edge of the World</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Une colonne de jeu (460px max), même interface que les autres histoires YOUR MOVE.
+   Un seul monde, sombre : le bleu nuit de la Floride, l'ambre des lampes et du choix, le rouge d'alarme pour les charnières. */
+:root{
+  --void:#070b14;      /* fond : bleu nuit */
+  --hull:#0f1626;      /* carte */
+  --rib:#1c2638;
+  --rib-2:#2b3850;
+  --frost:#e6e4dc;     /* texte */
+  --frost-dim:#98a0b0;
+  --copper:#e0a24a;    /* ambre : le choix */
+  --alarm:#c8443a;     /* rouge alarme : charnière */
+  --f-display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --f-body:"Literata",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--void);color:var(--frost);font-family:var(--f-body);margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.app{height:100%;max-width:460px;margin:0 auto;box-sizing:border-box;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 12px;
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:9px;touch-action:none;-webkit-user-select:none;user-select:none}
+.bar{display:flex;align-items:center;gap:10px;min-width:0}
+.where{flex:1;min-width:0;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--frost-dim);line-height:1.35}
+.where b{color:var(--frost);font-weight:500}
+.ib{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--rib-2);font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--frost-dim)}
+.ib:hover{color:var(--frost);border-color:var(--frost-dim)}
+.fil{display:flex;gap:6px;flex-wrap:wrap;min-height:24px;align-items:center}
+.fil span{font-size:12.5px;line-height:1.2;padding:4px 9px;border-radius:4px;background:var(--hull);border:1px solid var(--rib);color:var(--frost)}
+.fil span.more{color:var(--frost-dim)}
+.fil .lbl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--frost-dim);background:none;border:0;padding:0 2px 0 0}
+.stage{position:relative;min-height:0}
+.card{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:var(--hull);display:flex;flex-direction:column;
+  box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px var(--rib);will-change:transform;touch-action:none;cursor:grab}
+.card.hinge{box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--alarm) 75%,var(--rib))}
+.pic{position:relative;flex:0 0 40%;min-height:0;background:#050706}
+.card.long .pic{flex-basis:24%}
+.pic canvas,.pic img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pic img{object-fit:cover}
+.card.pres .pic{flex-basis:52%}
+.pic .tag{position:absolute;left:12px;top:12px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--frost);background:color-mix(in srgb,var(--alarm) 88%,transparent);padding:3px 8px;border-radius:3px}
+.pic .kind{position:absolute;right:12px;top:12px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--frost-dim)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px 14px;gap:8px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.med{position:relative;overflow:hidden;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:19px;color:var(--void)}
+.med img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.who .n{min-width:0;font-family:var(--f-display);font-size:21px;line-height:1.05}
+.who .n small{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--frost-dim);margin-top:2px}
+.txt{flex:1;min-height:0;overflow:auto;font-size:16px;line-height:1.55;text-wrap:pretty;touch-action:pan-y}
+.txt p{margin:0 0 .55em}
+.txt .said{font-family:var(--f-display);font-size:19px;color:var(--copper)}
+.bilan{border-top:1px solid var(--rib-2);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.bilan p{margin:0;font-size:15.5px;line-height:1.55}
+.bilan .bif{font-family:var(--f-display);font-size:19px;line-height:1.35;color:var(--frost)}
+.body{position:relative}
+.card.more .body::after{content:'Lire la suite ↓';position:absolute;left:0;right:0;bottom:0;padding:26px 16px 8px;text-align:center;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--copper);background:linear-gradient(transparent,var(--hull) 60%);pointer-events:none}
+.txt .q{font-family:var(--f-display);font-size:20px;line-height:1.25;color:var(--copper)}
+.card.pass .txt{display:flex;flex-direction:column;justify-content:center}
+.card.react .pic{flex-basis:26%}
+.card.react .txt{font-style:italic;font-size:17.5px;line-height:1.5;display:flex;flex-direction:column;justify-content:center}
+.card.react .said{font-style:normal;font-family:var(--f-display);font-size:19px;color:var(--copper);margin-bottom:.5em}
+.band{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:rgba(6,8,7,.88);
+  border:1px solid var(--copper);opacity:0;transform:translateY(6px);transition:opacity .08s;font-family:var(--f-display);font-size:20px;line-height:1.25;pointer-events:none}
+.band .d{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper);margin-bottom:4px}
+.band.go{background:color-mix(in srgb,var(--copper) 24%,rgba(6,8,7,.92))}
+.chip{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--rib-2);
+  background:var(--hull);font-size:14.5px;line-height:1.2;text-align:left;transition:border-color .15s,background .15s;min-width:0}
+.chip .ar{font-family:var(--f-mono);color:var(--copper);font-size:15px;flex:none}
+.chip:hover,.chip.hot{border-color:var(--copper);background:color-mix(in srgb,var(--copper) 14%,var(--hull))}
+.chip.arme{box-shadow:0 0 0 2px var(--copper)}
+.toprow{display:flex;justify-content:center;min-height:40px}
+.toprow .chip{max-width:82%}
+.botrow{display:flex;justify-content:space-between;gap:10px;min-height:40px}
+.botrow .chip{max-width:49%}
+.botrow .chip.r{flex-direction:row-reverse;text-align:right;margin-left:auto}
+.hint{text-align:center;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--frost-dim);min-height:16px}
+.screen{position:fixed;inset:0;z-index:20;background:var(--void);overflow:auto}
+.screen .in{max-width:460px;margin:0 auto;box-sizing:border-box;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:22px 30px;display:flex;flex-direction:column;gap:16px}
+.cover{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1199/1312;width:min(100%,calc(50vh * 1199 / 1312));box-shadow:0 0 0 1px var(--rib);margin-inline:auto}
+.cover canvas,.cover img{position:absolute;inset:0;width:100%;height:100%}
+.cover img{object-fit:cover;display:block}
+/* quand l'affiche est chargée, elle porte déjà le titre : on le garde pour les lecteurs d'écran seulement */
+.cover.v2{aspect-ratio:2/3;width:min(100%,calc(52vh * 2 / 3))}
+.cover .ovl{position:absolute;left:0;right:0;top:0;padding:20px 16px 48px;text-align:center;background:linear-gradient(rgba(4,6,7,.78),rgba(4,6,7,0))}
+.cover .ovl h1{font-size:clamp(34px,11vw,46px);margin-top:8px;text-shadow:0 2px 14px #000}
+.cover .ovl h1 em{display:block;font-style:italic;color:#e0493c}
+.in.affiche .t-kick,.in.affiche h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kicker{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--copper)}
+h1{font-family:var(--f-display);font-weight:400;font-size:46px;line-height:.95;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
+.lede{font-size:15.5px;line-height:1.55;color:var(--frost-dim);margin:0}
+.quote{font-family:var(--f-display);font-size:21px;line-height:1.3;margin:0;color:var(--frost)}
+.cta{padding:14px;border-radius:12px;background:var(--copper);color:#1a1206;font-family:var(--f-display);font-size:22px}
+.ghost{padding:12px;border-radius:12px;border:1px solid var(--rib-2);font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:13px;color:var(--frost-dim);line-height:1.5;margin:0}
+.prose p{margin:0 0 .7em;font-size:16.5px;line-height:1.6}
+.prose .said{font-family:var(--f-display);font-size:21px;color:var(--copper)}
+.fin-tuile{border:1px solid var(--rib-2);border-radius:14px;padding:18px 18px 20px;background:var(--hull);display:flex;flex-direction:column;gap:12px;min-height:46vh}
+.fin-tuile .prose p{margin:0 0 .7em;font-size:16px;line-height:1.6}
+.fin-img{margin:-18px -18px 4px;border-radius:14px 14px 0 0;overflow:hidden;aspect-ratio:3/2}
+.fin-img img{width:100%;height:100%;object-fit:cover;display:block}
+.fin-h{font-family:var(--f-display);font-size:24px;font-weight:500;margin:0;color:var(--frost)}
+.fin-pos{text-align:center}
+.coll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fcard{border:1px solid var(--rib-2);border-radius:10px;padding:10px 11px;background:var(--hull);display:flex;flex-direction:column;gap:4px;min-height:92px}
+.fcard .t{font-family:var(--f-display);font-size:17px;line-height:1.2;color:var(--frost)}
+.fcard .d{font-size:13px;line-height:1.35;color:var(--frost-dim)}
+.fcard.lock{opacity:.35;filter:grayscale(1) blur(.5px)}
+.fcard.new{border-color:var(--copper)}
+.carton{border:1px solid var(--rib-2);border-radius:10px;padding:12px 14px;font-family:var(--f-display);font-size:19px;line-height:1.35;background:var(--hull)}
+.kept{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.kept li{padding:10px 12px;border-left:2px solid var(--copper);background:var(--hull);border-radius:0 8px 8px 0;font-size:15px;line-height:1.45}
+.kept li b{font-weight:500}
+.reveal{border-top:1px solid var(--rib-2);padding-top:18px;display:flex;flex-direction:column;gap:12px}
+.reveal p{margin:0;font-size:15.5px;line-height:1.6}
+.reveal .name{font-family:var(--f-display);font-size:40px;line-height:1;color:var(--copper)}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(2,3,3,.62);display:flex;align-items:flex-end;justify-content:center}
+.pn{width:100%;max-width:460px;max-height:84%;overflow:auto;background:var(--hull);border-radius:16px 16px 0 0;box-sizing:border-box;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));touch-action:pan-y}
+.pn header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:7px 12px;border-radius:999px;border:1px solid var(--rib-2);font-size:13px}
+.tabs button[aria-selected="true"]{border-color:var(--copper);color:var(--copper)}
+.mem{display:flex;flex-direction:column;gap:14px}
+.mem h3{font-family:var(--f-display);font-weight:400;font-size:21px;margin:0 0 3px}
+.mem h3 small{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--frost-dim);margin-left:6px}
+.mem p{margin:0 0 3px;font-size:14.5px;line-height:1.5}
+.mem p.u{color:var(--frost-dim);font-style:italic}
+.mem a{color:var(--copper)}
+table{border-collapse:collapse;font-family:var(--f-mono);font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+td{padding:5px 6px;border-bottom:1px solid var(--rib);vertical-align:top}
+td:first-child{color:var(--frost-dim);white-space:nowrap}
+.txt .act,.card.react .act{font-style:italic;color:var(--frost-dim);font-size:16px;margin-bottom:.5em}
+.card.react .act{font-style:normal}
+.card.lettre .txt{font-size:16.5px;line-height:1.6;background:color-mix(in srgb,var(--copper) 6%,var(--hull));border-left:2px solid var(--copper);padding:6px 12px;border-radius:0 8px 8px 0}
+.warn{border:1px solid var(--rib-2);border-radius:10px;padding:12px 14px;background:var(--hull)}
+.warn p{margin:0 0 .5em;font-size:14px;line-height:1.5;color:var(--frost-dim)}.warn p:last-child{margin:0}
+.sexe{display:flex;gap:8px}.sexe button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--rib-2);font-size:16px}
+.sexe button[aria-pressed="true"]{border-color:var(--copper);color:var(--copper);background:color-mix(in srgb,var(--copper) 12%,var(--hull))}
+.cta:disabled{opacity:.45;cursor:default}
+.cover{aspect-ratio:4/3;width:100%}
+.bilan .prose p{font-size:15.5px}
+@media (prefers-reduced-motion:reduce){.card{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app" hidden>
+  <div class="bar"><div class="where" id="where"></div><button class="ib" id="bCarnet" type="button">Carnet</button></div>
+  <div class="fil" id="fil" aria-label="Ce qui te préoccupe"></div>
+  <div class="stage" id="stage"></div>
+  <div class="toprow"><button class="chip" id="cUp" type="button" hidden><span class="ar">↑</span><span class="lb"></span></button></div>
+  <div class="botrow">
+    <button class="chip" id="cLeft" type="button" hidden><span class="ar">←</span><span class="lb"></span></button>
+    <button class="chip r" id="cRight" type="button" hidden><span class="ar">→</span><span class="lb"></span></button>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="screen" id="start">
+  <div class="in">
+    <div class="cover"><canvas id="coverCv"></canvas><img src="img/t_couverture.jpg" style="object-position:50% 66%" alt="Couverture : Sam, de dos sur une plage la nuit, regarde ARGO-3 décoller." onerror="this.remove()"><div class="ovl"><div class="kicker">Your Move · Histoire courte</div><h1>The Edge <em>of the World</em></h1></div></div>
+    <p class="quote">« Ton premier jour à la NASA. Ce soir, une fusée décolle. Avant minuit, tu tiendras dans ta main quelque chose que personne n'aurait jamais dû voir. Et tu devras décider de ce que tu en fais. »</p>
+    <p class="lede"><b style="color:var(--frost);font-weight:500">Sam Keller — toi.</b> Vingt-trois ans, un master de géophysique, et ce badge orange de stagiaire qui te paraît plus lourd qu'il ne devrait.</p>
+    <p class="lede">Au-dessus de ton lit d'enfant, il y avait une affiche : la Terre vue de l'espace, bleue, ronde, posée dans le noir. Tu avais neuf ans. Tu ne l'as jamais décrochée.</p>
+    <div class="kicker">Sam est le diminutif de</div>
+    <div class="sexe"><button type="button" id="sexM" aria-pressed="false">Samuel</button><button type="button" id="sexF" aria-pressed="false">Samantha</button></div>
+    <button class="cta" type="button" id="go" disabled>Commencer</button>
+    <button class="ghost" type="button" id="resume" hidden>Reprendre la partie</button>
+    <div id="collection"></div>
+    <p class="small">Glisse la carte à gauche, à droite ou vers le haut ou touche un choix&#8239;: la décision s’affiche, refais le même geste pour la confirmer. Les flèches du clavier marchent aussi. Une journée, douze décisions, environ vingt minutes.</p>
+  </div>
+</div>
+
+<div class="screen" id="end" hidden><div class="in" id="endIn"></div></div>
+<div class="sheet" id="sheet" hidden><div class="pn" id="pn"></div></div>
+<script>
+(()=>{
+'use strict';
+/* ===================== RÈGLES =====================
+   Portage ligne à ligne de tools/edge-of-the-world/sim.py (V5).
+   Toute correction de règle se fait d'abord dans sim.py, puis ici : les deux doivent rester identiques
+   (vérification : verif_a.js contre verif_a.py, les 531 441 parties). */
+
+function init(){
+  return {nadia:0,nadia_signe:0,nadia_sait:0,retard:0,
+    arakawa:0,arakawa_sait:0,arakawa_expose:0,arakawa_etat:'libre',arakawa_avec:0,
+    whit:0,whit_aide:0,trappe:0,camera:0,prepare:0,
+    vu:null,preuve:null,P:0,blesse:0,dmg:0,
+    module:'toi',hote:null,hote_arrete:null,nadia_avec:0,nadia_arretee:0,nadia_liberee:0,
+    hollis:0,avance:0,plage_cote:0,
+    lu:0,balise:0,sait_mort:0,twist:null,signe:0,
+    route:null,refuge:null,perte:null,capture_a:null,ou:null,
+    arakawa_temoin:0,photo:0,nadia_croit:0,marguerite:0,video:0,
+    nodes:[],fin:null};
+}
+
+/* ---------- outils ---------- */
+function alive(s){ if(s.preuve==='tout')return s.dmg<=1; return s.dmg===0; }
+function preuve_effective(s){
+  if(!alive(s))return null;
+  if(s.preuve==='tout'&&s.dmg===1)return 'dossier';
+  return s.preuve;
+}
+function damage(s){ s.dmg+=1; }
+function Pr(s,d){ s.P=Math.min(3,Math.max(0,s.P+d)); }
+function capture(s){
+  s.module='bureau'; s.perte=s.perte||'confisque';
+  const last=s.nodes[s.nodes.length-1]; s.capture_a=last.slice(0,-1);
+  return 'SANS_K';
+}
+function drop_ally(s,arrested){
+  if(s.nadia_avec){ s.nadia_avec=0; if(arrested)s.nadia_arretee=1; }
+  if(s.arakawa_avec){ s.arakawa_avec=0; if(arrested)s.arakawa_etat='detenu'; }
+}
+function with_ally(s){ return s.nadia_avec||s.arakawa_avec; }
+
+/* ---------- Séquences I et II ---------- */
+function D1(s,c){
+  if(c==='L'){s.nadia=1;s.nadia_signe=1}
+  if(c==='R')s.whit=1;
+  if(c==='U'){s.nadia=1;s.retard=1}
+  return 'D2';
+}
+function D2(s,c){
+  if(c==='L'){s.arakawa=1;s.arakawa_sait=1}
+  if(c==='R'){s.nadia=1;s.nadia_sait=1}
+  if(c==='U')s.prepare=1;
+  return 'D3';
+}
+function D3(s,c){
+  if(c==='L')s.whit=0;
+  if(c==='R'){s.whit=1;s.arakawa_expose=1}
+  if(c==='U'){s.trappe=1;s.camera=1}
+  return 'D4';
+}
+function D4(s,c){ s.vu={L:'releves',R:'archives',U:'film'}[c]; return 'D5'; }
+function D5(s,c){
+  s.preuve={L:'film',R:'dossier',U:'tout'}[c];
+  let p=1;
+  if(s.preuve==='tout')p+=1;
+  if(s.prepare)p-=1;
+  if(s.camera)p+=1;
+  if(s.vu==='film'&&(s.preuve==='film'||s.preuve==='tout'))p-=1;
+  s.P=Math.min(3,Math.max(0,p));
+  return 'D6';
+}
+function D6(s,c){
+  if(c==='L'){ if(!s.trappe)Pr(s,1); s.route='G'; return 'G1'; }
+  if(c==='R'){ Pr(s,1); s.route='F'; return 'F1'; }
+  if(c==='U'){ if(s.whit)s.whit_aide=1; else s.blesse=1; s.route='R'; return 'R1'; }
+}
+
+/* ---------- Itinéraire G ---------- */
+function G1(s,c){
+  if(c==='L'){damage(s);Pr(s,-1);return 'G2'}
+  if(c==='R'){Pr(s,1);return 'PAD'}
+  if(c==='U'){Pr(s,1);return 'G2'}
+}
+function G2(s,c){
+  if(c==='L'){Pr(s,1);s.arakawa_expose=1;return 'G3'}
+  if(c==='R'){ if(s.P>=3)return capture(s); s.blesse=1; return 'G3'; }
+  if(c==='U'){damage(s);return 'G3'}
+}
+function PAD(s,c){
+  if(c==='L'){ if(s.P>=3)return capture(s); Pr(s,-1); return 'G3'; }
+  if(c==='R'){Pr(s,1);return 'G3'}
+  if(c==='U'){s.route='F';return 'F3'}
+}
+function G3(s,c){
+  if(c==='L'){Pr(s,-1);s.refuge='marina';s.hote='hollis'}
+  if(c==='R'){Pr(s,1);s.refuge='marina'}
+  if(c==='U'){
+    if(s.vu==='film'||s.vu==='archives'){ s.hollis=1; s.refuge='cabane'; s.hote='hollis'; }
+    else { Pr(s,1); s.refuge='marina'; s.hollis_refuse=1; }
+  }
+  return 'D10';
+}
+
+/* ---------- Itinéraire R ---------- */
+function R1(s,c){
+  if(c==='L'){
+    if(s.nadia)s.nadia_avec=1;
+    else if(s.arakawa_expose)s.arakawa_etat='sacrifie';
+    else s.arakawa_avec=1;
+    return 'R2';
+  }
+  if(c==='R'){Pr(s,1);return 'R2'}
+  if(c==='U'){s.route='F';return 'F2'}
+}
+function R2(s,c){
+  if(c==='L'){Pr(s,1);s.avance=1;return 'R3'}
+  if(c==='R'){
+    if(s.P>=3&&!s.arakawa_avec){ drop_ally(s,true); return capture(s); }
+    if(s.P===2&&!s.arakawa_avec)Pr(s,1);
+    return 'R3';
+  }
+  if(c==='U'){ drop_ally(s,s.P>=2); Pr(s,1); s.route='G'; return 'G3'; }
+}
+function R3(s,c){
+  if(c==='L'){
+    if(s.P>=3&&!s.avance){ drop_ally(s,true); return capture(s); }
+    Pr(s,-2); s.refuge='motel'; return 'D10';
+  }
+  if(c==='R'){ drop_ally(s,s.P>=2); Pr(s,-1); s.refuge='motel'; return 'D10'; }
+  if(c==='U'){
+    s.refuge='motel';
+    if(with_ally(s)){
+      s.module=s.nadia_avec?'nadia':'arakawa';
+      s.nadia_avec=0; s.arakawa_avec=0;
+      return 'D10';
+    }
+    s.blesse=1; Pr(s,-2); return 'D10';
+  }
+}
+
+/* ---------- Itinéraire F ---------- */
+function F1(s,c){
+  if(c==='L'){ if(s.nadia)s.nadia_arretee=1; Pr(s,-1); return 'F2'; }
+  if(c==='R'){ if(s.whit)s.whit_aide=1; else Pr(s,1); return 'F2'; }
+  if(c==='U'){ if(s.nadia)s.nadia_avec=1; s.route='R'; return 'R2'; }
+}
+function F2(s,c){
+  if(c==='L'){ if(s.P>=3)return capture(s); Pr(s,s.P<=1?-1:1); return 'F3'; }
+  if(c==='R'){ s.plage_cote=1; if(s.P>=1)Pr(s,1); return 'F3'; }
+  if(c==='U'){ s.module='enfant'; Pr(s,-1); return 'F3'; }
+}
+function F3(s,c){
+  if(s.module==='enfant'){
+    if(c==='L'){
+      if(s.P>=2){ s.module='perdu'; s.perte='enfant'; return 'D10'; }  // pas de régie (V5)
+      s.refuge='regie'; s.hote='ruth';
+      s.module='toi'; s.P=0;
+      return 'D10';
+    }
+    if(c==='R'){ s.refuge='regie'; s.hote='ruth'; s.module='toi'; return 'D10'; }
+    if(c==='U'){ s.module='perdu'; s.perte='enfant_laisse'; s.P=0; return 'D10'; }  // pas de régie (V5)
+  }
+  if(c==='L'){ if(s.P>=3)return capture(s); Pr(s,-1); s.refuge='regie'; s.hote='ruth'; return 'D10'; }
+  if(c==='R'){ if(!s.plage_cote)Pr(s,1); s.refuge='regie'; s.hote='ruth'; return 'D10'; }
+  if(c==='U'){ Pr(s,-2); s.refuge='regie_tard'; s.hote=null; return 'D10'; }
+}
+
+/* ---------- D10 : le refuge ---------- */
+function call_arakawa(s){
+  if(s.arakawa_avec){
+    if(s.arakawa){ Pr(s,-1); s.twist=s.twist||'arakawa'; }
+    else { Pr(s,2); s.twist=s.twist||'arakawa'; s.arakawa_etat='traitre'; s.arakawa_avec=0; }
+    return 'D11';
+  }
+  if(s.arakawa_etat==='detenu'||s.arakawa_etat==='sacrifie'||s.arakawa_expose){ Pr(s,1); s.twist=s.twist||'deleguee'; }
+  else if(s.arakawa){ Pr(s,-1); s.twist=s.twist||'arakawa'; }
+  else {
+    Pr(s,2); s.twist=s.twist||'arakawa'; s.arakawa_etat='traitre';
+    if(s.module==='arakawa'){ s.module='bureau'; s.perte='trahi'; s.capture_a='D10'; return 'SANS_K'; }
+  }
+  return 'D11';
+}
+function D10(s,c){
+  const m=s.module;
+  if(m==='nadia'||m==='arakawa'){
+    if(c==='L'){
+      if(s.P>=3){
+        if(m==='nadia')s.nadia_arretee=1; else s.arakawa_etat='detenu';
+        s.module='bureau'; s.perte='confisque_allie'; s.capture_a='D10'; return 'SANS_K';
+      }
+      s.module='toi'; return 'D11';
+    }
+    if(c==='R')return 'D11';
+    if(c==='U')return call_arakawa(s);
+  }
+  if(c==='L'){
+    s.lu=1;
+    if(s.vu!=='releves'){ s.balise=1; Pr(s,1); }
+    if(alive(s))s.twist=s.twist||'lettre'; else s.sait_mort=1;
+    return 'D11';
+  }
+  if(c==='R'){ Pr(s,-1); return 'D11'; }
+  if(c==='U')return call_arakawa(s);
+}
+
+/* ---------- D11 : la Déléguée ---------- */
+function fuite(s){
+  const obstacles=(s.P===3?1:0)+s.blesse;
+  const aides=s.whit_aide+s.hollis;
+  return obstacles-aides<=1;
+}
+function keep(s){
+  if(!['nadia','arakawa','hote'].includes(s.module))s.module='toi';
+  return alive(s)?'D12A':'D12B_mort';
+}
+function D11(s,c){
+  const m=s.module;
+  if(m==='nadia'||m==='arakawa'){
+    if(c==='L'){ s.module='bureau'; s.perte='livre'; return 'D12B'; }
+    if(c==='R'){
+      if(s.P<=2)return keep(s);
+      s.module='bureau'; s.perte='confisque_allie';
+      if(m==='nadia')s.nadia_arretee=1; else s.arakawa_etat='detenu';
+      return 'D12B';
+    }
+    if(c==='U'){
+      if(s.P<=1)return keep(s);
+      s.module='bureau'; s.perte='confisque_allie'; return 'D12B';
+    }
+  }
+  if(s.sait_mort){
+    s.perte={L:'echange',R:'detruit',U:'saisi_mort'}[c];
+    s.module=c==='R'?'detruit':'bureau';
+    if(c==='L'&&s.nadia_arretee){ s.nadia_arretee=0; s.nadia_liberee=1; }
+    return 'D12B';
+  }
+  const hote=s.nadia_avec?'nadia':s.hote;
+  if(hote){
+    if(c==='L'){ s.module='bureau'; s.perte='rendu_hote'; return 'D12B'; }
+    if(c==='R'){
+      if(hote==='nadia'){ s.nadia_arretee=1; s.nadia_avec=0; }
+      s.hote_arrete=hote;
+      if(fuite(s))return keep(s);
+      s.module='bureau'; s.perte='confisque'; return 'D12B';
+    }
+    if(c==='U'){
+      s.nadia_avec=0;
+      if(s.P<=1||s.hollis){ s.module=hote==='nadia'?'nadia':'hote'; return keep(s); }
+      s.module='bureau'; s.perte='confisque_allie';
+      s.hote_arrete=hote;
+      if(hote==='nadia')s.nadia_arretee=1;
+      return 'D12B';
+    }
+  }
+  if(s.arakawa_avec){
+    if(c==='L'){ s.module='bureau'; s.perte='rendu'; return 'D12B'; }
+    if(c==='R'){ s.arakawa_etat='sacrifie'; s.arakawa_avec=0; return keep(s); }
+    if(c==='U'){
+      s.arakawa_avec=0;
+      if(s.arakawa){ s.arakawa_etat='detenu'; return keep(s); }
+      s.arakawa_etat='traitre'; s.module='bureau'; s.perte='trahi'; return 'D12B';
+    }
+  }
+  if(c==='L'){ s.module='bureau'; s.perte='rendu'; return 'D12B'; }
+  if(c==='R'){ if(fuite(s))return keep(s); s.module='bureau'; s.perte='confisque'; return 'D12B'; }
+  if(c==='U'){
+    if(s.vu==='archives'||s.balise||s.P<=1)return keep(s);
+    s.module='bureau'; s.perte='bluff_rate'; return 'D12B';
+  }
+}
+
+/* ---------- La nuit sans preuve ---------- */
+function SANS_K(s,c){
+  if(c==='L'){
+    s.signe=1;
+    if(s.nadia_arretee){ s.nadia_arretee=0; s.nadia_liberee=1; }
+    if(s.arakawa_etat==='detenu')s.arakawa_etat='libre';
+  }
+  if(c==='U')s.twist=s.twist||'deleguee';
+  return 'SANS1';
+}
+function SANS1(s,c){ s.ou={L:'arakawa',R:'nadia',U:'plage'}[c]; return 'SANS2'; }
+function arakawaAbsent(s){
+  return ['detenu','sacrifie','traitre'].includes(s.arakawa_etat)||(!!s.arakawa_expose&&!s.signe);
+}
+function SANS2(s,c){
+  const ou=s.ou;
+  if(ou==='arakawa'){
+    const absent=arakawaAbsent(s);
+    s.arakawa_absent=absent;
+    if(!absent){
+      s.twist=s.twist||'arakawa';
+      if(c==='L'&&s.arakawa)s.arakawa_temoin=1;
+    } else if(c==='L'){
+      s.photo=1;
+    }
+  }
+  if(ou==='nadia'){ if(c==='L'&&!s.nadia_arretee)s.nadia_croit=1; }
+  if(ou==='plage'){ if(c==='L')s.video=1; if(c==='R')s.marguerite=1; }
+  return 'D12B';
+}
+function D12A(s,c){ s.twist=s.twist||'lettre'; s.fin={L:'F1',R:'F2',U:'F3'}[c]; return null; }
+function D12B(s,c){ s.twist=s.twist||'enveloppe'; s.fin={L:'F4',R:'F5',U:'F6'}[c]; return null; }
+
+const NODES={D1,D2,D3,D4,D5,D6,G1,G2,PAD,G3,R1,R2,R3,F1,F2,F3,D10,D11,SANS_K,SANS1,SANS2,D12A,D12B};
+
+/* Joue un geste ('L' ←, 'R' →, 'U' ↑) ; renvoie la décision suivante (null à la fin). */
+function step(s,node,c){
+  s.nodes.push(node+c);
+  if(node==='D10'&&s.module==='perdu'){ SANS1(s,c); s.queue=['SANS2','D12B']; return s.queue.shift(); }
+  let nxt=NODES[node](s,c);
+  if(s.queue&&s.queue.length&&(node==='SANS_K'||node==='SANS1'||node==='SANS2'))return s.queue.shift();
+  if(nxt==='D12B_mort'){ s.perte=s.perte||'mort'; s.module='mort'; nxt='D12B'; }
+  if(nxt==='SANS_K'){
+    const restant=11-s.nodes.length;
+    s.queue=['SANS1','SANS2'].slice(0,Math.max(0,restant-1)).concat(['D12B']);
+    return restant>=1?'SANS_K':s.queue.shift();
+  }
+  return nxt;
+}
+
+/* ===================== CARTES =====================
+   Textes du scénario V4 (section D), recopiés sans réécriture. Les variantes « Si … : » sont traduites en conditions sur l'état.
+   Accords : {masculin|féminin}, résolus à l'affichage selon le Sam choisi.
+   Chaque carte : type (pass, pres, scene, lettre), who (médaillon), place (dessin et lieu), time (minutes depuis minuit), t(s) → paragraphes.
+   Chaque décision : t(s) → paragraphes au-dessus des gestes, o(s) → {L,R,U : {lb, say | act}}, r(c, a, b, nxt) → texte de la réaction
+   (a = état avant le geste, b = état après). */
+
+const J=(...a)=>a.filter(Boolean).join(' ');
+const NOM={hollis:'Hollis',ruth:'Ruth',nadia:'Nadia',arakawa:'Arakawa'};
+const FEM={ruth:1,nadia:1};
+const isF=k=>!!FEM[k];
+const hoteDe=s=>s.nadia_avec?'nadia':s.hote;              // qui est menacé en D11 (même règle que sim.py)
+const ally=s=>s.nadia_avec?'nadia':s.arakawa_avec?'arakawa':null;
+const xr=s=>s.x||{};
+const ch=(s,n)=>(xr(s).ch||{})[n];
+const blessure=s=>{const b=xr(s).bless||[];return b.includes('epaule')&&b.includes('cheville')?'ton épaule et ta cheville':b.includes('cheville')?'ta cheville':'ton épaule'};
+const Cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* variante de D11 : même ordre de priorité que sim.py */
+function v11(s){
+  if(s.module==='nadia'||s.module==='arakawa')return 'allie';
+  if(s.sait_mort)return 'mort';
+  if(hoteDe(s))return 'hote';
+  if(s.arakawa_avec)return 'arakawa';
+  return 'seul';
+}
+const copie=s=>({film:4,dossier:7,tout:14})[s.preuve]||0;
+
+const LETTRE=[
+  '<i>Sam,</i>',
+  '<i>Je t\'ai {choisi|choisie} pour une phrase de ta lettre de candidature : « Je veux voir le monde tel qu\'il est, pas tel qu\'on me l\'a dessiné. » Je l\'ai écrite, moi aussi, il y a quarante ans. Puis j\'ai eu peur pendant quarante ans.</i>',
+  '<i>Alors je t\'ai ouvert la porte : la tâche, la carte, ce jour-là. Et j\'ai glissé cette lettre dans le module 12, en me demandant si tu la lirais. Si tu la lis, tout ce qui s\'est passé depuis, c\'est toi.</i>',
+  '<i>Je ne te demande pas de publier. Je te demande de décider, ce que je n\'ai pas su faire. Si tu ne veux ni brûler le monde ni l\'enterrer, il existe des gens qui vérifient avant de crier : le Comité Méridien, à Genève. Son adresse de dépôt est dans le fichier joint.</i>',
+  '<i>Quand tu seras {prêt|prête}, appelle-moi : 321 555 0147.</i>',
+  '<i>K. A.</i>'];
+
+/* ---------- cartes sans décision ---------- */
+const K={
+/* SÉQUENCE I — LE STAGE */
+'T-0':{seq:1,type:'pass',place:'aube',time:452,t:s=>[
+  '<b>Centre spatial Halcyon, NASA. Côte est de la Floride. Un mardi de mars, 7 h 32.</b>',
+  `Le soleil se lève sur la lagune et allume l'eau d'un rose presque irréel. Des pélicans rasent la surface. Au bout de l'île, la fusée ARGO-3 attend sur son pas de tir, blanche, immobile, plus haute que tout ce que tu as jamais vu de près.`,
+  `Elle décolle ce soir à 21 h 40. Toi, tu commences aujourd'hui. Tu as mis ta plus belle chemise, et tu n'as presque pas dormi.`]},
+/* S-1 et P-1 réunies sur une carte (rythme : au plus trois écrans avant D1) */
+'S-1':{seq:1,type:'pres',who:'whitaker',place:'portique',time:452,t:s=>[
+  `Au bâtiment d'accueil, la climatisation te glace la nuque après la chaleur du parking. Une file de nouveaux arrivants serre ses papiers contre sa poitrine. Au bout, un portique de sécurité clignote en vert, en vert, en vert.`,
+  `Un homme en polo bleu marine fait l'appel des stagiaires d'une voix de corne de brume, un cure-dents planté au coin de la bouche.`,
+  `« Trois règles. » « Un. Bâtiment 4 : vos téléphones restent au casier. » « Deux. Personne au niveau B sans autorisation. » « Trois. Les galeries de 1966, sous vos pieds, sont fermées. »`,
+  `« Perdez-vous là-dessous, on vous retrouve en août. »`,
+  `Quelques rires nerveux. Tu déposes ton téléphone dans le casier 41, avec l'impression bizarre de laisser une partie de toi derrière une petite porte de métal.`,
+  `<b>« Boss » Whitaker — chef de la sécurité du site.</b> Tout le monde l'appelle Boss ; personne ne se souvient de son prénom. Ancien garde-côte, moustache grise, cure-dents qu'il fait passer d'un coin de la bouche à l'autre. Quand quelque chose lui déplaît, il le braque sur toi comme un canon. Il connaît chaque porte du centre à son bruit.`,
+  `Il a l'air de quelqu'un qui préfère une journée sans histoire. Ce matin, il en a cent quarante à surveiller, plus une fusée.`]},
+/* P-2 et S-2 réunies */
+'S-2':{seq:1,type:'pres',who:'nadia',place:'portique',time:460,t:s=>[
+  `<b>Nadia Ortiz — une autre stagiaire.</b> Vingt-quatre ans, informaticienne. Des boucles brunes sous une casquette à l'envers, un casque audio autour du cou, et un sourire en coin qui donne envie de lui répondre. C'est son deuxième stage ici : elle connaît déjà tout le monde, et tous les raccourcis.`,
+  `Derrière toi dans la file, elle te souffle : « Le café du bâtiment 2 est imbuvable. Celui du 4 est pire. » Puis, avec un clin d'œil : « Bienvenue. Je te montrerai où on cache le bon. »`,
+  `Le portique sonne. Une lumière rouge, un bip strident, et toute la file se retourne. Le badge de Nadia, celui de l'an dernier, n'a pas été renouvelé.`,
+  `Whitaker vérifie sa tablette, puis pointe son cure-dents sur elle. « Le service du personnel ouvre à neuf heures et demie, vous attendez ici. »`,
+  `Le sourire de Nadia s'efface. « Le briefing ARGO est à huit heures. J'attends ça depuis un an. »`,
+  `Whitaker se tourne vers les nouveaux. « Il y a une solution : un stagiaire badgé signe pour elle, et elle entre. » Il balaie la file du bout de son cure-dents. « Si elle fait une bêtise aujourd'hui, c'est vous que je viens chercher. »`,
+  `Personne dans la file ne lève la main. Ton badge orange, toi, tu l'as depuis cinq minutes. Nadia se tourne vers toi.`]},
+/* T-1, P-3 et S-3 réunies */
+'S-3':{seq:1,type:'pres',who:'arakawa',place:'toit',time:s=>s.retard?615:555,t:s=>[
+  s.retard?`<b>10 h 15.</b> Le service du personnel a ouvert à neuf heures et demie ; Nadia a eu son badge à dix heures. Tu arrives au bâtiment 4 avec une heure de retard.`
+          :`<b>9 h 15.</b> Bâtiment 4, géodésie et archives.`,
+  `Un couloir trop climatisé, des photos en noir et blanc où des ingénieurs aux lunettes épaisses sourient devant des fusées oubliées. Ton tuteur t'attend sur le toit.`,
+  `<b>Dr Kenzo Arakawa — ton tuteur.</b> Soixante-sept ans, géodésien : il mesure la forme de la Terre. Au centre depuis 1983. Les stagiaires l'appellent « Dr A. ». Il parle peu, et chaque mot a l'air pesé.`,
+  `À son poignet, une vieille montre mécanique au verre fêlé. Il la remonte quand il réfléchit.`,
+  `Là-haut, le vent sent le sel et le kérosène. On voit tout : la lagune qui scintille, le long pont-chaussée vers Port Halcyon, et ARGO-3, comme une aiguille plantée dans le ciel.`,
+  s.retard?`« Le premier jour, on est à l'heure, Sam », dit-il, avant d'ajouter plus doucement : « Mais tu es là, et c'est l'essentiel. Bienvenue à Halcyon. »`
+   :`Il te serre la main et désigne la fusée d'un signe de tête : « Bienvenue à Halcyon, Sam. Regarde-la bien, ce soir elle part. »`,
+  `« Cette fusée emporte un satellite de géodésie, et nous comparerons ses mesures aux nôtres. Encore faut-il que les nôtres soient justes. » Il sourit à peine. « Ta première mission sera de vérifier les relevés d'HORIZON-4, une campagne aérienne de 1983. C'est un travail ingrat, alors on le confie aux stagiaires. »`,
+  `« Je t'ai laissé un extrait de 1983 au vieux labo, au sous-sol. Les bandes originales, elles, sont au niveau B, où ton badge n'ouvre rien. » Il sort de sa poche une vieille carte d'accès, plastifiée et jaunie, et te la tend comme on confie un objet précieux : « Prends la mienne. »`,
+  `« Les bandes ne quittent jamais la salle. Si tu dois copier quelque chose, prends un module de transfert, un petit boîtier gris, sur l'étagère. » Il en montre la taille entre deux doigts. « Le numéro 12, les autres sont capricieux. »`,
+  `En partant, il se retourne : « Si tu coinces, appelle mon bureau, le soir il bascule chez moi. »`,
+  `Il remonte sa montre en regardant la fusée.`]},
+'S-4':{seq:1,type:'scene',who:s=>s.nadia_signe?'nadia':null,place:'bureau',time:700,t:s=>[
+  `<b>11 h 40.</b> Tu descends au sous-sol du bâtiment 4. Le vieux labo de géodésie : des néons qui grésillent, des tables lumineuses éteintes, des armoires de métal qui sentent la poussière. Personne n'y travaille plus depuis des années.`,
+  s.nadia_signe&&`Nadia te suit dans l'escalier : tu réponds d'elle, elle ne te lâche pas. « Premier jour, et tu m'emmènes déjà au sous-sol. » Elle s'assied sur une table lumineuse, les jambes dans le vide, et te regarde travailler.`,
+  `Sur la table du fond, Arakawa t'a laissé un extrait de calibration : quelques feuilles tapées à la machine en 1983, jamais numérisées. À côté, le relevé public d'HORIZON-4.`,
+  `Tu compares les relevés. À vingt mille mètres d'altitude, l'horizon devrait descendre, un peu, à cause de la courbure de la Terre. Dans le fichier public, il descend.`,
+  `Dans l'extrait de 1983, il ne descend pas. Il reste droit. Parfaitement droit, sur quatre mille kilomètres. Tu vérifies l'échelle, les unités, la date. Tu recommences. La ligne reste droite.`,
+  `Sous le fichier public, une ligne technique : <i>corrigé par CL-7</i>. Quelqu'un a donc retouché ce relevé, sous un nom de code que tu n'as jamais vu.`]},
+'T-2':{seq:1,type:'pass',place:'couloir',time:1050,t:s=>[
+  xr(s).ch.D2==='L'&&`« Classe-la », a dit Arakawa. Tout l'après-midi, la ligne droite t'est restée dans les yeux : tu veux voir les bandes de 1983.`,
+  `<b>17 h 30.</b> Dans l'aile des archives, les bureaux se vident. Des portes claquent, des rires s'éloignent vers les tribunes du lancement. Bientôt, dans ce couloir, il ne reste que le bourdonnement des néons.`,
+  `L'ascenseur ne descend pas au niveau B. L'escalier de service, si. Tu descends, marche après marche, et l'air devient plus frais, plus humide. Au bas des marches, un couloir de béton, des néons qui clignotent, et au bout, une porte grise sans fenêtre. Une plaque : <i>HORIZON — accès restreint</i>. Les bandes d'Arakawa sont derrière.`,
+  (s.nadia_signe||s.nadia_sait)&&`Nadia, elle, est remontée vers cinq heures rejoindre les tribunes du lancement : « Je serai au gradin C. Viens me chercher si tu trouves quelque chose. »`]},
+'S-5':{seq:1,type:'scene',who:'whitaker',place:'couloir',time:1050,t:s=>[
+  `Des pas, au bout du couloir. Lourds, réguliers. Un trousseau de clés qui tinte à chaque pas.`,
+  `Whitaker apparaît au coin du couloir, lampe à la main. Il ne t'a pas encore {vu|vue}.`,
+  `Tu cherches où te mettre. À ta gauche, une embrasure sombre, derrière des tuyaux qui suintent. À ta droite, la porte grise, trop loin. Dans ta main, la carte d'Arakawa.`]},
+
+/* SÉQUENCE II — LA DÉCOUVERTE */
+'S-6':{seq:2,type:'scene',place:'horizon',time:1070,t:s=>[
+  `<b>17 h 50.</b> Niveau B. Whitaker est reparti ; le couloir est vide. Au bout, la porte grise marquée HORIZON. Tu passes la carte d'Arakawa devant le lecteur. Un déclic. La porte s'ouvre sur une odeur de papier et de poussière.`,
+  `Une salle basse, sans réseau, sans fenêtre, éclairée par des tubes jaunâtres. L'air est sec et immobile, comme dans une crypte. Sur trois longues tables :`,
+  `— des bandes magnétiques et des carnets de mesures, étiquetés à la main ;<br>— des classeurs de correspondance, tamponnés d'un cercle ;<br>— un lecteur de films, et des bobines numérotées HORIZON-1 à HORIZON-4.`,
+  `Sur la porte, à l'intérieur, une plaque : <i>Protocole du Cercle — 1961</i>. Au fond, derrière les classeurs, une vieille grille rouillée dans le mur.`]},
+'S-7':{seq:2,type:'scene',place:'bord',time:1075,t:s=>[
+  s.vu==='film'?`Tu laisses tourner.`:`Ce que tu viens de lire ne te suffit pas : il faut que tu voies. Sur la boîte de la dernière bobine d'HORIZON-4, une note au crayon : « Voir la fin. » Tu lances le film, et tu le fais défiler jusqu'aux dernières minutes.`,
+  `L'image tremble, puis se stabilise. L'avion survole une banquise sans fin, blanche jusqu'au bout de l'écran. Le jour est bas, doré. La caméra est fixée sous l'aile, et le projecteur ronronne dans le silence de la salle.`,
+  `À la minute trente-neuf, la glace s'arrête. Tu crois d'abord à une ombre, à un défaut de la pellicule. Puis tu comprends.`,
+  `Pas une côte. Pas une pente. Un bord. Net comme une table. Au-delà, il n'y a plus de sol, plus de mer : seulement du noir, et des étoiles. <b>Sous</b> l'horizon.`,
+  `Le pilote vire, brutalement. Dans le cockpit, quelqu'un récite une prière à voix basse, en boucle. La bobine claque dans le vide et s'arrête.`,
+  `Tu restes longtemps devant l'écran blanc. Tu murmures : « Putain… » Puis la pensée arrive d'un coup, et elle te coupe le souffle. Une sphère n'a pas de bord. S'il y a un bord, la Terre n'est pas ronde. Elle est plate. L'affiche au-dessus de ton lit d'enfant, la bille bleue posée dans le noir : un dessin. Un mensonge.`]},
+'S-8':{seq:2,type:'scene',place:'module',time:1120,t:s=>[
+  `Sur une étagère, une rangée de boîtiers gris mat, durcis, coins en caoutchouc, un numéro gravé : des modules de transfert. Le seul moyen de faire sortir quelque chose d'une salle sans réseau.`,
+  `Le numéro 12 est là. Tu le branches ; la carte d'Arakawa l'autorise. La diode bleue clignote vite, comme si le boîtier cherchait quelque chose. Une notice collée sur l'étagère : <i>hors de cette salle, la balise s'active par défaut au branchement</i>. Ici, sous le béton, elle ne passe pas.`,
+  `Sur l'étiquette : <i>non étanche</i>. Deux compartiments : l'eau noie d'abord celui de devant, puis celui du fond. Une seule copie va devant. Si tu copies tout, le film va devant et le dossier au fond.`,
+  `L'écran propose : <i>Film HORIZON-4 : 4 min. Relevés et dossier du Protocole : 7 min. Tout : 14 min.</i>`]},
+'S-9':{seq:2,type:'scene',place:'alerte',time:s=>1120+copie(s),t:s=>[
+  `La diode passe au vert. Tu débranches le module : il est tiède, plus lourd qu'il ne devrait. Tu le glisses dans ta poche.`,
+  `Au même instant, au plafond, une lumière rouge s'allume et se met à tourner. Derrière toi, la porte grise fait un bruit sourd, métallique, définitif : verrouillée. Quelque part, un ordinateur de sécurité vient de noter qu'on a copié des fichiers avec la carte d'Arakawa.`,
+  `Dans l'angle du plafond, une caméra pivote vers toi. Un haut-parleur grésille. « Docteur Arakawa ? » Un silence. « Non. Pas Arakawa. »`,
+  s.P===0?`« À la personne dans la salle HORIZON : restez où vous êtes. »`:`« Sam Keller. {Stagiaire, arrivé ce matin|Stagiaire, arrivée ce matin}. Restez où vous êtes. »`,
+  `Sur le moniteur de contrôle de la salle, l'image du couloir : une femme en imperméable gris descend l'escalier. Elle ne court pas. Elle n'en a pas besoin.`]},
+'P-4':{seq:2,type:'pres',who:'deleguee',place:'alerte',time:s=>1120+copie(s),t:s=>[
+  `<b>La Déléguée du Bureau de Continuité.</b> C'est ainsi qu'elle se présente, par le haut-parleur. Tu ne sais pas ce qu'est ce Bureau. Elle ne donnera jamais de nom : seulement ce titre.`,
+  `Sur le moniteur, elle s'arrête de l'autre côté de ta porte et lève les yeux vers la caméra, comme si elle te voyait. Un imperméable gris, une épinglette d'argent en forme de cercle au revers. Derrière elle, deux hommes aux épaules larges, qui ne sont pas de la NASA. Sa voix sort du haut-parleur, basse, posée, une voix qui n'a jamais eu besoin de crier :`,
+  s.P===0?`« Je ne veux de mal à personne. Je veux le boîtier. »`:`« Je ne te veux aucun mal, Sam. Je veux le boîtier. »`]},
+
+/* SÉQUENCE III — ITINÉRAIRE G */
+'T-G':{seq:3,type:'pass',place:'galerie',time:1150,t:s=>[
+  `Le noir, total. L'odeur de rouille et d'eau croupie te prend à la gorge.<br>Des tuyaux, des chiffres peints : 1966, 1966, 1966.<br>Depuis un quart d'heure, tu avances à tâtons. Derrière toi, très loin, une grille retombe dans un fracas qui roule tout le long du tunnel.`]},
+'S-G1':{seq:3,type:'scene',place:'eau',time:1152,t:s=>[
+  `<b>19 h 12.</b> Un grondement de train. Au-dessus de toi, on teste le système de déluge du pas de tir : des milliers de litres d'eau pour refroidir la fusée au décollage.`,
+  `La galerie se remplit à une vitesse folle. L'eau, glacée, monte à tes genoux, à ta taille, et te coupe la respiration. Devant, le tunnel plonge sous l'eau sur huit mètres. À droite, une échelle vers une plaque d'égout. Une niche, en hauteur, à gauche.`]},
+'S-G2':{seq:3,type:'scene',place:'grille',time:1180,t:s=>[
+  `<b>19 h 40.</b> Le bout de la galerie : une grille sur la mangrove, la nuit qui tombe, les moustiques. Elle s'ouvre de l'extérieur.`,
+  `De l'autre côté de la grille, côté mangrove, une lampe approche entre les racines. Un chien aboie, tire sur sa laisse, s'étrangle à moitié. Ils vont ouvrir, et entrer.`,
+  s.P===3?`Tu entends deux voix d'hommes.`:`Tu entends une voix d'homme. Une seule.`,
+  `Dans une minute, le chien aura trouvé ton odeur.`,
+  s.dmg>=1&&`Le boîtier est encore trempé. Un second bain peut tuer ce qui reste.`]},
+'S-PAD':{seq:3,type:'scene',place:'pad',time:1175,t:s=>[
+  `<b>19 h 35.</b> ARGO-3 est là, à trois cents mètres, haute comme un immeuble, fumant de partout : on la remplit d'oxygène liquide. Des projecteurs, cinquante techniciens en combinaison blanche, un compte à rebours dans les haut-parleurs : « T moins deux heures, cinq minutes. »`,
+  `Contre un conteneur, des combinaisons blanches pendent à des crochets, comme des fantômes sans tête. Au loin, les dunes, la clôture, la plage. Une navette de personnel attend, moteur allumé, portes ouvertes.`,
+  s.P===3&&`À la sortie du pas de tir, deux hommes en gris regardent chaque visage.`]},
+'S-G3':{seq:3,type:'scene',place:'cabane',time:1220,t:s=>[
+  `<b>20 h 20.</b> La mangrove, la nuit. Un hélicoptère balaie l'eau de son projecteur, au loin. Une seule lumière : une cabane sur pilotis, une barque amarrée.`,
+  `Sur la galerie de bois, un vieil homme vide des poissons sous une ampoule nue, autour de laquelle tournent des papillons de nuit. Posée sur sa radio, une vieille photo : un navire gris devant un mur de brume. La radio parle : « …un ou une stagiaire du centre Halcyon, possiblement instable, recherché par les autorités fédérales… »`,
+  `Il lève les yeux. Il t'a {vu|vue}.`]},
+'P-H':{seq:3,type:'pres',who:'hollis',place:'cabane',time:1220,t:s=>[
+  `<b>Hollis Grady, dit « Cap'tain » — un pêcheur.</b> Quatre-vingt-quatre ans, des mains comme des cordages, une casquette de marin délavée. Tout le monde l'appelle Cap'tain ; il n'a jamais été que matelot. Il vit là depuis toujours.`,
+  `Il ne fait pas un geste vers son téléphone. Il attend.`]},
+
+/* ITINÉRAIRE R */
+'T-R':{seq:3,type:'pass',place:'escalier',time:1140,t:s=>[
+  `L'escalier de service, quatre à quatre, le cœur dans la gorge.<br>Une porte coupe-feu, la nuit, l'air chaud.<br>Le parking du personnel, la nuit qui tombe, et des sirènes de tous les côtés.`]},
+'S-R1':{seq:3,type:'scene',who:s=>s.nadia?'nadia':'arakawa',place:'parking',time:1145,t:s=>[
+  `<b>19 h 05.</b> Un haut-parleur : « Fermeture du périmètre à 19 h 10. » Cinq minutes avant que les barrières tombent.`,
+  `Sur le parking, c'est la cohue : des phares, des portières, des gens qui courent vers leurs voitures. Une rangée de camions de piste attend, clés sur le tableau de bord, comme toujours. Un car de visiteurs, garé là pour la soirée, qui part vers la plage du lancement.`,
+  s.nadia?J(`Au milieu des voitures, un vieux pick-up rouge, cabossé de partout : c'est celui de Nadia. Elle l'appelle « la Mule », parce qu'il refuse de mourir. Nadia, qui a entendu l'annonce, court vers lui, te voit, s'arrête net. « Sam ? Qu'est-ce que tu as fait ? »`,s.nadia_sait&&`Elle regarde ta main serrée. « HORIZON. C'est ça ? »`)
+   :s.arakawa_expose?`Et Arakawa, entre deux hommes en gris, qu'on emmène vers une voiture noire. Il te voit.`
+   :`Et Arakawa, seul, à côté de sa vieille Volvo. Il te voit. Il ne crie pas.`]},
+'S-R2':{seq:3,type:'scene',who:s=>ally(s),place:'pont',time:1170,t:s=>[
+  `<b>19 h 30.</b> Six kilomètres de route droite posée sur l'eau, vers Port Halcyon. Le soleil couchant incendie la lagune. Tout le monde va voir le lancement : une file de voitures, pare-chocs contre pare-chocs.`,
+  `Les barrières du centre sont derrière toi : tu les as passées avant 19 h 10. Ici, c'est autre chose : à l'entrée du pont, des gyrophares de police. On fouille les coffres.`,
+  s.P===2&&`Ils comparent les visages à une photo, sur une tablette.`,
+  s.P===3&&`Ils font descendre tous les passagers, un par un, et fouillent chaque véhicule.`,
+  `Juste avant le pont, à droite, part la vieille route du port : étroite, sans caméras, pleine de trous.`,
+  s.arakawa_avec&&`Arakawa sort son vieux badge de directeur. « Laisse-moi parler. »`,
+  `Sous le pont, une rampe à bateaux descend vers l'eau noire et la mangrove.`]},
+'S-R3':{seq:3,type:'scene',who:s=>ally(s),place:'helico',time:1215,t:s=>[
+  `<b>20 h 15.</b> Port Halcyon. Un hélicoptère tourne au-dessus des toits, si bas que les vitres vibrent.`,
+  s.avance?`Son projecteur balaie encore la vieille route, loin derrière. Tu as de l'avance.`:`Son projecteur tombe sur toi et ne te lâche plus.`,
+  `Devant, l'entrée d'un parking souterrain de centre commercial. Plus loin, un carrefour plein de monde. Et le pont-levis de Port Halcyon, qui commence à se lever pour laisser passer un voilier ; au-delà du tablier, la route passe sous une halle couverte.`,
+  s.P===3&&!s.avance&&`À la radio de la police : « Les sorties du parking sont tenues. »`]},
+
+/* ITINÉRAIRE F */
+'T-F':{seq:3,type:'pass',place:'foule',time:1137,t:s=>[
+  `La sirène. Des portes qui claquent.<br>Neuf cents personnes qui dévalent les escaliers en riant à moitié.<br>Tu te laisses porter par la foule, sans cesser de regarder derrière toi.`]},
+'S-F1':{seq:3,type:'scene',who:s=>s.nadia?'nadia':'whitaker',place:'foule',time:1138,t:s=>[
+  `<b>18 h 58.</b> Le parvis du bâtiment 4, le soir qui tombe, des employés qui rient, inquiets, en se demandant s'il y a vraiment le feu.`,
+  `À chaque sortie du parvis, un homme en gris avec une tablette regarde les visages.`,
+  s.nadia&&J(`Nadia surgit à côté de toi, hors d'haleine : elle a couru jusqu'ici en entendant l'alarme.`,s.nadia_signe&&`« Ils viennent de m'appeler par mon nom. À cause de ta signature. »`,s.nadia_sait&&`« C'est HORIZON, hein ? »`,`Elle enlève déjà sa casquette et sa veste.`),
+  `Près de l'ambulance, une femme âgée s'est tordu la jambe dans l'escalier. Whitaker est là, radio à la main.`]},
+'S-F2':{seq:3,type:'scene',place:'car',time:1190,t:s=>[
+  J(`<b>19 h 50.</b>`,xr(s).from!=='R1'&&(xr(s).ch.F1==='L'?(s.nadia||s.nadia_arretee?`Sans badge, sous la casquette de Nadia, tu as passé la sortie du parvis tête basse, puis marché jusqu'au portail.`:`Sans badge, tu as passé la sortie du parvis tête basse, puis marché jusqu'au portail.`):xr(s).ch.F1==='R'?(s.whit?`L'ambulance te laisse au portail.`:`Tu as couru jusqu'au portail.`):null),xr(s).from==='R1'?`Le car roule vers la plage du lancement.`:`Au portail, le dernier car des visiteurs ferme ses portes dans un soupir hydraulique. Tu montes juste à temps.`,`Des familles, des casquettes NASA, des glacières. Tu t'assois au fond.`),
+  `La radio du chauffeur : « …un ou une stagiaire de vingt-trois ans, cheveux… »`,
+  `En face de toi, un garçon de neuf ans te fixe.`]},
+'P-L':{seq:3,type:'pres',who:'leo',place:'car',time:1190,t:s=>[
+  `<b>Léo — un enfant dans le car.</b> Neuf ans, une casquette NASA trop grande, un sac à dos en forme de fusée. Sur ses genoux, un livre sur les planètes, ouvert à la page de la Terre.`,
+  `« Tu travailles à la NASA ? Ils parlent d'un badge orange. »`]},
+'S-F3':{seq:3,type:'scene',place:'plage',time:1280,t:s=>[
+  J(['L','U'].includes(xr(s).ch.F2)&&`Le car s'arrête au parking de la plage. Tu descends au milieu des familles, sans te retourner.`,`<b>21 h 20.</b>`)+` Cent mille personnes sur le sable de Port Halcyon, tournées vers la fusée illuminée de l'autre côté de l'eau. Des drapeaux, des enfants sur des épaules, des haut-parleurs : « T moins vingt minutes. »`,
+  `Au bout de la plage, un car-régie de télévision, Canal 9, antenne satellite déployée. À l'arrière, une technicienne fume, adossée à la portière, les yeux rivés sur la fusée.`,
+  J(`Des hommes en gris, écouteur à l'oreille, avancent lentement dans la foule.`,s.P===3&&`Ils ont ta photo sur leurs tablettes.`),
+  s.module==='enfant'&&J(`Léo et son sac en forme de fusée sont quelque part dans la foule, vers les dunes : tu sais à peu près où.`,s.P<=1?`Son secteur est calme.`:`Des hommes en gris commencent à vider le secteur où Léo s'est assis. Tu peux encore l'atteindre, mais pas après le tir.`)]},
+'P-D':{seq:3,type:'pres',who:'ruth',place:'plage',time:1280,t:s=>[
+  `<b>Ruth Lindqvist — technicienne de Canal 9.</b> Trente-quatre ans, gilet plein de poches, cernes de trois nuits de direct. Elle a de quoi émettre vers tout le pays. Et elle n'a peur de rien, sauf de rater un plan.`]},
+
+/* S-CAP */
+'S-CAP':{seq:5,type:'scene',who:'deleguee',place:'fourgon',t:s=>[
+  `Des mains te plaquent contre la tôle d'un fourgon gris. Une main gantée sort le module de ta poche et le glisse dans une pochette grise. La Déléguée dit trois mots dans sa radio : « On l'a. Terminé. »`,
+  s.nadia_arretee&&`Plus loin, deux agents font monter Nadia dans une voiture de police.`,
+  `Et tout s'arrête. Les sirènes s'éloignent, une à une. L'hélicoptère tourne et s'en va. Les mains qui te tenaient te lâchent. Tu restes là, les bras ballants, et tu comprends : tu ne comptes plus.`]},
+
+/* SÉQUENCE IV — LA VÉRITÉ */
+'S-10':{seq:4,type:'scene',who:s=>ally(s)||({cabane:'hollis',regie:'ruth'})[s.refuge]||(s.refuge==='marina'&&s.hote==='hollis'?'hollis':null),place:s=>s.refuge,time:s=>s.refuge==='regie_tard'?1325:apresTir(s)?1304:1300,t:s=>[
+  s.refuge==='regie_tard'?`<b>22 h 05.</b> La traînée d'ARGO-3 a pâli. La plage se vide.`
+   :apresTir(s)?`<b>21 h 44.</b> Derrière toi, la nuit retombe. La traînée d'ARGO-3 monte encore au-dessus de l'eau.`
+   :`<b>21 h 40.</b> Où que tu sois, tu l'entends d'abord : un grondement qui monte du sol. Puis la nuit devient blanche. ARGO-3 décolle, droite, lente, puis de plus en plus vite. Tout le monde regarde le ciel.`,
+  ({marina:J(`La barque cogne contre un ponton. Les mâts des voiliers cliquettent dans le vent. La capitainerie est éteinte.`,s.hote==='hollis'?`Hollis sort une clé de sa poche. « J'ai réparé leur moteur l'an dernier. »`:`Une vitre cède sous ton coude.`,`Dans le bureau, un vieil ordinateur relié au réseau du port, et un téléphone fixe.`),
+    cabane:`Une heure que tu es là, à écouter la radio de marine. Une seule pièce, qui sent le bois humide et le tabac froid : des cartes marines punaisées aux murs, une radio, un ordinateur relié à une antenne satellite « pour la météo », un téléphone à cadran. Hollis te sert un café noir, brûlant, sans rien demander.`,
+    motel:(xr(s).ch.R3==='L'?((s.nadia_avec||s.arakawa_avec)?`Quand le projecteur s'est éloigné pour de bon, vous avez quitté le parking à pied. `:`Quand le projecteur s'est éloigné pour de bon, tu as quitté le parking à pied. `):``)+`Chambre 12, au motel des Palmiers. `+(s.nadia_avec?`Nadia est entrée avec toi ; c'est elle qui a payé.`:s.arakawa_avec?`Arakawa est entré avec toi ; il a payé en liquide.`:`Tu l'as payée avec tout ce qu'il y avait dans ton portefeuille.`)+` Le veilleur de nuit ne t'a pas {regardé|regardée} : il regardait le lancement à la télévision. Le climatiseur cliquette, la moquette sent le désinfectant. Un téléphone sur la table de nuit, et sur le bureau un vieil ordinateur, branché sur la ligne de la chambre.`,
+    regie:apresTir(s)?`Ruth t'a {poussé|poussée} dans le car-régie pendant que la foule regardait encore le ciel. Sur les écrans, la fusée n'est plus qu'un point. Un téléphone de régie. « Cinq minutes pour m'expliquer pourquoi je ne te livre pas. »`
+      :`Ruth t'a {poussé|poussée} à l'intérieur du car-régie et a fermé la porte. Des écrans partout, le décollage en direct, un téléphone de régie. « Cinq minutes pour m'expliquer pourquoi je ne te livre pas. »`,
+    regie_tard:`Le direct est fini, l'antenne repliée. Ruth te laisse dix minutes devant l'ordinateur de montage, « pas une de plus », et repart ranger ses câbles.`})[s.refuge]]},
+'LETTRE':{seq:4,type:'lettre',place:s=>s.refuge,time:1305,t:s=>LETTRE},
+'S-11':{seq:4,type:'scene',who:'deleguee',place:s=>s.refuge,time:1350,t:s=>{
+  const v=v11(s),h=hoteDe(s),seulV=v==='seul';
+  return [
+  J(`<b>22 h 30.</b>`,trouve(s),s.refuge==='cabane'?`Le projecteur d'un hélicoptère balaie l'eau. Un canot à moteur accoste sous les pilotis.`:s.refuge==='motel'?`Par la fenêtre de la chambre, des phares. Une voiture noire, une autre.`:`Des phares. Une voiture noire, une autre.`,`La Déléguée descend la première. Elle ne court toujours pas.`,s.refuge==='cabane'?`Elle monte sur les pilotis, ses hommes derrière elle.`:s.refuge==='motel'?`Elle frappe, ouvre la porte de la chambre et reste sur le seuil, ses hommes derrière elle.`:`Elle s'arrête à l'entrée, ses hommes derrière elle.`),
+  s.refuge==='regie'&&`Ruth t'a {écouté|écoutée} jusqu'au bout, sans rien promettre. Elle ne t'a pas {livré|livrée}.`,
+  s.whit_aide&&`Whitaker est avec eux, en civil. « C'est encore mon centre », dit-il à la Déléguée. Il ne te regarde pas.`,
+  s.hollis&&`Hollis se tient sur le seuil de sa cabane, une gaffe à la main. Il ne la lève pas.`,
+  `« Le module, Sam, et tu rentres chez toi. Personne ne te croira. » Puis, presque doucement : « Un mort, c'est une enquête. Un fou, c'est du bruit. »`,
+  h&&v!=='allie'&&`Elle regarde ${NOM[h]}. « Recel d'un bien fédéral. Sauf si tu es raisonnable. »`,
+  seulV&&(s.balise?`« Tu l'as branché hors d'HORIZON, Sam. »`:s.vu==='archives'?`Tu connais des noms du Protocole qu'elle ne voudrait pas voir sortir.`:s.P<=1?`« Où étais-tu ces deux dernières heures ? » Elle ne le sait pas.`:`« Depuis HORIZON, ton boîtier est resté muet. »`),
+  sortie(s,v,h)];}},
+/* S-12A, en deux cartes : l'ouverture du module (avec la lettre si elle n'a pas encore été lue), puis l'appel */
+'S-12A':{seq:4,type:'scene',place:s=>xr(s).fui?'laverie':s.refuge,time:1426,t:s=>{
+  const h=s.module==='hote'?s.hote:(s.module==='nadia'||s.module==='arakawa')?s.module:null;
+  const out=[J(`<b>23 h 46.</b>`,h&&`${NOM[h]} te le rend, sans un mot, dans le noir.`),
+    xr(s).fui&&`Une heure à longer les quais dans le noir, loin des rues éclairées. Personne ne t'a {suivi|suivie}. Une laverie de nuit, au bout du port. Les néons bourdonnent ; un tambour tourne à vide en cognant. Dans un coin, un ordinateur à pièces et une cabine téléphonique. Personne. Au fond, derrière les sèche-linge, une porte donne sur la ruelle.`,
+    J(`Tu branches le module pour préparer l'envoi.`,s.preuve==='tout'&&s.dmg===1?(s.lu?`Les relevés s'ouvrent, comme tout à l'heure.`:`Les relevés s'ouvrent ; à la place du film, un fichier vide.`):(s.lu?`Les fichiers s'ouvrent, comme tout à l'heure.`:`Les fichiers s'ouvrent.`),!s.lu&&`Un fichier en plus : <i>Pour Sam</i>.`)];
+  return s.lu?out:out.concat(LETTRE);}},
+'S-12A2':{seq:4,type:'scene',who:'arakawa',place:s=>xr(s).fui?'laverie':s.refuge,time:1427,t:s=>[
+  J(s.vu==='releves'?`Jusqu'ici, tu le lisais en mode isolé. Pour envoyer, tu dois le connecter au réseau : tu quittes le mode isolé.`:`Pour envoyer, tu le connectes au réseau.`,s.balise?`La diode bleue clignote : comme à ton premier branchement, la balise leur donne ta position. Tu n'as encore rien envoyé.`:`La diode bleue clignote : la balise vient de leur donner ta position. Tu n'as encore rien envoyé.`),
+  `Au bas de la lettre, un numéro. Tu le composes.`,
+  (['detenu','sacrifie'].includes(s.arakawa_etat)||s.arakawa_expose)?`Ça décroche. Ce n'est pas Arakawa : c'est la voix de la Déléguée, sur son téléphone à lui. Ses hommes l'ont emmené ce soir ; il est avec elle, au Bureau. « Bonsoir, Sam. Je te le passe. » Un froissement, puis sa voix à lui, fatiguée : « Sam. Elle me laisse te parler, parce qu'elle pense que je vais te convaincre. »`
+   :s.arakawa_etat==='traitre'?`« Ils sont à côté de moi, Sam. Je ne sais plus de quel côté je suis. »`
+   :`« Sam, ils viennent de m'appeler : ils savent où tu es. »`,
+  `« Ils seront là à 23 h 58 : ils me l'ont dit, pour que je te le répète. Ce que tu n'auras pas envoyé, ils le reprendront. »`,
+  `« Si tu publies, ceux qui t'ont {aidé|aidée} paieront les premiers. »`,
+  `Il se tait. « J'ai cru retenir une panique. »`,
+  `Un silence. « J'ai surtout appris à vivre avec. »`,
+  `Dans le combiné, tu entends le tic-tac de sa montre. Il emplit le silence.`]},
+/* S-12A suivie de S-12A-MORT (module illisible découvert au dernier branchement) */
+'S-12A-MORT':{seq:4,type:'scene',place:s=>xr(s).fui?'laverie':s.refuge,time:1426,t:s=>{
+  const h=xr(s).rend;
+  return [J(`<b>23 h 46.</b>`,h&&`${NOM[h]} te le rend, sans un mot, dans le noir.`),
+    xr(s).fui&&`Une heure à longer les quais dans le noir, loin des rues éclairées. Personne ne t'a {suivi|suivie}. Une laverie de nuit, au bout du port. Les néons bourdonnent ; un tambour tourne à vide en cognant. Dans un coin, un ordinateur à pièces et une cabine téléphonique. Personne. Au fond, derrière les sèche-linge, une porte donne sur la ruelle.`,
+    `Tu branches le module pour préparer l'envoi. <i>Périphérique illisible.</i> Tu le rebranches. Trois fois.`,
+    `Le téléphone sonne quand même : la balise marche encore, elle. Tu ne décroches pas.`,
+    `Toute cette nuit, toutes ces courses, pour un boîtier noyé. Tu le serres dans ton poing jusqu'à te faire mal. Il ne te reste que ce que tu as vu.`];}},
+'S-12B':{seq:4,type:'scene',place:s=>xr(s).prev==='SANS_K'?'route':'minuit',time:1440,t:s=>{
+  const p=perteCat(s);
+  return [J(`<b>Minuit.</b>`,xr(s).prev==='SANS_K'?`On te dépose sur la route de la côte. Le pas de tir est noir. Tu n'as plus rien dans les mains.`
+      :xr(s).prev==='SANS2'?(s.ou==='arakawa'?`Tu as refermé derrière toi la porte d'Arakawa. `:``)+`Tu marches sur la route de la côte. Derrière toi, les lumières de Port Halcyon.`
+      :xr(s).prev==='D11'?J(`La Déléguée et ses hommes sont repartis.`,s.perte==='rendu_hote'&&hoteDe(s)&&`${NOM[hoteDe(s)]} est libre, et déjà loin.`,`Tu es {seul|seule} dehors, face à la mer noire.`):null),
+    s.module!=='mort'?PERTE_12B[s.perte]||(p==='confisque'?PERTE_12B.confisque:null):null,
+    s.signe&&`Ta signature dit que tu as tout inventé.`,
+    `Tu sais ce que tu as vu. Le bord de la Terre. Pas une côte, pas une falaise : le bout du monde, net comme le bord d'une table, et au-delà, du vide et des étoiles sous l'horizon. La Terre est plate, et cette nuit, tu es parmi les très rares à le savoir. Tu fermes les yeux, et tu le vois encore. Demain, tu peux parler. Personne ne te croira : c'est exactement ce qu'ils veulent.`];}}
+};
+
+/* S-12B : une phrase par cause de perte (noms de sim.py) */
+const PERTE_12B={rendu_hote:`Tu as choisi des gens plutôt qu'une preuve. Ce soir, ça te semble juste. Demain, tu ne sais pas.`,
+  rendu:`Tu leur as rendu le module. Personne ne t'a forcé la main, pas tout à fait.`,
+  trahi:`Arakawa leur a livré le module.`,
+  livre:`Tu leur as dit qui le gardait. Ton allié est libre. La preuve est partie.`,
+  confisque:`Ils te l'ont pris. Tu n'as rien pu faire, ou tu as fait ce que tu pouvais.`,
+  echange:`Tu as échangé un boîtier mort contre leur parole.`,
+  saisi_mort:`Ils ont repris le boîtier. Ils savent qu'il est vide.`,
+  detruit:`Tu l'as cassé devant la Déléguée. Elle ignore qu'il était déjà mort.`,
+  mort:`Tu as couru toute la nuit pour un boîtier noyé.`,
+  enfant:`Quelque part, dans le sac en forme de fusée d'un enfant, un boîtier gris dort à côté d'un livre sur les planètes.`,
+  enfant_laisse:`Quelque part, dans le sac en forme de fusée d'un enfant, un boîtier gris dort à côté d'un livre sur les planètes.`};
+/* S-10 : arrivée à la régie juste après le tir (traversée pendant le décollage, ou sac de Léo repris après) */
+function apresTir(s){ return s.refuge==='regie'&&ch(s,'F3')==='L'; }
+/* S-11 : comment le Bureau a trouvé Sam (la première raison qui s'applique) */
+function trouve(s){
+  if(s.arakawa_etat==='traitre')return `Arakawa les a appelés. Il leur a dit où tu étais.`;
+  if(ch(s,'D10')==='U'&&s.twist==='deleguee')return `Tu as appelé chez Arakawa, et c'est elle qui a décroché : elle sait d'où venait l'appel.`;
+  if(s.balise)return `Le module a émis quand tu l'as branché : il leur a suffi de suivre le signal.`;
+  const m=s.module==='toi'?`Ton module est resté muet. `:``;
+  const r=({cabane:`Mais dans toute la mangrove, il n'y a qu'une seule lumière : l'hélicoptère a fini par la remarquer.`,
+    marina:s.hote==='hollis'?`Mais les gardes-côtes ont fouillé chaque ponton de la côte, et quelqu'un a vu Hollis accoster avec un passager.`:`Mais Hollis a signalé le vol de sa barque, et les gardes-côtes l'ont retrouvée au ponton.`,
+    motel:`Mais le veilleur de nuit a fini par regarder les informations, et ta photo.`,
+    regie:`Mais dans la foule, quelqu'un t'a {vu|vue} monter dans le car de Canal 9.`,
+    regie_tard:`Mais dans la foule, quelqu'un t'a {vu|vue} monter dans le car de Canal 9.`})[s.refuge]||``;
+  return m?m+r:r.replace(/^Mais (.)/,(x,l)=>l.toUpperCase());
+}
+/* S-11 : une seule ligne de sortie, celle qui s'applique (même règle que fuite() et D11 ↑ dans sim.py) */
+function sortie(s,v,h){
+  const hl=v==='hote'?((s.P<=1||s.hollis)?(s.refuge==='cabane'?`La seconde issue, c'est la barque de Hollis, sous les palétuviers.`:null):`Ses hommes ne quittent pas ${NOM[h]} des yeux.`):null;
+  if(v!=='seul'&&v!=='hote')return null;
+  return J(hl,fuiteLigne(s));
+}
+function fuiteLigne(s){
+  if(s.P===3&&s.blesse&&!s.whit_aide&&!s.hollis)return `Deux hommes contournent pour couper la seconde issue, derrière toi. Avec ${blessure(s)}, tu n'y seras pas avant eux.`;
+  if(s.P===3)return `Deux hommes contournent pour couper la seconde issue, derrière toi. Ils n'y sont pas encore.`;
+  return `Derrière toi, une seconde issue est encore libre.`;
+}
+/* catégorie de perte (S-12B, E-6) */
+function perteCat(s){
+  return ({rendu_hote:'rendu',livre:'rendu',confisque:'confisque',confisque_allie:'confisque',bluff_rate:'confisque',trahi:'confisque',
+    detruit:'detruit',mort:'illisible',echange:'illisible',saisi_mort:'illisible',enfant:'leo',enfant_laisse:'leo'})[s.perte]||null;
+}
+
+/* ---------- réactions partagées ---------- */
+function rAppel(a){ // D10 ↑ : appeler Arakawa (ou se tourner vers lui) ; a = état avant le geste
+  if(a.arakawa_avec)return a.arakawa?`Il ne répond pas tout de suite. Il remonte sa montre, longtemps. « Depuis ta lettre de candidature. » Il regarde ses mains. « Je voulais que quelqu'un d'autre décide. »`
+    :`« La tâche, la carte : c'était moi. » Il sort. Par la fenêtre, tu le vois parler dans une cabine téléphonique.`;
+  if(a.arakawa_etat==='detenu'||a.arakawa_etat==='sacrifie'||a.arakawa_expose)
+    return `Ça décroche. Ce n'est pas lui. « Bonsoir, Sam. Le Dr Arakawa ne peut pas te répondre. Il t'a {choisi|choisie} dès ta candidature : la carte, la tâche, ce jour-là, c'était lui. » Un silence. « Tu n'es pas {un héros|une héroïne}, Sam. Tu es son courage. » Elle raccroche.`;
+  if(a.arakawa)return `« Sam. » Un long silence. « C'est moi qui t'ai donné la carte, et la tâche. Je voulais que quelqu'un d'autre décide, pas qu'on te chasse. » Puis, vite : « Ils tiennent la côte. Pas la vieille route du port. »`;
+  return J(`Il avoue, d'une voix brisée : il t'a {choisi|choisie} pour trouver ce qu'il n'a jamais osé montrer lui-même. « Je n'aurais jamais dû. Rends-le, Sam. Rends-le avant que quelqu'un soit blessé. » Tu raccroches.`,a.module==='arakawa'?`Vingt secondes plus tard, une voiture s'arrête devant.`:`Le numéro d'ici s'est affiché chez lui : il peut savoir où tu es. Tu sais déjà qu'il va les appeler.`,
+    a.module==='arakawa'&&`Il ne viendra pas au rendez-vous. Il le leur a rendu. La Déléguée descend de la voiture, la pochette grise à la main. « Monte. »`);
+}
+/* qui reçoit la vérité en D12A → (et dans E-2) : seuls les dépositaires présents à 23 h 51 et non arrêtés */
+function depositaire(s){
+  const fui=xr(s).fui;
+  if(s.hote==='ruth'&&s.hote_arrete!=='ruth'&&!fui)return 'ruth';
+  if(s.hote==='hollis'&&s.hote_arrete!=='hollis'&&!fui)return 'hollis';
+  if(s.module==='nadia')return 'nadia';
+  return null;
+}
+
+/* ---------- décisions ---------- */
+const DEC={
+D1:{seq:1,who:'nadia',place:'portique',time:460,
+ ms:s=>[`Nadia se tourne vers toi avec un grand sourire suppliant, les mains jointes comme pour une prière. Derrière vous, la file s'impatiente. Whitaker fait rouler son cure-dents d'un coin de la bouche à l'autre, le stylo déjà au-dessus du registre.`],
+ t:s=>[],
+ tp:s=>[`Tu peux signer pour elle : tu répondras d'elle jusqu'au soir.`,`Tu peux laisser Whitaker appliquer la règle : un premier jour sans histoire.`,`Tu peux attendre avec elle : tu arriveras en retard chez ton tuteur.`],
+ o:s=>({L:{lb:'Signer pour elle.',say:`Je l'accompagne. J'en réponds.`},
+        R:{lb:'Laisser la règle s\'appliquer.',say:`{Désolé|Désolée}. C'est mon premier jour aussi.`},
+        U:{lb:'Attendre avec elle.',say:`Je reste. Le briefing se passera de nous.`}}),
+ r:(c)=>({L:`Whitaker soupire, écrit ton nom à côté de celui de Nadia, sur la même ligne, et te tend le stylo. Tu signes. Nadia te serre le bras, fort, et te glisse à l'oreille : « Je t'en dois une. Une vraie. »`,
+          R:`Nadia hausse les épaules et s'efforce de sourire : « T'inquiète, je survivrai. » Elle va s'asseoir sur un banc, seule. Whitaker, en passant devant toi, hoche la tête, satisfait : « Vous, vous ne me compliquerez pas la vie. Ça me plaît. »`,
+          U:`Deux heures sur un banc, au soleil, à partager un paquet de chips et des histoires de stagiaires. Nadia rit fort, d'un rire qui fait se retourner les gens. Elle te montre sur le parking un pick-up rouge cabossé : « La Mule. Clés sous le pare-soleil, toujours. Personne ne vole une Mule. »`})[c]},
+D2:{seq:1,place:'bureau',time:700,
+ ms:s=>[J(`Tu poses les deux feuilles côte à côte sous le néon qui grésille. Une erreur de capteur, sans doute. Ou une correction que quelqu'un a voulue. Quelque part, une armoire de métal craque.`,s.nadia_signe&&`Sur sa table lumineuse, Nadia a retiré son casque. Elle te regarde.`)],
+ t:s=>[],
+ tp:s=>[`Tu peux le montrer à Arakawa, ton tuteur.`,s.nadia_signe?`Tu peux le montrer à Nadia, qui connaît les systèmes.`:`Tu peux aller chercher Nadia, au bâtiment 2 : elle connaît les systèmes.`,`Tu peux creuser {seul|seule}, sans en parler à personne.`],
+ o:s=>({L:{lb:'Le montrer à Arakawa.',say:`Docteur, l'horizon ne descend pas. Regardez.`},
+        R:s.nadia_signe?{lb:'Le montrer à Nadia.',act:`Lui demander ce qu'est CL-7.`}:{lb:'Aller chercher Nadia.',act:`Lui demander ce qu'est CL-7.`},
+        U:{lb:'Creuser {seul|seule}.',say:`Personne. Pas avant d'avoir compris.`}}),
+ r:(c,a)=>({L:`Tu remontes jusqu'à son bureau. Il regarde les deux feuilles longtemps, trop longtemps. « Une erreur de capteur. Classe-la. » Il ne prend pas la feuille. Mais en te raccompagnant, il remonte sa montre, deux fois, comme quelqu'un qui doit occuper ses mains.`,
+          R:(a.nadia_signe?`Tu lui tends les feuilles. « Toi qui connais les systèmes : c'est quoi, CL-7 ? » Elle saute de sa table, `
+            :a.nadia?`Tu la retrouves à la cafétéria du bâtiment 2. « Déjà besoin de moi ? » Tu lui montres les feuilles : « C'est quoi, CL-7 ? » Elle te suit au sous-sol, `
+            :`Tu la retrouves à la cafétéria du bâtiment 2, le casque sur les oreilles. Elle hausse un sourcil : ce matin, tu l'as laissée à la porte. Mais quand tu prononces « CL-7 », la curiosité l'emporte. Elle te suit au sous-sol, `)+`s'installe au vieux terminal du labo et tape trois commandes. « CL-7, c'est un programme qui corrige automatiquement les vieilles mesures. Toutes, depuis 1974. Quelqu'un réécrit les anciennes données. » Elle ne rit plus.`,
+          U:`Tu sautes le déjeuner. Tu ouvres une campagne, puis une autre, puis dix autres. Douze fichiers corrigés par CL-7, tous dans le même sens. À quatre heures, les yeux brûlants, tu sais exactement quels dossiers chercher en bas.`})[c],
+ rwho:c=>({L:'arakawa',R:'nadia'})[c]},
+D3:{seq:1,who:'whitaker',place:'couloir',time:1050,
+ ms:s=>[`Les pas se rapprochent. Le faisceau de la lampe glisse sur le béton, à deux mètres de tes chaussures. La carte d'Arakawa colle à ta paume moite. Encore trois pas, et il te verra.`],
+ t:s=>[],
+ tp:s=>[`Tu peux lui mentir : il gardera un doute.`,`Tu peux lui dire la vérité : le nom d'Arakawa ira dans son registre.`,`Tu peux te cacher dans l'embrasure, en espérant qu'il passe.`],
+ o:s=>({L:{lb:'Mentir.',act:`Lui dire que tu t'es {perdu|perdue}.`},
+        R:{lb:'Dire la vérité.',act:`Lui dire qu'Arakawa t'a confié ces bandes ce matin.`},
+        U:{lb:'Te cacher dans l\'embrasure.',act:`Retenir ton souffle derrière les tuyaux.`}}),
+ r:(c)=>({L:`Sa lampe te trouve. Whitaker sursaute, puis braque son cure-dents sur toi. « Vous ! Qu'est-ce que vous faites au niveau B ? » Tu bredouilles : « Je cherche les toilettes. Je me suis {perdu|perdue}. » Il plisse les yeux. « Deuxième étage, à gauche. » Il te regarde remonter l'escalier. Il ne te croit pas. Tu redescends dix minutes plus tard.`,
+          R:`Sa lampe te trouve. Whitaker sursaute. « Vous ! Qu'est-ce que vous faites au niveau B ? » Tu lui montres la carte : « Le Dr Arakawa m'envoie aux archives. » « Aux archives ? Personne n'y va. » Il note quelque chose. « Si Arakawa le dit. Ne restez pas tard. »`,
+          U:`Il passe à un mètre. Contre ton dos, une trappe de fer rouillée, cadenas cassé : 1966, peint au pochoir, et une flèche qui file sous la porte grise. Les galeries passent aussi sous la salle. Au plafond, une petite lumière rouge clignote. Une caméra.`})[c]},
+D4:{seq:2,place:'horizon',time:1070,
+ ms:s=>[`La porte se referme derrière toi avec un soupir. Il fait froid, et le silence est épais comme du coton. Tu as peut-être une heure avant que quelqu'un descende : le temps d'éplucher une table, puis de jeter un œil au film.`],
+ t:s=>[],
+ tp:s=>[`Tu peux commencer par les carnets de mesures de 1983.`,`Tu peux commencer par les classeurs de lettres secrètes.`,`Tu peux passer toute l'heure sur les films.`],
+ o:s=>({L:{lb:'Les relevés.',act:`Les carnets de mesures de 1983, sur la première table.`},
+        R:{lb:'Les échanges internes.',act:`Les classeurs de lettres tamponnés d'un cercle, sur la deuxième table.`},
+        U:{lb:'Les films.',act:`Le lecteur de films, et la bobine HORIZON-4.`}}),
+ r:(c)=>({L:`Tu ouvres les carnets de 1983. Des mesures brutes, propres, impossibles à discuter. Dans la marge d'un carnet, des initiales : <i>K. A.</i> Et une note technique sur les modules de transfert : « hors de cette salle, balise active par défaut au branchement ». En dessous, au crayon : « Mode isolé : lecture locale, balise coupée. »`,
+          R:`Tu ouvres le premier classeur. Ce sont les lettres secrètes du Protocole du Cercle : onze pays, soixante ans de signatures et de noms. Tout en haut, un rapport de 1961. HORIZON-1 était un navire. Il est allé au bout de l'océan, jusqu'à un mur de brume, et l'a traversé. Le bateau qui l'escortait a reçu l'ordre de rentrer au port, et son équipage de se taire. Plus loin, une lettre de 1998 demande qu'on lève le secret, « par devoir envers la science ». Réponse : refusé. La lettre est signée Kenzo Arakawa. Ton tuteur.`,
+          U:`Tu enfiles la bobine HORIZON-4 dans le lecteur. Elle s'ouvre sur un carton tapé à la machine : <i>HORIZON-1, 1961. Le navire HORIZON a franchi le mur de brume. Escorte renvoyée au port, équipage tenu au secret.</i> Puis le cockpit d'un avion-laboratoire, 1983. Un jeune homme penché sur les instruments, une montre au poignet. Il se retourne vers la caméra et sourit. Le film continue.`})[c]},
+D5:{seq:2,place:'module',time:1120,hinge:true,
+ ms:s=>[`Le boîtier ronronne doucement dans ta main, sa diode bleue clignote. Sur l'écran, trois lignes attendent ton doigt. Derrière la porte, l'escalier de service reste silencieux ; tu n'entends que ton cœur.`],
+ t:s=>[],
+ tp:s=>[`Tu peux copier le film : tout le monde le comprend en une seconde, mais une image se truque.`,`Tu peux copier le dossier : seuls les savants le liront, mais on pourra vérifier chaque mesure et chaque signature.`,`Tu peux tout copier : quatorze minutes en tout, mais deux compartiments. Si l'eau en efface un, l'autre reste.`],
+ o:s=>({L:{lb:'Le film.',say:`Le monde doit voir ce que j'ai vu.`},
+        R:{lb:'Le dossier.',say:`Des chiffres et des noms. Ça, on ne le truque pas.`},
+        U:{lb:'Tout.',say:`Si je le fais, je le fais une fois.`}}),
+ r:(c)=>({L:`Quatre minutes. La barre se remplit, pixel après pixel ; sur l'écran de contrôle, la banquise défile en accéléré, puis le bord, puis le noir. Bientôt, n'importe qui, n'importe où, pourra voir la Terre s'arrêter. Tu regardes la porte à chaque seconde. Tes mains tremblent si fort que tu les coinces sous tes bras.`,
+          R:`Sept minutes. À l'écran défilent les signatures, les relevés, les tampons au cercle : soixante ans de secret qui passent dans un boîtier gris. Avec ça, des milliers de chercheurs pourront refaire chaque calcul, et arriver à la même conclusion que toi. Tu n'entends plus que ton cœur.`,
+          U:`Quatorze minutes, les plus longues de ta vie. À la neuvième, l'escalier résonne : tu te figes, le souffle coupé. Personne. Un tuyau, peut-être. À la quatorzième, la barre est pleine. Le film pour que le monde voie. Le dossier pour qu'il ne puisse plus nier.`})[c]},
+D6:{seq:3,place:'alerte',hinge:true,
+ ms:s=>[J(`Tu es {enfermé|enfermée} : la porte ne s'ouvrira que de l'extérieur. La lumière rouge tourne au plafond et teinte les classeurs. Juste derrière la porte, des voix : celle de la Déléguée, calme, et celle de Whitaker, qui cherche la bonne clé dans son trousseau. Dans une minute, ils seront là. Au fond de la salle, une porte d'issue de secours, verrouillée elle aussi, avec son boîtier rouge : <i>s'ouvre en cas d'alarme</i>.`,ch(s,'D3')==='R'?`Dans le couloir, tout à l'heure, il t'a {cru|crue}.`:s.whit?`Ce matin, il t'a {trouvé|trouvée} raisonnable.`:`Pour lui, tu n'es qu'{un intrus|une intruse}.`)],
+ t:s=>[],
+ tp:s=>[s.trappe?`Tu peux fuir par la trappe des galeries : le marquage 1966 du couloir se répète sous le dernier classeur. Tu sais quoi soulever.`:`Tu peux fuir par les galeries : derrière les classeurs, une grille rouillée. Il faudra la trouver, et vite.`,
+   `Tu peux briser l'alarme incendie : l'issue de secours s'ouvrira, et tout le bâtiment avec. Mais les caméras te verront.`,
+   `Tu peux attendre qu'ils ouvrent, et forcer le passage.`],
+ o:s=>({L:{lb:'La trappe des galeries.',act:`Disparaître par en dessous.`},
+        R:{lb:'L\'alarme incendie.',act:`Noyer ta fuite dans celle de tout le monde.`},
+        U:{lb:'Forcer le passage.',act:`Attendre qu'ils ouvrent, et passer.`}}),
+ r:(c,a)=>({L:a.trappe?`La grille cède du premier coup, dans un grincement de rouille. Tu te laisses glisser dans le noir au moment où la porte s'ouvre.`:`Tu arraches les classeurs, tu trouves la grille, tu la soulèves. Au-dessus de toi, la porte commence à s'ouvrir.`,
+          R:`Le verre éclate sous ton coude. La sirène hurle. L'issue de secours claque et s'ouvre sur l'escalier de service, et tu t'y jettes. Derrière toi, la porte principale s'ouvre à son tour, mais l'escalier se remplit déjà : neuf cents personnes descendent en même temps. Dans le flot, la Déléguée et ses hommes ne voient plus que des dos.`,
+          U:J(`La porte s'ouvre : c'est Whitaker qui entre le premier.`,a.whit?`Il pourrait te saisir. Il ne le fait pas. Une demi-seconde. Tu es dans l'escalier.`:`Sa main se referme sur ton bras ; tu tournes, ton épaule craque, tu es libre. Dans l'escalier, tu ne sens plus ton bras gauche.`)})[c],
+ rwho:c=>c==='U'?'whitaker':null},
+
+/* ITINÉRAIRE G */
+G1:{seq:3,place:'eau',
+ ms:s=>[`L'eau glacée te monte à la poitrine, et le grondement emplit le tunnel. Tu lèves le module au-dessus de ta tête : il n'est pas étanche. Derrière toi, une lampe danse sur les parois.`],
+ t:s=>[],
+ tp:s=>[`Tu peux passer sous l'eau : huit mètres, le module dans la main.`,`Tu peux monter à l'échelle, vers la surface et la lumière.`,`Tu peux attendre dans la niche que l'eau baisse, et qu'ils te rattrapent.`],
+ o:s=>({L:{lb:'Passer sous l\'eau.',act:`Le module dans ta main serrée, huit mètres.`},
+        R:{lb:'Monter à l\'échelle.',act:`Vers la plaque d'égout.`},
+        U:{lb:'Attendre dans la niche.',act:`Le module tenu au-dessus de l'eau.`}}),
+ r:(c)=>({L:`Tu ressors en toussant de l'autre côté. Tu les as distancés. Le module ruisselle. La diode ne s'allume plus quand tu appuies dessus. Elle ne s'allumait peut-être pas avant non plus.`,
+          R:`Les barreaux glacés te brûlent les mains. La plaque se soulève dans un raclement. Une lumière blanche, aveuglante, te tombe dessus : tu es au pied du pas de tir.`,
+          U:`Douze minutes. L'eau baisse. Le module est sec. Quelque part derrière, dans la galerie, une voix d'homme. Un chien aboie.`})[c]},
+G2:{seq:3,place:'grille',
+ ms:s=>[`Le chien gronde, de plus en plus près ; tu entends ses pattes battre la vase. La grille est devant toi, fermée de l'extérieur : seul le maître-chien peut l'ouvrir. Tu as de l'eau jusqu'aux hanches, le module serré contre toi.`],
+ t:s=>[],
+ tp:s=>[`Tu peux laisser ta veste au courant : elle emportera ton odeur, mais aussi ton badge et la carte d'Arakawa.`,
+   `Tu peux affronter le maître-chien quand il ouvrira la grille.`+(s.P===3?` Mais tu as entendu deux voix.`:''),
+   `Tu peux rester dans l'eau jusqu'au cou : l'eau efface les odeurs, mais elle n'épargnera pas le module.`],
+ o:s=>({L:{lb:'Laisser ta veste au courant.',act:`L'eau l'emporte dans la galerie de gauche.`},
+        R:{lb:'Affronter le maître-chien.',act:`Quand il ouvrira la grille, le bousculer.`},
+        U:{lb:'Rester {immergé|immergée} jusqu\'au cou.',act:`Sous les tuyaux, dans l'eau noire.`}}),
+ r:(c,a,b,nxt)=>({L:`La grille s'ouvre. Le chien part à gauche, dans la galerie, et l'homme le suit en jurant. Tu entends : « Une veste ! Avec la carte d'Arakawa ! » Ils ont ton badge. Ils ont ta photo. La grille, elle, est restée entrouverte derrière eux.`,
+          R:nxt==='SANS_K'?`Il ouvre, tu fonces, et le second homme était derrière lui. Une main sur ta nuque, le genou sur ton dos. Quelqu'un fouille ta poche.`
+            :`Il ouvre. Tu fonces. Il tombe dans la vase ; le chien, lâché, se jette sur toi et te mord la cheville. Tu cours quand même.`,
+          U:`Le chien passe, renifle l'eau, renonce. Ils ouvrent la grille, entrent, passent à un mètre de toi et s'enfoncent dans le tunnel. La grille est restée ouverte. Quand tu ressors de l'eau, le module est glacé dans ta main.`})[c]},
+PAD:{seq:3,place:'pad',
+ ms:s=>[`Le souffle froid de la fusée te mord le visage, et le compte à rebours fait vibrer le sol. Personne ne t'a encore {remarqué|remarquée}, mais tu es en pleine lumière, au milieu des combinaisons blanches.`],
+ t:s=>[],
+ tp:s=>[`Tu peux enfiler une combinaison et sortir avec l'équipe : tu seras invisible, sauf si quelqu'un regarde ton visage.`,`Tu peux traverser les dunes en courant : elles sont désertes, mais filmées par les drones du lancement.`,`Tu peux monter dans la navette du personnel, qui va vers la plage du public.`],
+ o:s=>({L:{lb:'Enfiler une combinaison.',act:`Sortir avec l'équipe de remplissage.`},
+        R:{lb:'Traverser les dunes en courant.',act:`Jusqu'à la clôture, jusqu'à la mangrove.`},
+        U:{lb:'Monter dans la navette.',act:`Avec les techniciens qui vont voir le lancement de la plage.`}}),
+ r:(c,a,b,nxt)=>({L:nxt==='SANS_K'?`À la sortie, un homme en gris lève les yeux de sa tablette : « Sam. » Juste ton prénom.`:`Tu enfiles la combinaison, rabats la capuche et te glisses dans la file des techniciens. Personne ne regarde un technicien de plus. Tu passes la clôture en saluant le garde, qui te salue en retour.`,
+          R:`Tu cours dans le sable mou, chaque pas te coûte. Au-dessus de toi, un drone pivote dans un bourdonnement d'insecte. Tu passes la clôture en t'arrachant la manche. Derrière, des phares s'allument.`,
+          U:`Personne ne te demande rien : tout le monde regarde la fusée. La navette passe le pont. Tu es dehors.`})[c]},
+G3:{seq:3,who:'hollis',place:'cabane',
+ ms:s=>[`Le vieil homme pose son couteau à poisson et s'essuie les mains sur son pantalon, sans te quitter des yeux. La radio continue de parler de toi. Il n'appelle personne. Il attend que tu parles.`],
+ t:s=>[],
+ tp:s=>[`Tu peux lui demander de l'aide, en pariant sur sa bonne volonté.`,`Tu peux lui voler sa barque, dès qu'il aura le dos tourné : à tes risques et périls.`,`Tu peux lui expliquer ta découverte, au risque qu'il te prenne pour {un fou|une folle}, comme le dit la radio.`],
+ o:s=>({L:{lb:'Lui demander de l\'aide.',say:`Je ne suis pas ce qu'ils disent. Aidez-moi à traverser.`},
+        R:{lb:'Prendre sa barque.',act:`Dès qu'il aura le dos tourné.`},
+        U:{lb:'Lui dire la vérité.',say:`J'ai vu le bord du monde. J'ai la preuve dans ma poche.`}}),
+ r:(c,a)=>({L:`Il te regarde longtemps. « Monte. Couche-toi sous la bâche. » Il ne pose aucune question. La barque glisse vers la marina de Port Halcyon.`,
+          R:`Il rentre dans sa cabane. Tu sautes dans la barque. Le moteur démarre au deuxième coup. Derrière toi, il crie quelque chose. Dans dix minutes, il aura appelé la police.`,
+          U:a.vu==='releves'?`Tu lui décris le bord, les étoiles sous l'horizon. Il recule : « Tu as entendu ça à la radio. Sors de chez moi. » Quand il rentre, tu détaches la barque.`
+            :J(a.vu==='film'?`Tu lui parles du carton du début : 1961, le navire HORIZON, l'escorte renvoyée au port.`:`Tu lui cites HORIZON-1, 1961, le navire d'escorte.`,
+               `Il ne rit pas. Il éteint la radio. « En 1961, j'avais dix-neuf ans. J'étais sur l'escorte d'HORIZON. » Il regarde la photo. « On a vu un mur de brume, et on nous a dit de nous taire. » Il ouvre la porte de la cabane. « Entre. »`)})[c]},
+
+/* ITINÉRAIRE R */
+R1:{seq:3,who:s=>s.nadia?'nadia':'arakawa',place:'parking',
+ ms:s=>[`Les sirènes hurlent sur tout le site. Le haut-parleur répète : « Fermeture du périmètre à 19 h 10. » Plus que cinq minutes. Le module bat contre ta cuisse à chaque pas.`],
+ t:s=>[],
+ tp:s=>[s.nadia?`Tu peux partir avec Nadia dans la Mule : tu l'entraînes avec toi.`:s.arakawa_expose?`Tu peux courir vers Arakawa, qu'on emmène : il essaiera peut-être de t'aider.`:`Tu peux partir avec Arakawa dans sa vieille Volvo : tu l'entraînes avec toi.`,
+   `Tu peux prendre un camion de piste, {seul|seule} : il appartient à la NASA, il a une balise. Ils sauront où il va.`,
+   `Tu peux monter dans le car des visiteurs, et te cacher dans la foule.`],
+ o:s=>({L:s.nadia?{lb:'Avec Nadia.',say:`Nadia, sors-moi d'ici avec la Mule. Je t'explique en route.`}:s.arakawa_expose?{lb:'Vers Arakawa.',act:`Courir vers lui.`}:{lb:'Avec Arakawa.',say:`Docteur. Vous savez pourquoi.`},
+        R:{lb:'Un camion de piste.',act:`{Seul|Seule}, maintenant.`},
+        U:{lb:'Le car des visiteurs.',act:`Te glisser parmi ceux qui vont voir le lancement.`}}),
+ r:(c,a)=>({L:a.nadia?`Elle ne discute pas. Elle arrache la portière, tourne la clé, et la Mule rugit dans un nuage de fumée bleue. « Tu m'expliques, hein. Vraiment. »`
+            :a.arakawa_expose?`Arakawa arrache son bras à l'homme de gauche et te lance ses clés. « La Volvo ! Va ! » Il se laisse plaquer contre la voiture noire. Tu ne le reverras pas ce soir.`
+            :`Il ouvre la portière. « Monte. » Il démarre sans regarder la sortie, comme quelqu'un qui a déjà fait le trajet dans sa tête.`,
+          R:`La clé tourne, le moteur tousse, le camion bondit. Tu fonces vers la sortie, pied au plancher, et tu passes la barrière une seconde avant qu'elle tombe.`,
+          U:`Tu te glisses au fond du car, entre une famille et une glacière. Les portes se ferment dans un soupir. Personne ne lève la tête de son téléphone.`})[c]},
+R2:{seq:3,who:s=>ally(s),place:'pont',
+ ms:s=>[`Devant toi, la file avance au pas vers les gyrophares. Les agents ouvrent les coffres et braquent leurs lampes dans les habitacles. Ton cœur cogne si fort que tu as l'impression qu'on l'entend à travers la portière.`],
+ t:s=>[],
+ tp:s=>{const al=ally(s),n=al?NOM[al]:null;
+   return [`Tu peux faire demi-tour par la vieille route du port : ils te poursuivront, mais avec une longueur d'avance.`,
+     `Tu peux passer le contrôle, en espérant qu'ils ne te reconnaîtront pas.`,
+     al?`Tu peux descendre à pied vers l'eau, et laisser la voiture à ${n}.`+(s.P>=2?(al==='nadia'?` Ils fouillent de près : en restant au volant, Nadia risque d'être arrêtée.`:` Ils fouillent de près : en restant au volant, Arakawa risque d'être arrêté.`):'')
+       :`Tu peux descendre à pied vers l'eau, et laisser la voiture.`];},
+ o:s=>({L:{lb:'Faire demi-tour.',act:`Par-dessus le terre-plein, vers la vieille route du port.`},
+        R:{lb:'Passer le contrôle.',act:`Toi sous une bâche, ou le visage tourné.`},
+        U:{lb:'Descendre à pied vers l\'eau.',act:`Laisser le véhicule dans la file.`}}),
+ r:(c,a,b,nxt)=>({L:`Coup de volant. Le pare-chocs racle le terre-plein, la voiture saute, des klaxons éclatent de partout. Dans le rétroviseur, deux gyrophares se détachent de la file.`,
+          R:nxt==='SANS_K'?`La lampe s'arrête sur toi. L'agent baisse les yeux vers sa tablette, puis les relève. Sa main se pose sur son étui. « Descendez du véhicule. »`
+            :a.arakawa_avec?`Une lampe sur ton visage, une seconde. « Docteur Arakawa. Bonne soirée, monsieur. »`
+            :J(`Une lampe sur ton visage, une seconde, interminable. Tu ne respires plus. « Allez-y. Bon lancement. »`,a.P===2&&`Dans le rétroviseur, l'agent porte sa radio à sa bouche.`),
+          U:a.nadia_avec?`« Vas-y. Je les occupe. » Elle avance d'un mètre, très lentement. Sur la rampe, une lampe se tourne vers toi. Tu cours.`
+            :a.arakawa_avec?`« Va. Je suis trop vieux pour la mangrove. » Sur la rampe, une lampe se tourne vers toi. Tu cours.`
+            :`Tu laisses le moteur tourner et tu descends la rampe. Derrière toi, la file klaxonne une voiture vide.`})[c]},
+R3:{seq:3,who:s=>ally(s),place:'helico',
+ ms:s=>[`Le vacarme des pales emplit la rue, et le vent arrache les papiers du trottoir. Le projecteur balaie les toits, cherche, revient. Tu as une minute, peut-être moins.`],
+ t:s=>[],
+ tp:s=>{const al=ally(s),f=s.nadia_avec;
+   if(!al)return [`Tu peux te cacher dans le parking souterrain.`,`Tu peux partir à pied dans la foule du carrefour.`,`Tu peux courir sur le pont-levis qui se lève : l'écart grandit déjà, tu ne retomberas pas sans mal.`];
+   return [`Tu peux te cacher avec ${NOM[al]} dans le parking souterrain.`,
+     `Tu peux sauter au carrefour et te fondre dans la foule : ${NOM[al]} servira de leurre.`+(s.P>=2?(f?` Elle gardera le projecteur sur elle : au prochain contrôle, ils l'arrêteront.`:` Il gardera le projecteur sur lui : au prochain contrôle, ils l'arrêteront.`):''),
+     `Tu peux lui confier le module, et attirer le projecteur sur toi.`+(s.P===3?` Mais le quartier est quadrillé : un rendez-vous, ce soir, serait surveillé.`:'')];},
+ o:s=>({L:{lb:'Le parking souterrain.',act:`Éteindre les phares et attendre.`},
+        R:{lb:'Te séparer au carrefour.',act:`Sauter de la voiture et te fondre dans la foule.`},
+        U:ally(s)?{lb:'Lui confier le module.',say:`Garde-le. Moi, ils me suivent. Retrouve-moi au motel des Palmiers.`}
+          :{lb:'Le pont-levis, à pied.',act:`Abandonner la voiture et courir sur le tablier qui se lève.`}}),
+ r:(c,a,b,nxt)=>({L:nxt==='SANS_K'?`Au deuxième sous-sol, les deux sorties s'allument de gyrophares en même temps. Des portières claquent. Des lampes descendent la rampe.`:`Phares éteints. Le projecteur balaie l'entrée du parking, s'attarde, puis s'éloigne. Vingt minutes de silence, à écouter ta propre respiration dans le noir.`,
+          R:ally(a)?`« Roule. Ne t'arrête pas. » Tu sautes au feu rouge et tu te glisses dans la foule. Le projecteur suit la voiture. Pas toi.`:`Tu sautes en marche. La voiture continue sans conducteur trois mètres, et cale. Le projecteur reste braqué sur elle ; toi, tu es déjà dans la foule.`,
+          U:ally(a)?`Tu sautes au feu rouge et tu cours, bras levés, dans la lumière. Derrière toi, la voiture tourne à droite, tranquillement, sans phares.`
+            :`Le tablier monte sous tes pieds. Tu sautes l'écart et tu retombes mal de l'autre côté, la cheville tordue, le module serré contre toi. Derrière toi, le pont coupe la route. Avant que le projecteur revienne, tu disparais sous la halle.`})[c]},
+
+/* ITINÉRAIRE F */
+F1:{seq:3,who:'whitaker',place:'foule',
+ ms:s=>[`Autour de toi, la foule piétine et rit nerveusement. À chaque sortie, un homme en gris fait défiler les visages sur sa tablette. Près de l'ambulance, la vieille dame gémit, et Whitaker lève les yeux vers la foule.`],
+ t:s=>[],
+ tp:s=>[s.nadia?`Tu peux échanger ta veste avec Nadia : tu gagnes du temps tout de suite, mais c'est elle qu'ils prendront pour toi.`:`Tu peux échanger ta veste contre une veste oubliée sur un banc : tu gagnes du temps tout de suite.`,
+   `Tu peux aider la blessée jusqu'à l'ambulance, sous les yeux de Whitaker : tu ne gagnes rien maintenant, mais peut-être sa reconnaissance, pour plus tard.`+(s.whit?` Il te reconnaîtra. Il peut te laisser passer sans parler.`:` Il t'a déjà à l'œil. S'il te reconnaît, il donnera l'alerte.`),
+   s.nadia?`Tu peux filer vers le parking avec Nadia, hors du troupeau.`:`Tu peux filer vers le parking, hors du troupeau.`],
+ o:s=>({L:{lb:'Échanger de veste.',act:s.nadia?`Avec Nadia.`:`Avec la veste oubliée sur un banc.`},
+        R:{lb:'Aider la blessée.',act:`La porter jusqu'à l'ambulance.`},
+        U:{lb:'Vers le parking.',act:`Sortir de la foule.`}}),
+ r:(c,a)=>({L:J(`Tu décroches ton badge et tu le glisses dans ta poche.`,a.nadia?`Elle met ta veste orange, toi sa casquette. « File. » Dix mètres plus loin, tu l'entends : « Je ne suis pas Sam ! » Ils l'emmènent quand même.`:`Une veste bleue, trop grande. À la sortie, l'homme en gris ne te regarde pas.`),
+          R:J(`Whitaker te reconnaît.`,a.whit?J(`Il te regarde, puis la vieille dame que tu portes. Trente ans de garde-côte : il sait ce que vaut quelqu'un qui s'arrête pour porter un blessé. Sa radio grésille : « Boss, vous l'avez ? » Il jette un regard aux hommes en gris, puis appuie sur le bouton : « Négatif. » Il ouvre la portière arrière. « Montez avec elle jusqu'au portail. Ensuite, je ne vous ai jamais vu. » La sortie est bouchée : l'ambulance met presque une heure à l'atteindre. Personne ne la fouille : c'est Boss qui l'a fait partir.`,a.nadia&&`Nadia, elle, s'est fondue dans la foule du parvis.`):`Il pointe son cure-dents sur toi, puis porte sa radio à sa bouche. Tu descends de l'ambulance au portail et tu cours.`),
+          U:a.nadia?`Par une rampe de service que personne ne garde, Nadia t'entraîne jusqu'au parking, vers un vieux pick-up rouge, cabossé de partout : le sien. Elle l'appelle « la Mule », parce qu'il refuse de mourir. Il démarre au premier coup. « On va où ? » « Loin. »`:`Un camion de traiteur, moteur allumé ; le livreur est parti chercher un chariot. Tu prends le volant.`})[c],
+ rwho:(c,a)=>c==='L'&&a.nadia?'nadia':c==='U'&&a.nadia?'nadia':c==='R'?'whitaker':null},
+F2:{seq:3,who:'leo',place:'car',
+ ms:s=>[`Le car tangue sur la route de la plage. Léo te dévisage, la bouche entrouverte, son livre sur les genoux. Le module pèse dans ta poche comme une pierre.`],
+ t:s=>[s.P===2&&`Sa mère compare ton visage à la photo sur son téléphone.`,s.P===3&&`À la descente, ils fouillent les sacs des adultes. Pas ceux des enfants.`],
+ tp:s=>[`Tu peux lui parler : c'est mentir à un enfant sous les yeux de sa mère.`,`Tu peux descendre au prochain arrêt, et marcher trois kilomètres à découvert jusqu'au car-régie.`,`Tu peux glisser le module dans son sac à dos, ouvert à côté de toi.`],
+ o:s=>({L:{lb:'Lui parler.',say:`Oui. Je m'occupe des fusées. Tu veux savoir un secret ?`},
+        R:{lb:'Descendre au prochain arrêt.',act:`Trois kilomètres à découvert, puis le car-régie.`},
+        U:{lb:'Glisser le module dans son sac.',act:`Juste un moment. Tu le reprendras sur la plage.`}}),
+ r:(c,a)=>({L:J(`Tu lui racontes ARGO-3, le carburant, les étages. Il boit chaque mot. Il te montre la page de la Terre : « Elle est ronde, hein ? » Tu réponds oui.`,
+            a.P<=1?`Sa mère sourit et retourne à son téléphone.`:a.P===2?`Sa mère écoute, te dévisage, puis agrandit une photo sur son téléphone.`:`À la descente, un homme en gris ouvre ton sac.`),
+          R:`Trois kilomètres sur le sable, ta veste sur la tête. Quand tu arrives, la plage est noire de monde. Le car-régie est à cinquante mètres.`,
+          U:J(`Le boîtier tombe entre une gourde et un pull. Léo n'a rien vu. Il te sourit. Tu as les mains vides, et le cœur qui cogne.`,a.P===3&&`À la descente, ils ouvrent ton sac. Rien. Léo passe.`)})[c]},
+F3:{seq:3,who:s=>s.module==='enfant'?'leo':'ruth',place:'plage',
+ ms:s=>[`Le sable est encore tiède sous tes pieds. Les haut-parleurs égrènent le compte à rebours, et cent mille visages se tournent vers la fusée illuminée. Entre eux et toi, des hommes en gris fendent lentement la foule.`],
+ t:s=>[],
+ tp:s=>s.module==='enfant'?[`Tu peux attendre le décollage pour chercher Léo : tout le monde regardera le ciel, mais la foule se dispersera ensuite.`,`Tu peux aller le chercher maintenant : tu sais à peu près où il est, mais eux aussi te cherchent.`,`Tu peux laisser le module à Léo.`]
+   :[`Tu peux attendre le décollage pour traverser : tout le monde lèvera les yeux.`+(s.P===3?` Sauf ceux qui ont ta photo.`:''),`Tu peux foncer maintenant vers la régie : on te verra.`,`Tu peux te faire peindre le visage au stand de maquillage : ils ne te reconnaîtront plus, mais le direct sera fini, et la technicienne repartie.`],
+ o:s=>s.module==='enfant'?({L:{lb:'Attendre le décollage, puis chercher Léo.'},R:{lb:'Aller chercher Léo maintenant.'},U:{lb:'Le laisser à Léo.'}})
+   :({L:{lb:'Attendre le décollage.',act:`Traverser quand tout le monde regarde en l'air.`},
+      R:{lb:'Foncer maintenant vers la régie.'},
+      U:{lb:'Te faire peindre le visage.',act:`Au stand de maquillage pour enfants : une galaxie sur la moitié du visage.`}}),
+ r:(c,a,b,nxt)=>a.module==='enfant'?({
+     L:b.module==='perdu'?`Quand la fusée disparaît, cent mille personnes se lèvent en même temps. Plus de sac. Plus de Léo.`:`À la lumière de la fusée, tu vois le sac-fusée. Tu y plonges la main. « Hé ! » Léo te reconnaît, rit. Tu es déjà loin.`,
+     R:`Tu le retrouves près d'un stand de glaces. Tu reprends le boîtier. Sa mère crie ; les hommes en gris sont loin.`,
+     U:`Tu t'éloignes. Quelque part, un enfant rentre chez lui avec le plus grand secret du monde au fond de son sac, entre une gourde et un pull.`})[c]
+   :({L:nxt==='SANS_K'?`Cent mille têtes se lèvent. Pas celle de l'homme en gris devant toi. Ses yeux tombent droit dans les tiens.`:`« Trois… deux… un… » La nuit devient jour. Cent mille têtes se lèvent. Tu traverses la foule tête baissée.`,
+      R:`Tu bouscules, tu cours, on crie. La technicienne te voit arriver, écrase sa cigarette. « Qu'est-ce que… » Tu lui souffles : « J'ai une preuve. Elle passera chez vous, ou nulle part. » Elle jette un œil aux hommes en gris, et ouvre la portière.`,
+      U:`Une adolescente te peint des étoiles en riant. Les hommes en gris passent à côté de toi deux fois. Quand tu arrives à la régie, l'antenne se replie.`})[c],
+ rwho:(c,a)=>a.module==='enfant'?'leo':c==='R'?'ruth':null},
+
+/* SÉQUENCE IV */
+D10:{seq:4,who:s=>s.arakawa_avec?'arakawa':null,place:s=>s.refuge,
+ ms:s=>[(s.module==='nadia'||s.module==='arakawa')?`Les minutes passent. Par la fenêtre du motel, tu guettes la route, chaque paire de phares, chaque silhouette.`:`Tu poses le module devant toi. Il a l'air si petit, si banal : un boîtier gris, une diode éteinte.`],
+ t:s=>{
+   if(s.module==='nadia'||s.module==='arakawa')return [`Le module est chez ${NOM[s.module]}. Rendez-vous il y a vingt minutes.`,
+     s.P===3&&`Du côté du ponton, des gyrophares tournent sans bruit.`,
+     s.module==='arakawa'&&!s.arakawa&&`Tu ne sais pas de quel côté il est. Un appel peut le faire basculer.`];
+   return [J(s.dmg>=1&&`Il a pris l'eau.`,`Tu ne sais pas s'il marche.`)];},
+ tp:s=>{
+   if(s.module==='nadia'||s.module==='arakawa')return [`Tu peux aller à sa rencontre, par la plage.`,`Tu peux attendre ${NOM[s.module]} ici.`,`Tu peux appeler Arakawa.`];
+   return [s.vu==='releves'?`Tu peux le brancher pour savoir : en mode isolé, tu le liras sans émettre.`:`Tu peux le brancher pour savoir : mais sa balise donnera ta position.`,
+     `Tu peux le laisser éteint : il ne donnera pas ta position, ta piste refroidit.`,
+     s.arakawa_avec?`Tu peux te tourner vers Arakawa, et lui demander depuis quand il sait.`:`Tu peux appeler Arakawa avec le téléphone d'ici : le soir, son bureau bascule chez lui.`];},
+ o:s=>{
+   const up=s.arakawa_avec?{lb:'Te tourner vers lui.',say:`Vous saviez. Depuis quand ?`}:{lb:'Appeler Arakawa.',say:`Il me doit une explication.`};
+   if(s.module==='nadia'||s.module==='arakawa'){const n=NOM[s.module];
+     return {L:{lb:'Aller à sa rencontre.',act:`Par la plage, jusqu'à l'endroit convenu.`},
+             R:{lb:'Attendre.',act:`${n} viendra. Attendre ne te coûte pas le trajet ; ça ne change rien à leur dispositif.`},U:up};}
+   return {L:{lb:s.vu==='releves'?'Le brancher en mode isolé.':'Le brancher.',say:`Je dois savoir.`},R:{lb:'Le laisser éteint.',say:`Pas ici. Pas encore.`},U:up};},
+ r:(c,a,b,nxt)=>{
+   if(a.module==='nadia'||a.module==='arakawa'){const n=a.module==='nadia'?'de Nadia':'d\'Arakawa';
+     if(c==='L')return nxt==='SANS_K'?`Tu arrives à temps pour voir les gyrophares, et le boîtier gris passer dans une pochette. La Déléguée t'attend près du fourgon. « Monte. »`
+       :`Sous le ponton, la silhouette ${n}. Le boîtier passe de sa main à la tienne, encore tiède. Vous ne dites rien.`;
+     if(c==='R')return a.module==='nadia'?`Tu guettes les phares de la Mule. Une voiture passe, puis une autre. Les minutes s'étirent. Elle n'arrive pas.`:`Tu guettes la vieille Volvo. Une voiture passe, puis une autre. Les minutes s'étirent. Elle n'arrive pas.`;
+     return rAppel(a);}
+   if(c==='L')return alive(b)?J(b.preuve==='tout'&&b.dmg===1?`Les relevés s'ouvrent ; le fichier du film est vide.`:`Les fichiers s'ouvrent.`,`Et un fichier que tu n'avais pas remarqué : <i>Pour Sam</i>. Ton prénom, sur un fichier caché dans le module. Tu l'ouvres, le cœur battant. Une lettre.`)
+     :`L'écran affiche : <i>Périphérique illisible.</i> Tu le rebranches. Trois fois. Tu le secoues, tu souffles dans la prise. Rien. Tu as couru toute la soirée avec un caillou dans la poche.`;
+   if(c==='R')return `Tu le gardes contre toi, éteint, comme un animal qui dort. Tu ne sais toujours pas s'il marche. Eux non plus.`;
+   return rAppel(a);},
+ rwho:(c,a)=>c==='U'?((a.arakawa_avec||!(a.arakawa_etat==='detenu'||a.arakawa_etat==='sacrifie'||a.arakawa_expose))?'arakawa':'deleguee'):null},
+D11:{seq:4,who:'deleguee',place:s=>s.refuge,hinge:true,
+ ms:s=>{const v=v11(s),h=hoteDe(s);if(v==='allie')return [`La Déléguée s'avance vers toi, une main gantée tendue. Tes poches sont vides, et elle le sait : ce qu'elle veut, c'est savoir où est le module.`];if(v==='mort')return [`La Déléguée s'avance vers toi avec autorité, une main gantée tendue. Dans ta poche, le module mort ne pèse presque rien.`];return [J(`La Déléguée s'avance vers toi avec autorité. Elle tend une main gantée vers toi. Tu sens le poids du module dans ta poche.`,v==='hote'&&`${NOM[h]} se tient près de toi, immobile.`,v==='arakawa'&&`À côté de toi, Arakawa remonte sa montre.`)];},
+ t:s=>{const v=v11(s);
+   return [v==='mort'&&`Elle ne sait pas qu'il est mort. Toi, si.`,
+     v==='allie'&&s.P===2&&`« On surveille les quais. Pas de fausse piste, Sam. »`,
+     v==='allie'&&s.P===3&&`« On tient déjà le ponton. Si on cherche ton contact, on l'embarque. »`];},
+ tp:s=>{const v=v11(s),h=hoteDe(s),n=NOM[h];
+   if(v==='allie')return [s.module==='nadia'?`Tu peux dire où il est : Nadia ne sera pas inquiétée.`:`Tu peux dire où il est : Arakawa ne sera pas inquiété.`,`Tu peux te taire.`,`Tu peux l'envoyer sur une fausse piste.`];
+   if(v==='mort')return [`Tu peux l'échanger contre la tranquillité de ceux qui t'ont {aidé|aidée}.`,`Tu peux le briser, pour ne rien leur laisser.`,`Tu peux lui dire qu'il est mort.`];
+   if(v==='hote')return [`Tu peux rendre le module pour protéger ${n}.`,`Tu peux fuir {seul|seule} : ${n} paiera.`,`Tu peux confier le module à ${n}, et te rendre, mains levées.`];
+   if(v==='arakawa')return [`Tu peux rendre le module.`,`Tu peux laisser Arakawa les retenir pendant que tu fuis.`,`Tu peux laisser Arakawa négocier.`];
+   return [`Tu peux lui rendre le module.`,`Tu peux fuir une dernière fois, par la fenêtre et la plage.`,`Tu peux bluffer : lui faire croire qu'une copie est déjà partie.`];},
+ o:s=>{const v=v11(s),h=hoteDe(s),n=NOM[h];
+   if(v==='allie')return {L:{lb:'Dire où il est.'},R:{lb:'Te taire.'},U:{lb:'L\'envoyer sur une fausse piste.',say:`Je l'ai jeté dans la lagune.`}};
+   if(v==='mort')return {L:{lb:'L\'échanger.',say:`Il est à vous. En échange, laissez tranquilles ceux qui m'ont {aidé|aidée}.`},
+     R:{lb:'Le briser.',act:`Ne rien leur laisser, à coups de talon contre le béton.`},
+     U:{lb:'Dire qu\'il est mort.',say:`Il a pris l'eau. Il n'y a plus rien à prendre.`}};
+   if(v==='hote')return {L:{lb:'Rendre le module.',say:`Laissez ${n} tranquille.`},
+     R:{lb:'Fuir {seul|seule}.',act:`${n} paiera.`},
+     U:{lb:'Le lui confier, et te rendre.',act:`Glisser le module à ${n} pendant que tu avances, mains levées.`}};
+   if(v==='arakawa')return {L:{lb:'Rendre le module.',say:`Prenez-le.`},R:{lb:'Laisser Arakawa les retenir.',act:`« Va, Sam. Pour une fois, laisse-moi faire quelque chose. »`},U:{lb:'Laisser Arakawa négocier.'}};
+   return {L:{lb:'Lui rendre le module.',say:`Prenez-le.`},R:{lb:'Fuir une dernière fois.',act:`Par la fenêtre, le ponton, la plage.`},
+     U:{lb:'Bluffer.',say:`Une copie est déjà partie. Si je disparais, elle sort.`}};},
+ r:(c,a,b,nxt)=>{const v=v11(a),h=hoteDe(a),n=NOM[h],ok=nxt==='D12A'||b.module==='mort';
+   if(v==='allie'){const al=a.module==='nadia'?'Nadia est relâchée.':'Arakawa est relâché.';
+     if(c==='L')return `Tu le dis, et ta voix te paraît celle d'un autre. Une voiture part. Vingt minutes plus tard, la radio de la Déléguée grésille : « Récupéré. » ${al}`;
+     if(c==='R')return ok?`Ils te fouillent, t'interrogent, te gardent une heure. Puis la Déléguée fait un geste las, et ils te laissent partir.`:`À minuit moins le quart, la radio de la Déléguée : « Récupéré. L'individu est en garde à vue. »`;
+     return ok?`La Déléguée te dévisage, puis fait un signe. Deux plongeurs partent vers la lagune, leurs lampes dansant sur l'eau noire.`:`« La lagune, Sam ? » Elle sourit à peine. Elle n'envoie personne à la lagune.`;}
+   if(v==='mort'){
+     if(c==='L')return J(`Elle accepte.`,a.nadia_arretee?`Elle laisse partir Nadia.`:h?`Elle laisse ${n} tranquille.`:`Elle promet de laisser tranquilles ceux qui t'ont {aidé|aidée}.`,`Contre un caillou. Tu ne le lui dis pas.`);
+     if(c==='R')return `Le boîtier éclate. La Déléguée ne bouge pas. « C'est un choix. » Elle ne saura jamais qu'il n'y avait plus rien dedans.`;
+     return `Elle le fait vérifier sur place. Un homme secoue la tête. La Déléguée rit, pour la première fois, doucement. « Alors tu n'as jamais été {dangereux|dangereuse}. Rentre chez toi, Sam. »`;}
+   if(v==='hote'){
+     if(c==='L')return J(`La Déléguée hoche la tête, une fois. « C'est une bonne raison. La meilleure. »`,`${n} te regarde.`,
+       ({hollis:`« Encore une fois, ils gagnent. »`,ruth:`« J'aurais fait pareil. Je crois. »`,nadia:`Elle ne dit rien. Elle te prend la main.`})[h]);
+     if(c==='R')return ok?J(a.whit_aide&&`Whitaker trébuche sur le seuil et bloque la porte une seconde de trop.`,a.hollis&&`Hollis pousse sa barque vers toi d'un coup de gaffe, puis lève les mains.`,`Tu cours, le module serré contre toi. Derrière toi, des cris, un bruit de lutte : on menotte quelqu'un qui t'a {aidé|aidée}. Tu ne te retournes pas.`):`Tu cours. Ils t'attendaient au bout du ponton ; une main t'arrache le module. Derrière toi, ils menottent quand même ${n}.`;
+     if(!ok)return `Tu avances, mains levées, et tu glisses le boîtier vers ${n}. Mais ils ne vous quittaient pas des yeux. Un homme saisit le poignet de ${n}, desserre ses doigts un à un, et sort le module.`;
+     return J(h==='hollis'?(a.refuge==='cabane'?`La barque de Hollis a déjà glissé sous les palétuviers. Du seuil, on ne la voit plus.`:`Pendant qu'ils te fouillent, Hollis ressort côté ponton avec le boîtier. Sa barque disparaît derrière les quais.`)
+       :`Pendant qu'ils te fouillent, ${n} sort par l'autre porte. La Déléguée se retourne trop tard.`,`Ils n'ont plus rien à te prendre. Ils te laissent là.`);}
+   if(v==='arakawa'){
+     if(c==='L')return `Elle prend le boîtier sans le regarder. Arakawa baisse les yeux. « Merci, Sam. » Tu ne sais pas s'il le pense. La Déléguée repart avec le boîtier. Arakawa reste sur le seuil, puis rentre seul chez lui.`;
+     if(c==='R')return `Il se plante devant la Déléguée, les bras écartés, et commence à réciter, très fort, les noms du Protocole. Ils doivent le maîtriser à trois. Tu es loin.`;
+     return a.arakawa?`« C'est moi qui ai tout copié. L'enfant ne sait rien. » La Déléguée sait qu'il ment. Elle le prend quand même : un directeur vaut mieux qu'un stagiaire.`
+       :`Arakawa parle bas à la Déléguée. Puis il se tourne vers toi : « Donne-le-lui, Sam. Je leur ai dit que tu le donnerais. »`;}
+   if(c==='L')return `Elle le prend sans le regarder et le glisse dans sa poche, comme un ticket de métro. « Merci. » Les voitures repartent. Tu restes {seul|seule} dans la nuit, les mains vides, à écouter les moteurs s'éloigner.`;
+   if(c==='R')return ok?J(a.whit_aide&&`Whitaker trébuche sur le seuil et bloque la porte une seconde de trop.`,a.hollis&&`Hollis pousse sa barque vers toi d'un coup de gaffe.`,!a.whit_aide&&!a.hollis&&`Tu passes la seconde issue une seconde avant eux, et tu cours sans te retourner.`,`Tu disparais dans le noir.`)
+     :`Les deux hommes avaient atteint la sortie : ${blessure(a)} ne ${(a.x.bless||[]).length>1?'t\'ont':'t\'a'} pas {laissé|laissée} courir assez vite. Le module glisse de ta poche dans le sable. Une main gantée le ramasse.`;
+   if(!ok)return `« Aucun signal depuis HORIZON, et rien ne me fait croire à une copie. » Elle tend la main. Ses hommes s'approchent. Tu donnes le module.`;
+   return J(a.vu==='archives'?`Tu cites trois noms du Protocole, et la date de la lettre d'Arakawa.`:a.balise?`Tu l'as branché hors d'HORIZON : elle sait que tu as pu copier, pas que tu l'as fait.`:`Elle ne sait pas où tu es {passé|passée} depuis ta fuite. Elle ne prend pas le risque.`,
+     `La Déléguée te regarde longtemps. « Alors je n'ai plus rien à faire ici. » Elle remonte en voiture.`);},
+ rwho:(c,a)=>{const v=v11(a);return v==='hote'?hoteDe(a):v==='arakawa'?'arakawa':'deleguee'}},
+D12A:{seq:4,who:'arakawa',place:s=>xr(s).fui?'laverie':s.refuge,time:1428,hinge:true,
+ ms:s=>[J(s.preuve==='tout'&&s.dmg===1?`Les relevés sont là, à l'écran, prêts à partir. Le film, lui, est perdu : l'eau l'a effacé.`:`Les fichiers sont là, à l'écran, prêts à partir.`,`La diode bleue clignote dans la pénombre ; au bout du fil, tu entends le tic-tac de la montre d'Arakawa. Il est 23 h 48. Dans dix minutes, ils seront là.`)],
+ t:s=>[],
+ tp:s=>[`Tu peux publier, maintenant, tout ce qui reste : le monde ne sera plus le même demain matin.`,`Tu peux confier les fichiers à des gens qui vérifieront : ils choisiront la date, le montage et les noms, et pourront garder sous clé une partie de ce que tu as vu.`,`Tu peux le garder : débrancher, prendre la dernière sortie avant 23 h 58, et rester responsable d'une preuve que tu ne montreras pas.`],
+ o:s=>({L:{lb:'Publier.',say:`Le monde a le droit de savoir. Ce soir.`},
+        R:{lb:'Confier à des gens qui vérifieront.',say:`Je ne déciderai pas {seul|seule}. Que d'autres vérifient avant de publier.`},
+        U:{lb:'Le garder.',say:`Personne ne l'aura. Je débranche.`}}),
+ r:(c,a)=>{const d=depositaire(a);
+   if(c==='L')return d==='ruth'?`Ruth te regarde. Puis elle bascule l'antenne. « En direct dans quatre secondes. » Pendant que l'image passe, elle envoie les fichiers à toutes les rédactions du pays. À 23 h 51, l'envoi est parti.`
+     :`Tu ouvres toutes les adresses que tu connais, tous les sites, tous les forums. Tes doigts tremblent sur le clavier. Tu cliques. À 23 h 51, la barre est pleine : l'envoi est parti avant eux. Au bout du fil, Arakawa ne dit plus rien.`;
+   if(c==='R')return d?J(({ruth:`Ruth appelle sa rédaction et un consortium de journalistes scientifiques qu'elle connaît : « Ils prendront six mois. Ils ne lâcheront rien. »`,
+     hollis:`Hollis sort un carnet d'adresses : « Il reste quatre gars de l'escorte de 61, et le fils de l'un d'eux est journaliste. »`,
+     nadia:`« Ma sœur enquête pour l'<i>Atlantic Ledger</i>. Elle est lente, mais elle n'a jamais perdu un procès. »`})[d],`Tu envoies tout à l'adresse qu'on te dicte. À 23 h 51, la réception est confirmée.`)
+     :`Tu déposes tout sur le site du Comité Méridien, l'adresse de la lettre. À 23 h 51, le site confirme la réception. Tu ne sais pas encore qui ouvrira les fichiers.`;
+   return `Tu débranches. La diode s'éteint, et la pièce paraît soudain plus sombre. Tu glisses le module dans ta poche. Au téléphone, Arakawa respire. « Je comprends. » Il raccroche. Il reste une sortie. À 23 h 58, ils trouvent le poste vide.`;},
+ rwho:(c,a)=>{const d=depositaire(a);return c==='L'&&d==='ruth'?'ruth':c==='R'&&d?d:c==='U'?'arakawa':null}},
+
+/* LA NUIT SANS PREUVE */
+SANS_K:{seq:5,who:'deleguee',place:'fourgon',
+ t:s=>[`Un fourgon sans fenêtre. La Déléguée en face de toi. Sur ses genoux, la pochette grise.`,
+   `« Tu sors ce soir, Sam. Je n'ai rien contre toi. »`,
+   (()=>{const n=s.nadia_arretee,ar=s.arakawa_etat==='detenu'||(s.arakawa_expose&&s.arakawa_etat==='libre'),sa=s.arakawa_etat==='sacrifie';
+     return J(`Elle pose une feuille sur ta cuisse. <i>J'ai inventé cette histoire. J'étais {surmené|surmenée}.</i> « Tu signes, et personne n'est poursuivi. »`,
+       n&&`« Nadia sort ce soir. »`,ar&&`« Pour le Dr Arakawa, je peux faire lever une retenue. »`,sa&&`« S'il s'est mis en cause, je ne te promets pas sa sortie. »`,(n||ar||sa)&&((n?1:0)+(ar||sa?1:0)>1?`« Sinon, ce sont eux qui paieront pour toi. »`:n?`« Sinon, c'est elle qui paiera pour toi. »`:`« Sinon, c'est lui qui paiera pour toi. »`));})()],
+ tp:s=>[`Tu peux signer.`,`Tu peux refuser.`,`Tu peux lui demander pourquoi elle fait ça.`],
+ o:s=>({L:{lb:'Signer.',say:`Libérez-les.`},R:{lb:'Refuser.',say:`Je ne signerai jamais ça.`},U:{lb:'Lui demander pourquoi.',say:`Pourquoi vous faites ça ? Vraiment ?`}}),
+ r:(c)=>({L:`Ta signature tremble. La Déléguée range la feuille. « Tu as fait la seule chose utile de la soirée. »`,
+          R:`Elle range la feuille sans insister. « On te relâche quand même, c'est ça que tu n'as pas compris. Tu n'as rien, alors tu es libre. »`,
+          U:`Elle prend le temps de réfléchir, et pour la première fois, elle a l'air fatiguée. « En 1961, onze pays ont découvert que le monde avait un bord. » Un temps. « Un bord, c'est une frontière que personne ne contrôle : ils ont eu peur d'une guerre. » Puis, plus bas : « Ils avaient peut-être raison. » Elle te regarde enfin en face. « Tu crois être {tombé|tombée} sur HORIZON par hasard ? C'est ton tuteur qui t'a {choisi|choisie} : la carte, la mission, ce jour de lancement, tout vient de lui. » Elle ne reparle plus de la feuille.`})[c]},
+SANS1:{seq:5,place:s=>(s.module==='perdu'||s.capture_a==='F3')?'plage':'portail',time:1300,
+ t:s=>[s.module==='perdu'?J(`Tu es sur la dune, les mains vides.`,s.perte==='enfant_laisse'&&`Derrière toi, la nuit devient blanche : ARGO-3 décolle. Cent mille têtes se lèvent. Pas la tienne.`,`Ils te cherchent encore : ils ne savent pas que tu n'as plus rien.`)
+   :s.capture_a==='F3'?`Le lancement est déjà passé. On te dépose sur la route de la côte ; la foule rentre.`
+   :`On te dépose au portail du centre à 21 h 40. Au même instant, la nuit devient blanche : ARGO-3 décolle. Tout le monde regarde le ciel. Personne ne te regarde, toi.`,
+   (s.nadia_arretee||s.nadia_liberee)&&`Par la vitre ouverte d'une voiture, une radio annonce qu'une stagiaire du centre a été emmenée au bureau du shérif. Nadia.`],
+ tp:s=>[`Tu peux aller chez Arakawa : il habite Port Halcyon, et il te doit une explication.`,s.nadia_liberee?`Tu peux retrouver Nadia à sa sortie du bureau du shérif.`:s.nadia_arretee?`Tu peux retrouver Nadia, au bureau du shérif.`:`Tu peux retrouver Nadia, chez elle.`,`Tu peux rejoindre la plage, et la foule qui rentre du lancement.`],
+ o:s=>({L:{lb:'Chez Arakawa.',act:`Il habite Port Halcyon, rue des Manguiers. Il te doit une explication.`},
+        R:{lb:'Retrouver Nadia.',act:s.nadia_liberee?`Elle sort libre du bureau du shérif.`:s.nadia_arretee?`Au bureau du shérif, où on l'a emmenée.`:`Chez elle, la seule personne que tu connais ici.`},
+        U:{lb:'La plage.',act:`Rejoindre la foule qui rentre du lancement.`}}),
+ r:()=>`Là-haut, la fusée n'est plus qu'une étoile qui s'éteint. Tu marches longtemps, sans sentir tes jambes.`},
+SANS2:{seq:5,who:s=>s.ou==='arakawa'&&!arakawaAbsent(s)?'arakawa':s.ou==='nadia'&&!s.nadia_arretee?'nadia':null,
+ place:s=>s.ou==='arakawa'?'cuisine':s.ou==='nadia'?(s.nadia_arretee||s.nadia_liberee?'sherif':'chez_nadia'):'plage_nuit',time:1380,
+ t:s=>{
+   if(s.ou==='arakawa')return arakawaAbsent(s)?[`La maison est ouverte, vide. Sur la table de la cuisine, une photo de 1983 : un jeune homme dans un cockpit, qui sourit à la caméra.`]
+     :[`Il t'ouvre en robe de chambre. Il n'a pas l'air surpris. Il remonte sa montre. « Entre. » Il te dit tout : c'est lui qui a remarqué ta lettre de candidature, lui qui t'a confié la tâche et sa carte, pour qu'un autre que lui trouve ce qu'il n'a jamais osé montrer. Depuis 1983, il a peur.`];
+   if(s.ou==='nadia')return s.nadia_arretee?[`Bureau du shérif, une salle d'attente au néon. Un adjoint : « Elle ne sort pas ce soir. »`]
+     :s.nadia_liberee?[`Quelques minutes avant minuit, une porte s'ouvre ; Nadia sort, se jette sur toi.`]
+     :[`Elle t'ouvre la porte de son appartement, casque autour du cou. « On dit à la radio que tu es {fou|folle}. »`];
+   return [`La foule rentre du lancement, heureuse, les enfants endormis sur les épaules. Personne ne sait. Toi, si.`];},
+ tp:s=>{
+   if(s.ou==='arakawa')return arakawaAbsent(s)?[`Tu peux prendre la photo.`,`Tu peux lui laisser un mot.`,`Tu peux l'attendre.`]:[`Tu peux lui demander de témoigner avec toi.`,`Tu peux lui demander : pourquoi toi ?`,`Tu peux partir sans un mot.`];
+   if(s.ou==='nadia')return s.nadia_arretee?[`Tu peux lui laisser un message.`,`Tu peux attendre son avocat.`,`Tu peux partir sans l'impliquer davantage.`]:[`Tu peux tout lui raconter.`,`Tu peux la protéger, et ne rien dire.`,`Tu peux lui demander de partir avec toi.`];
+   return [`Tu peux crier la vérité.`,`Tu peux le dire à une seule personne : une vieille femme, assise seule sur le sable.`,`Tu peux regarder le ciel, et te taire.`];},
+ o:s=>{
+   if(s.ou==='arakawa')return arakawaAbsent(s)?{L:{lb:'Prendre la photo.'},R:{lb:'Lui laisser un mot.'},U:{lb:'L\'attendre.'}}
+     :{L:{lb:'Lui demander de témoigner.',say:`Témoignez avec moi.`},R:{lb:'Lui demander pourquoi toi.',say:`Pourquoi moi ?`},U:{lb:'Partir sans un mot.'}};
+   if(s.ou==='nadia')return s.nadia_arretee?{L:{lb:'Lui laisser un message.'},R:{lb:'Attendre son avocat.'},U:{lb:'Partir sans l\'impliquer davantage.'}}
+     :{L:{lb:'Tout lui raconter.'},R:{lb:'La protéger.',act:`Ne rien dire.`},U:{lb:'Lui demander de partir avec toi.'}};
+   return {L:{lb:'Crier la vérité.',act:`Monter sur une glacière : « La Terre est plate ! Je l'ai vu ! Ils nous mentent ! »`},
+     R:{lb:'Le dire à une seule personne.',act:`Une vieille femme assise seule sur le sable.`},U:{lb:'Regarder le ciel et te taire.'}};},
+ r:(c,a,b)=>{
+   if(a.ou==='arakawa')return arakawaAbsent(a)?({L:`Tu la glisses dans ta poche. Sur la photo, il a ton âge, et le même regard que toi ce matin.`,R:`Tu trouves un stylo et un ticket de caisse. Tu écris : « Je sais. » Tu restes longtemps le stylo en l'air. Tu ne sais pas quoi ajouter.`,
+       U:`Il ne rentre pas. À quelques minutes de minuit, tu cesses d'attendre : il ne rentrera pas ce soir.`})[c]
+     :({L:a.arakawa?`Il te regarde longtemps, puis il sourit, pour la première fois de la journée. « Deux fous valent mieux qu'un. »`:`Il baisse les yeux vers sa tasse, qu'il tourne entre ses mains. « Je n'ai jamais eu de courage, Sam. » Un temps. « Pas ce soir non plus. »`,
+       R:`« Tu étais assez jeune pour croire que ça changerait quelque chose. » Il se tait. « Je me suis trompé. Ou pas encore. »`,
+       U:`Tu laisses la porte ouverte. Derrière toi, le tic-tac s'arrête : il a cessé de remonter sa montre.`})[c];
+   if(a.ou==='nadia')return a.nadia_arretee?({L:`Tu écris deux lignes sur un formulaire. L'adjoint promet de le lui donner. Tu ne sais pas s'il le fera.`,
+       R:`Peu avant minuit, une avocate commise d'office arrive, épuisée. Elle te regarde comme on regarde la cause d'un problème.`,
+       U:`Tu sors avant qu'on te demande ton nom. Sur le parking, son vieux pick-up rouge, tout seul.`})[c]
+     :({L:`Elle écoute jusqu'au bout, sans t'interrompre, les genoux remontés sous le menton. Puis elle souffle : « Je te crois. Je ne sais pas pourquoi, mais je te crois. »`,
+       R:`« C'était une erreur. Une bêtise. » Elle te regarde longtemps. Elle sait que tu mens. Elle ne pose plus de questions.`,
+       U:`« Partir où ? » « N'importe où. Loin d'ici. » Elle regarde son vieux pick-up par la fenêtre. Elle ne dit pas non.`})[c];
+   return ({L:`Des rires. Quelqu'un siffle. Des téléphones se lèvent, leurs écrans s'allument comme des lucioles. Quelqu'un filme. Demain, tu seras une vidéo.`,
+     R:`Elle t'écoute sans t'interrompre. « Je vous crois. Je ne sais pas pourquoi. » Elle te donne son nom : Marguerite.`,
+     U:`L'étoile d'ARGO-3 a disparu. Les vagues effacent les traces de pas. Tu restes jusqu'à ce que la plage soit vide.`})[c];}},
+D12B:{seq:4,place:s=>xr(s).prev==='SANS_K'?'route':'minuit',time:1440,hinge:true,
+ ms:s=>[`Tu restes longtemps sans bouger, à regarder la nuit. Le monde dort, et il ne sait rien. Dans quelques heures, il fera jour.`],
+ t:s=>[],
+ tp:s=>[`Tu peux témoigner sous ton nom : tu passeras pour {un fou|une folle}, à visage découvert.`,`Tu peux rassembler ceux qui doutent déjà : tu leur donnes ta vérité, sans savoir ce qu'ils en feront.`,`Tu peux renoncer, et vivre avec ce que tu sais, sans le dire.`],
+ o:s=>({L:{lb:'Témoigner.',say:`Demain, je dis tout. Sous mon nom.`},
+        R:{lb:'Rassembler ceux qui doutent.',say:`Je ne suis sûrement pas {seul|seule}.`},
+        U:{lb:'Renoncer.',say:`Je rentre chez moi.`}}),
+ r:(c,a)=>({L:J(`Tu écris ton récit d'une traite, heure par heure, du portique du matin jusqu'au bord du monde. Tes yeux brûlent. À l'aube, tu l'envoies à tous les journaux.`,a.arakawa_temoin&&`Arakawa le signe avec toi.`,a.signe&&`En haut de la page, tu écris : « J'ai signé sous la contrainte. »`),
+          R:J(`Tu ouvres un forum, un soir, sous un faux nom.`,a.marguerite&&`Ta première inscrite s'appelle Marguerite.`,a.nadia_croit&&`Nadia l'héberge.`,`Le premier soir, trois personnes. Le lendemain, trois cents.`),
+          U:`Tu prends le premier bus du matin. Dans la vitre, la lagune, le pont, la tour vide du pas de tir. Tu ne te retournes pas.`})[c]}
+};
+
+/* Les cartes à jouer avant une décision (l'ordre du scénario ; au plus deux après une réaction, trois au début). */
+function avant(n,s){
+  const x=xr(s);
+  switch(n){
+    case 'D1':return ['T-0','S-1','S-2'];
+    case 'D2':return ['S-3','S-4'];
+    case 'D3':return ['T-2','S-5'];
+    case 'D4':return ['S-6'];
+    case 'D5':return ['S-7','S-8'];
+    case 'D6':return ['S-9','P-4'];
+    case 'G1':return ['T-G','S-G1'];
+    case 'G2':return ['S-G2'];
+    case 'PAD':return ['S-PAD'];
+    case 'G3':return ['S-G3','P-H'];
+    case 'R1':return ['T-R','S-R1'];
+    case 'R2':return ['S-R2'];
+    case 'R3':return ['S-R3'];
+    case 'F1':return ['T-F','S-F1'];
+    case 'F2':return ['S-F2','P-L'];
+    case 'F3':return ['S-F3','P-D'];
+    case 'D10':return s.module==='perdu'?[]:['S-10'];        // « Les mains vides » : D10 joue SANS-1, sans refuge
+    case 'D11':return x.lettreLue?['LETTRE','S-11']:['S-11'];
+    case 'D12A':return ['S-12A','S-12A2'];
+    case 'D12B':return (s.module==='mort'?['S-12A-MORT']:[]).concat(['S-12B']);
+    case 'SANS_K':return s.capture_a&&s.capture_a!=='D10'?['S-CAP']:[];
+    default:return [];
+  }
+}
+/* la carte de décision affichée pour un nœud de sim.py (D10 devient SANS-1 quand le module est resté à Léo) */
+const decId=(n,s)=>n==='D10'&&s.module==='perdu'?'SANS1':n;
+
+/* ===================== LES SIX FINS =====================
+   Textes de E-1 à E-6 (scénario V4), modulés par le parcours (C.7) ; l'enveloppe quand personne n'a révélé le secret d'Arakawa ;
+   puis « Ta journée » : la chaîne (D1, l'itinéraire, D11 ou SANS-K) et les gestes qui ont changé la preuve ou le sort de quelqu'un. */
+
+const FIN_CODE={F1:'E-1',F2:'E-2',F3:'E-3',F4:'E-4',F5:'E-5',F6:'E-6'};
+const FIN_TITRE={'E-1':'La Grande Révélation','E-2':'{Le|La} Dépositaire','E-3':'La Vérité silencieuse','E-4':'{Le Fou|La Folle}','E-5':'Les Croyants','E-6':'{Le Témoin oublié|La Témoin oubliée}'};
+const FIN_EN={'E-1':'The Great Revelation','E-2':'The Custodian','E-3':'The Silent Truth','E-4':'The Madman','E-5':'The Believers','E-6':'The Forgotten Witness'};
+const DESTIN={'E-1':`« {Celui|Celle} qui a ouvert les yeux du monde. »`,'E-2':`« {Celui|Celle} qui a confié la vérité. »`,'E-3':`« {Le gardien|La gardienne} du bord du monde. »`,
+  'E-4':`« {Celui|Celle} qui avait raison. »`,'E-5':`« {Celui|Celle} qu'on croyait. »`,'E-6':`« {Celui qui a vu, et s'est tu|Celle qui a vu, et s'est tue}. »`};
+
+const aRencontre=(s,k)=>!!(xr(s).met||{})[k];
+
+function epilogue(s){
+  const code=FIN_CODE[s.fin],pe=preuve_effective(s),et=s.arakawa_etat,sec=[];
+  const add=(h,...p)=>{const q=p.flat().filter(Boolean);if(q.length)sec.push({h,p:q})};
+  if(s.twist==='enveloppe')add('Trois semaines plus tard',`Une enveloppe sans timbre : <i>Pour Sam</i>.`,...LETTRE.map(p=>p.replace(`Son adresse de dépôt est dans le fichier joint.`,`J\'ai glissé son adresse de dépôt dans l\'enveloppe.`).replace(`Et j\'ai glissé cette lettre dans le module 12, en me demandant si tu la lirais. Si tu la lis, tout ce qui s\'est passé depuis, c\'est toi.`,`Tout ce qui s\'est passé ensuite, c\'est toi.`)),`<i>Je suis désolé que ça ne t'ait servi à rien. Ou pas encore.</i>`);
+  if(code==='E-1'){
+    add(null,`À 23 h 51, l'envoi est terminé. Quand ils arrivent à 23 h 58, des copies circulent déjà. Pendant une heure, rien ne se passe. Puis tout.`);
+    add('Le monde',({film:`Le monde voit avant de comprendre. Le film fait le tour de la Terre en une nuit, si l'on peut encore dire « le tour ». Dès le matin, on le dit truqué. Il faudra un an pour que des chercheurs authentifient la bobine. Pendant cette année, on se bat dans les rues pour une image.`,
+      dossier:`Le monde comprend lentement. Personne ne regarde des relevés, mais des milliers de chercheurs les vérifient. Au bout de trois mois, onze gouvernements tombent ou démissionnent. Il n'y a pas d'image, pas de panique : une lente érosion de toute confiance.`,
+      tout:`Le monde voit et comprend en même temps. Le film provoque la panique ; le dossier empêche qu'on la balaie. Les marchés ferment une semaine. Les églises sont pleines. Les écoles aussi, pour une fois : tout le monde veut réapprendre.`})[pe],
+      `<b>Ce que la vérité libère :</b> Des chercheurs pleurent en conférence de presse. Des enfants dessinent le bord. Une génération entière décide de devenir géographe.`,
+      `<b>Ce qu'elle blesse :</b> Quatre pays ferment leurs frontières. Un homme brûle un planétarium. Des milliers de pilotes, de marins, de professeurs sont traités de complices.`);
+    add('Ceux qui t\'ont aidé',
+      `<b>Arakawa :</b> `+(et==='traitre'?`Il nie avoir jamais rien su. Personne ne le croit plus.`:(et==='sacrifie'||et==='detenu')?`Il est inculpé, puis gracié sous la pression de la rue.`:`Il témoigne devant le Congrès, la montre au poignet. Il meurt deux ans plus tard, en homme soulagé.`),
+      s.nadia&&(`<b>Nadia :</b> `+(s.nadia_arretee?`Elle passe six semaines en détention. Elle ne t'en parle jamais.`:`Elle devient ta porte-parole, et la cible des menaces que tu reçois.`)),
+      s.hote==='hollis'&&(`<b>Hollis :</b> `+(s.hote_arrete==='hollis'?`Relâché au bout de trois jours, il raconte enfin le mur de brume, à la télévision, à quatre-vingt-quatre ans.`:`Il le raconte dès la première semaine.`)),
+      s.hote==='ruth'&&`<b>Ruth :</b> Ruth reçoit un prix et perd son emploi la même semaine.`,
+      aRencontre(s,'leo')&&`<b>Léo :</b> Quelque part, un garçon de neuf ans reconnaît ton visage à la télévision et dit à sa mère : « C'est le secret des fusées. »`,
+      s.whit_aide&&`<b>Whitaker :</b> Il démissionne. On le voit pêcher au bord de la lagune.`);
+    add('Toi',`Tu entres dans l'Histoire. Tu ne peux plus marcher dans une rue sans qu'on te remercie, ou qu'on te crache dessus.`);
+  }
+  if(code==='E-2'){
+    const d=depositaire(s);
+    add(null,`Tu as confié la vérité à des gens qui vérifient avant de crier. Puis tu as attendu.`);
+    add('Le monde',`Six mois de silence. Puis un dossier de quatre cents pages, signé par quarante journalistes et scientifiques de neuf pays. La révélation est lente, sérieuse, et presque calme. Elle ne fait pas d'émeutes. Elle fait des lois, et des procès.`);
+    add('Le prix',({film:`Ils authentifient le film. Ils ne publient pas les dernières minutes, « trop dangereuses ». Le public doit les croire sur parole, sur le passage que toi, tu as vu.`,
+      dossier:`Ils refont chaque mesure. Puis ils retiennent onze pièces, et autant de noms, « pour protéger des vivants ».`,
+      tout:`Ils publient les relevés, coupent le film à la minute trente-huit, et gardent les noms.`})[pe],
+      `On t'explique que c'était nécessaire. Tu ne sauras jamais qui l'a décidé.`);
+    add('Ceux qui t\'ont aidé',
+      ({ruth:`<b>Ruth :</b> Ruth coordonne l'enquête ; elle t'appelle une fois par mois pour te dire « pas encore ».`,
+        hollis:`<b>Hollis :</b> Les quatre vieux marins de 1961 signent le dossier ; deux meurent avant sa publication.`,
+        nadia:`<b>Nadia et sa sœur :</b> Nadia te tient au courant de tout. Sa sœur ne te parle jamais.`})[d]
+        ||`<b>La lettre d'Arakawa :</b> Tu n'as jamais su qui lisait cette adresse. Un jour, tu reçois un colis : une montre au verre fêlé.`,
+      `<b>Arakawa :</b> `+(et==='traitre'?`Il dément tout. Le rapport le cite quand même, comme « un témoin qui a choisi l'autre camp ».`:et==='detenu'?`Il ne témoigne pas ; on dit qu'il a signé quelque chose.`:`Il témoigne, sous condition d'anonymat. Tu reconnais sa voix déformée à la radio.`));
+    add('Toi',`Ton nom n'apparaît nulle part. C'était le prix. Parfois, tu te demandes si tu as protégé la vérité, ou si tu l'as simplement rendue à d'autres gardiens.`);
+  }
+  if(code==='E-3'){
+    const sait=[s.hollis&&'Hollis',depositaire(s)==='nadia'&&'Nadia'].filter(Boolean);
+    add(null,`Tu n'as rien publié. Le monde a continué de tourner. Du moins, c'est ce qu'il croit.`);
+    add('Le monde',`Rien ne change. Les fusées décollent. Les avions atterrissent. Les cartes sont justes, à une correction près : celle de CL-7.`);
+    add('Des années plus tard',J(`Une salle de classe.`,aRencontre(s,'leo')?`Un jeune professeur aux cheveux courts, Léo, qui a gardé sa casquette NASA.`:`Un enfant de neuf ans.`,
+      `Le professeur fait tourner un globe. L'enfant demande : « Et si on va tout au bout, on tombe ? » Tout le monde rit. Toi, au fond de la classe (tu es {venu|venue} chercher ton enfant, ou tu enseignes toi-même), tu ne ris pas.`));
+    add('Le module',`Il est dans une boîte en fer, dans un endroit que toi {seul|seule} connais. Tu ne l'as jamais rebranché.`);
+    add('Ceux qui t\'ont aidé',
+      et==='traitre'?`Tu n'as plus jamais de nouvelles d'Arakawa.`:`Arakawa t'écrit une lettre par an, à Noël. Il ne parle jamais d'HORIZON. La dernière dit seulement : « Merci d'avoir décidé. »`,
+      sait.length&&`${sait.join(' et ')} ${sait.length>1?'ont':'a'} gardé le secret avec toi. Vous n'en parlez jamais.`,
+      s.nadia&&!s.nadia_arretee&&!sait.includes('Nadia')&&`Nadia ne t'a jamais demandé ce que contenait le boîtier. Votre amitié dure depuis vingt ans.`,
+      s.nadia_arretee&&!sait.includes('Nadia')&&`Après sa sortie, Nadia ne te demande jamais ce que contenait le boîtier. Vous ne parlez pas de cette nuit.`,
+      `La Déléguée t'envoie, une fois, une carte postale sans texte. Un cercle d'argent dessiné à l'encre.`);
+    add('Toi',`Tu t'es dit que tu le faisais pour eux. Certains jours, tu le crois. Était-ce de la sagesse ou de la lâcheté ? Tu poses encore la question, et tu restes responsable d'une preuve que tu ne montreras pas.`);
+  }
+  if(code==='E-4'){
+    add(null,`Tu as dit la vérité, sous ton nom. Dans ce monde-ci, tu avais raison. Les journaux ne t'ont pas {cru|crue}. Quelques personnes, si. Pas toujours pour les mêmes raisons.`);
+    add('Le monde',J(`Deux jours plus tard, les journaux titrent sur « {le|la} stagiaire de la NASA qui croit que la Terre est plate ». La NASA publie un communiqué de trois lignes : surmenage, période d'essai interrompue.`,
+      s.signe&&`Ils publient aussi ta déclaration signée. Ta propre écriture te traite de {menteur|menteuse}.`,s.video&&`Ta vidéo devient la plus moquée de l'année.`));
+    add('L\'ironie',J(`Des gens t'écrivent pour te soutenir. La plupart sont des complotistes : ils croient aussi que la Lune n'existe pas. Ils te croient, pour de mauvaises raisons.`,
+      s.arakawa_temoin&&`Arakawa sait ce que tu as vu. Lui te croit parce qu'il l'a vu avant toi.`,s.nadia_croit&&`Nadia te croit sans pouvoir vérifier, parce que c'est toi.`,
+      s.marguerite&&`Marguerite t'écrit. Elle se souvient de la plage. Elle te croit sans pouvoir vérifier, elle non plus.`));
+    add('Ceux qui t\'ont aidé',
+      `<b>Arakawa :</b> `+(s.arakawa_temoin?`Arakawa témoigne avec toi. On dit qu'il est sénile. Il meurt l'année suivante, « de chagrin », écrit un journal local.`:`Il ne dit rien. Il ne te rappelle jamais.`),
+      s.nadia&&(`<b>Nadia :</b> `+(s.nadia_croit?`Elle reste. Elle perd son stage, puis son poste suivant.`:`Elle change de numéro.`)),
+      s.whit_aide&&`<b>Whitaker :</b> Interviewé, il dit seulement : « Je ne l'ai jamais {trouvé fou|trouvée folle}. »`);
+    add('Toi',`Tu dis la vérité. Tu la diras jusqu'au bout. La Déléguée avait raison : tu n'es que du bruit. Mais tu es un bruit qui ne s'arrête pas.`);
+  }
+  if(code==='E-5'){
+    add(null,`Tu as cherché ceux qui doutaient déjà. Tu les as trouvés.`);
+    add('Le mouvement',J(`La première année, ils sont trois mille. Ils t'écoutent raconter le bord, les étoiles sous l'horizon, la minute trente-neuf.`,
+      s.marguerite&&`Marguerite tient la caisse et répond aux lettres.`,s.nadia_croit&&`Nadia construit le site, et protège les données.`,s.hollis&&`Hollis raconte le mur de brume à chaque rassemblement.`));
+    add('Ce que ça a donné',J(`La deuxième année, un ancien technicien d'HORIZON-3, isolé depuis quarante ans, te rejoint et témoigne sous son nom. Grâce à toi, il n'est plus seul.`,s.hollis&&`Hollis et lui se reconnaissent ; ils étaient sur le même quai en 1961.`));
+    add('La dérive',`La cinquième année, ils sont un million. Certains disent que le bord est gardé par des géants. D'autres, que la NASA a construit le ciel. D'autres encore te demandent de prouver ce que tu n'as jamais vu. Un groupe se sépare : ils disent que tu es un agent du Bureau, envoyé pour les ridiculiser.`);
+    add('Le dernier rassemblement',`Un stade. On t'acclame. Tu racontes HORIZON-4 avec les mêmes mots que la première fois. Au premier rang, quelqu'un brandit une pancarte qui dit le contraire de ce que tu as vu.`);
+    add('La Déléguée',`Une fois, dans le public, une femme en imperméable gris. Elle n'applaudit pas. Elle ne fait rien. Elle n'a rien à faire : tu fais son travail mieux qu'elle.`);
+    add('Toi',`Tu as donné ta vérité à des gens qui avaient besoin de croire. Ils en ont fait une croyance. Tu ne sais plus où finit ce que tu sais et où commence ce qu'ils croient.`);
+  }
+  if(code==='E-6'){
+    const pc=perteCat(s),pour=s.perte==='rendu_hote'?NOM[s.x&&s.x.d11&&s.x.d11.h||s.hote]:null,al=s.x&&s.x.d11&&s.x.d11.m;
+    add(null,J(`Au matin, tu renonces à rendre ton histoire publique.`,s.video&&`Ta vidéo tourne quelques semaines. Puis on t'oublie.`));
+    add('La vie',`Tu reprends tes études, puis un travail, ailleurs, loin de la mer. Tu ne regardes jamais les lancements. Dans ta chambre d'enfant, chez tes parents, l'affiche de la Terre ronde est toujours au mur. Tu ne l'as jamais décrochée.`);
+    add('Ce que tu as perdu',pour?`${pour} t'envoie chaque année une carte de vœux. Tu as gardé ces gens-là, à défaut du reste. C'était peut-être le bon échange.`
+      :({rendu:`Tu l'as rendu. Personne ne te l'a jamais reproché, sauf toi.`,
+        trahi:`Arakawa leur a livré le module. Tu ne lui as jamais reparlé.`,
+        livre:`Tu as dit où il était. ${al==='nadia'?'Nadia':al==='arakawa'?'Arakawa':'Ton allié'} ne te l'a jamais reproché.`,
+        echange:`Ils ont pris le boîtier mort. De leur promesse, tu n'as jamais eu de nouvelles.`,
+        saisi_mort:`Ils savent que tu n'as rien. Toi aussi.`,
+        confisque:`Tu as perdu. Tu as appris à vivre avec.`,confisque_allie:`Tu as perdu. Tu as appris à vivre avec.`,bluff_rate:`Tu as perdu. Tu as appris à vivre avec.`,
+        enfant:`Quelque part, un garçon grandit avec un boîtier gris au fond d'un tiroir. Un jour, il le trouvera, peut-être. Il le branchera, peut-être.`,
+        enfant_laisse:`Quelque part, un garçon grandit avec un boîtier gris au fond d'un tiroir. Un jour, il le trouvera, peut-être. Il le branchera, peut-être.`,
+        mort:`Un boîtier noyé, et tout ce que tu as vu, pour toi {seul|seule}.`,
+        detruit:`La Déléguée t'a vu le casser. Elle ignore qu'il était déjà mort. Personne ne le sait, sauf toi.`,
+        leo:`Quelque part, un garçon grandit avec un boîtier gris au fond d'un tiroir. Un jour, il le trouvera, peut-être. Il le branchera, peut-être.`,
+        })[s.perte]||`Tu as perdu. Tu as appris à vivre avec.`);
+    add('Arakawa',s.photo?`Sa photo est sur ta table de nuit. Le jeune homme du cockpit sourit toujours.`:`Tu apprends sa mort dans un journal, six lignes. Tu te demandes s'il avait fait une copie. Tu ne le sauras jamais.`);
+    add('Toi',`Quelqu'un d'autre, un jour, ouvrira peut-être la porte. Ou peut-être pas. Tu as décidé que ce ne serait plus toi. C'était une défaite, une libération, ou simplement ta vie : tu choisis la réponse un jour sur deux.`);
+  }
+  return {code,titre:FIN_TITRE[code],en:FIN_EN[code],destin:DESTIN[code],sections:sec};
+}
+
+/* ---------- Ta journée ---------- */
+const ROUTE_TXT={G:'par les galeries',R:'par la route',F:'dans la foule'};
+function chaine(s){
+  const x=s.x,out=[];
+  out.push(({L:`Tu as signé pour une inconnue à 7 h 40`,R:`Tu as laissé une inconnue attendre seule au portique à 7 h 40`,U:`Tu as attendu deux heures au soleil avec une inconnue`})[x.ch.D1]);
+  const r=x.routes||[];
+  if(r.length)out.push(`tu as fui ${r.map(k=>ROUTE_TXT[k]).join(', puis ')}`);
+  const d=x.d11;
+  if(d){const n=NOM[d.h||d.m]||'',fe=isF(d.h||d.m);
+    out.push(({
+      allie:{L:`tu as dit où était le module pour protéger ${n}`,R:d.ok?`tu t'es {tu|tue}, et ${n} t'a rendu le module`:`tu t'es {tu|tue}, et ${n} a été ${fe?'arrêtée':'arrêté'}`,U:d.ok?`tu les as envoyés vers la lagune`:`ta fausse piste n'a pas tenu`},
+      mort:{L:`tu as échangé un boîtier mort contre ceux qui t'avaient {aidé|aidée}`,R:`tu as brisé un boîtier déjà mort`,U:`tu as avoué qu'il était mort`},
+      hote:{L:`tu as rendu le module pour ${({hollis:'un vieux pêcheur',ruth:'une technicienne de télévision',nadia:'Nadia'})[d.h]}`,R:`tu as fui, et ${n} a payé pour toi`,U:d.ok?`tu as confié le module à ${n}`:`tu as confié le module à ${n}, et ils l'ont trouvé`},
+      arakawa:{L:`tu as rendu le module sous les yeux d'Arakawa`,R:`tu as laissé Arakawa les retenir`,U:d.ok?`Arakawa s'est dénoncé à ta place`:`Arakawa t'a {livré|livrée}`},
+      seul:{L:`tu as rendu le module à la Déléguée`,R:d.ok?`tu as fui une dernière fois, le module en poche`:`tu as fui une dernière fois, et ils l'ont ramassé dans le sable`,U:d.ok?`ton bluff a tenu`:`ton bluff n'a pas tenu`}})[d.v][d.c]);
+  } else if(x.ch.SANS_K){
+    out.push(({L:`tu as signé que tu avais tout inventé`,R:`tu as refusé de signer`,U:`tu as demandé à la Déléguée pourquoi`})[x.ch.SANS_K]);
+  } else if(s.perte==='enfant_laisse')out.push(`tu as laissé le module dans le sac d'un enfant`);
+  else if(s.perte==='enfant')out.push(`tu as perdu le module dans la foule du lancement`);
+  return out.join(' ; ')+'.';
+}
+
+/* gestes qui ont changé la preuve ou le sort de quelqu'un, notés au fil de la partie */
+function gestes(a,b,d,c){
+  const E=[],am=a.module,bm=b.module;
+  if(d==='D1'&&c==='L')E.push(`Tu as signé pour Nadia : tu réponds d'elle toute la journée.`);
+  if(d==='D5')E.push(({film:`Tu as emporté le film.`,dossier:`Tu as emporté le dossier.`,tout:`Tu as tout emporté : le film et le dossier.`})[b.preuve]);
+  if(b.dmg>a.dmg)E.push(b.dmg===1?(b.preuve==='tout'?`Le module a pris l'eau : le film n'y a pas survécu ; le dossier, si.`:`Le module a pris l'eau : rien n'y a survécu.`)
+    :b.preuve==='tout'?`Le module a pris l'eau une seconde fois : le dossier n'y a pas survécu.`:`Le module a pris l'eau une seconde fois.`);
+  if(!a.arakawa_expose&&b.arakawa_expose)E.push(d==='D3'?`Tu as donné le nom d'Arakawa à Whitaker.`:`Ta veste a livré la carte d'Arakawa : ils savent qu'il t'a ouvert la porte.`);
+  if(!a.whit_aide&&b.whit_aide)E.push(`Whitaker t'a {laissé|laissée} passer.`);
+  if(!a.hollis&&b.hollis)E.push(`Hollis t'a {cru|crue}.`);
+  if(!a.nadia_arretee&&b.nadia_arretee)E.push(`Nadia a été arrêtée.`);
+  if(!a.nadia_liberee&&b.nadia_liberee)E.push(`Nadia a été libérée.`);
+  if(a.arakawa_etat!==b.arakawa_etat)E.push(({sacrifie:`Arakawa s'est sacrifié pour toi.`,detenu:`Arakawa a été arrêté.`,traitre:`Arakawa a appelé le Bureau.`,libre:`Arakawa a été relâché.`})[b.arakawa_etat]);
+  if(!a.hote_arrete&&b.hote_arrete&&b.hote_arrete!=='nadia')E.push(`${NOM[b.hote_arrete]} a été ${isF(b.hote_arrete)?'arrêtée':'arrêté'} à ta place.`);
+  if(am!==bm){
+    if(bm==='enfant')E.push(`Tu as glissé le module dans le sac de Léo.`);
+    else if(am==='enfant'&&bm==='toi')E.push(`Tu as repris le module à Léo.`);
+    else if(bm==='perdu')E.push(`Le module est resté dans le sac de Léo.`);
+    else if(bm==='nadia'||bm==='arakawa')E.push(`Tu as confié le module à ${NOM[bm]}.`);
+    else if(bm==='hote')E.push(`Tu as confié le module à ${NOM[b.hote]}.`);
+    else if((am==='nadia'||am==='arakawa')&&bm==='toi')E.push(`${NOM[am]} t'a rendu le module.`);
+    else if(bm==='bureau')E.push(`Le Bureau a récupéré le module.`);
+    else if(bm==='detruit')E.push(`Tu as brisé le module.`);
+    else if(bm==='mort')E.push(`Au dernier branchement, le module était illisible.`);
+  }
+  if(d==='D10'&&c==='L'&&am==='toi')E.push(alive(b)?(b.balise?`Tu as branché le module : il était lisible, et sa balise a émis.`:`Tu as lu le module en mode isolé : il était lisible.`):`Tu as branché le module : il était illisible.`);
+  if(!a.signe&&b.signe)E.push(`Tu as signé que tu avais tout inventé.`);
+  if(!a.arakawa_temoin&&b.arakawa_temoin)E.push(`Arakawa a accepté de témoigner avec toi.`);
+  if(!a.photo&&b.photo)E.push(`Tu as pris la photo du jeune Arakawa.`);
+  if(!a.nadia_croit&&b.nadia_croit)E.push(`Nadia t'a {cru|crue}.`);
+  if(!a.marguerite&&b.marguerite)E.push(`Une inconnue, Marguerite, t'a {cru|crue}.`);
+  if(!a.video&&b.video)E.push(`Tu as crié la vérité sur la plage : quelqu'un a filmé.`);
+  return E;
+}
+
+/* ===================== MOTEUR =====================
+   Repris du moteur du « Monde en apnée » (même carte, mêmes gestes : glisser, flèches du clavier, boutons ← → et ↑ centré au-dessus,
+   carte de réaction avec la réplique, fil des soucis, médaillon, carnet, sauvegarde).
+   Le parcours suit step() (regles.js, portage de sim.py) ; les cartes viennent de cartes.js, les fins de fins.js. */
+
+const COULISSES=/coulisses/.test(location.hash);
+const $=id=>document.getElementById(id);
+const val=(v,s)=>typeof v==='function'?v(s):v;
+const SAY=l=>`« ${l} »`;
+const DIRS={left:'L',right:'R',up:'U'},ARROW={L:'←',R:'→',U:'↑'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- personnages ---------- */
+const WHO={
+  whitaker:{n:'« Boss » Whitaker',l:'chef de la sécurité du site',c:'#8fa3b8',i:'W',d:'Ancien garde-côte, moustache grise, cure-dents. Il connaît chaque porte du centre à son bruit.'},
+  nadia:{n:'Nadia Ortiz',l:'une autre stagiaire',c:'#d98a5f',i:'N',d:'Vingt-quatre ans, informaticienne, un casque audio autour du cou. Deuxième stage ici : elle connaît tout le monde, et tous les raccourcis.'},
+  arakawa:{n:'Dr Kenzo Arakawa',l:'ton tuteur',c:'#e0a24a',i:'A',d:'Soixante-sept ans, géodésien, au centre depuis 1983. Une vieille montre mécanique au verre fêlé, qu\'il remonte quand il réfléchit.'},
+  deleguee:{n:'La Déléguée',l:'Bureau de Continuité',c:'#b9bcc4',i:'D',d:'Une voix basse, un imperméable gris, une épinglette argentée en forme de cercle. Elle ne court jamais.'},
+  hollis:{n:'Hollis Grady',l:'« Cap\'tain », pêcheur',c:'#7fae9c',i:'H',d:'Quatre-vingt-quatre ans, des mains comme des cordages. Une cabane sur pilotis dans la mangrove.'},
+  leo:{n:'Léo',l:'un enfant dans le car',c:'#9fb4e8',i:'L',d:'Neuf ans, une casquette NASA trop grande, un sac à dos en forme de fusée, un livre sur les planètes.'},
+  ruth:{n:'Ruth Lindqvist',l:'technicienne de Canal 9',c:'#c98fb0',i:'R',d:'Trente-quatre ans, gilet plein de poches, cernes de trois nuits de direct. Elle a de quoi émettre vers tout le pays.'}
+};
+const LIEU={aube:'Centre spatial Halcyon',portique:'Bâtiment d\'accueil',toit:'Bâtiment 4 · le toit',bureau:'Bâtiment 4 · le vieux labo du sous-sol',couloir:'Bâtiment 4 · niveau B',
+  horizon:'La salle HORIZON',bord:'La salle HORIZON · le film',module:'La salle HORIZON',alerte:'La salle HORIZON · l\'alerte',
+  galerie:'Les galeries de 1966',eau:'Les galeries de 1966',grille:'La grille sur la mangrove',pad:'Le pas de tir 7-H',cabane:'La cabane sur pilotis',
+  escalier:'L\'escalier de service',parking:'Le parking du personnel',pont:'Le pont-chaussée',helico:'Port Halcyon',
+  foule:'Le parvis du bâtiment 4',car:'Le car des visiteurs',plage:'La plage de Port Halcyon',
+  marina:'La marina de Port Halcyon',motel:'Le motel des Palmiers',regie:'Le car-régie de Canal 9',regie_tard:'Le car-régie de Canal 9',laverie:'Une laverie de nuit',
+  fourgon:'Le fourgon du Bureau',portail:'Dehors',cuisine:'Rue des Manguiers',sherif:'Le bureau du shérif',chez_nadia:'Chez Nadia',plage_nuit:'La plage, après le lancement',
+  route:'La route de la côte',minuit:'Port Halcyon, la nuit'};
+const SEQ={1:'Séquence I · Le stage',2:'Séquence II · La découverte',3:'Séquence III · La traque',4:'Séquence IV · La vérité',5:'La nuit sans preuve'};
+const PRESSION=['Ils fouillent le secteur','Ils bouclent les routes','Ils contrôlent les visages','Ils te suivent à la trace'];
+
+/* ---------- état ---------- */
+let S=null,phase='card',pending=null,cardEl=null;
+const X=()=>S.x;
+function G(t){const f=S&&S.x&&S.x.sexe==='f';return String(t).replace(/\{([^{}|]*)\|([^{}]*)\}/g,(m,a,b)=>f?b:a).replace(/ ([:;!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')} // espaces insécables à la française : jamais de « : » ou de « » » en début de ligne
+function fresh(sexe){
+  S=init();
+  S.x={sexe:sexe||'m',ch:{},log:[],ev:[],bless:[],met:{},seen:{},routes:[],prev:null,from:null,clock:452,node:'D1',q:null,qi:0};
+  S.x.q=avant('D1',S);phase='card';pending=null;onShow();
+}
+
+/* l'écran courant, sans DOM (sert aussi aux vérifications) */
+function screen(){
+  if(phase==='react')return Object.assign({kind:'react'},pending);
+  if(phase==='end')return {kind:'end'};
+  const x=X(),id=x.q[x.qi];
+  if(id!==undefined){const k=K[id];
+    return {kind:'card',id,type:k.type,seq:k.seq,who:val(k.who,S)||null,place:val(k.place,S),paras:k.t(S).filter(Boolean).map(G)};}
+  const d=decId(x.node,S),D=DEC[d],o=D.o(S),opts={};
+  for(const c of ['L','R','U']){const v=o[c];opts[c]={lb:G(v.lb),say:v.say?G(v.say):null,act:v.act?G(v.act):null}}
+  return {kind:'dec',id:d,node:x.node,seq:D.seq,hinge:!!D.hinge,who:val(D.who,S)||null,place:val(D.place,S),paras:(D.ms?D.ms(S):[]).concat(D.t(S)).concat(D.tp?['Que fais-tu ?'].concat(D.tp(S)):[]).filter(Boolean).map(G),opts};
+}
+function onShow(){
+  const sc=screen(),x=X();
+  if(sc.kind==='card'||sc.kind==='dec'){
+    x.seen[sc.id]=true;if(sc.who)x.met[sc.who]=true;
+    const src=sc.kind==='card'?K[sc.id]:DEC[sc.id],t=val(src.time,S);if(t)x.clock=t;
+    if(sc.id==='SANS1'&&S.module!=='perdu')x.clock=Math.max(x.clock,1300);
+  }
+}
+function next(){
+  if(phase==='react'){phase=S.fin?'end':'card';pending=null;if(phase==='card')onShow();return}
+  X().qi++;onShow();
+}
+const ROUTE_OF=n=>/^(G1|G2|PAD|G3)$/.test(n)?'G':/^R[123]$/.test(n)?'R':/^F[123]$/.test(n)?'F':null;
+function decide(dir){ // dir : 'L' | 'R' | 'U' ; joue le geste et prépare la réaction
+  const x=X(),n=x.node,d=decId(n,S),o=DEC[d].o(S)[dir],a=clone(S);
+  const nxt=step(S,n,dir);
+  const b=S;
+  x.ch[d]=dir;x.prev=d;x.from=n;
+  if(d==='D6'&&dir==='U'&&!a.whit)x.bless.push('epaule');
+  if(d==='G2'&&dir==='R'&&nxt!=='SANS_K')x.bless.push('cheville');
+  if(d==='R3'&&dir==='U'&&!ally(a))x.bless.push('cheville');
+  if(d==='D10'&&dir==='L'&&a.module==='toi'&&alive(b))x.lettreLue=true;
+  if(d==='D11'){const v=v11(a),ok=nxt==='D12A'||b.module==='mort';
+    x.d11={v,c:dir,ok,h:hoteDe(a),m:a.module};
+    if(dir==='R'&&ok&&v!=='allie'&&v!=='mort')x.fui=true;
+    if(b.module==='mort')x.rend=v==='hote'&&dir==='U'?hoteDe(a):v==='allie'?a.module:null;}
+  const r=nxt&&ROUTE_OF(nxt);if(r&&x.routes[x.routes.length-1]!==r)x.routes.push(r);
+  for(const e of gestes(a,b,d,dir))x.ev.push(e);
+  const react=G(DEC[d].r(dir,a,b,nxt));
+  const who=DEC[d].rwho?DEC[d].rwho(dir,a):val(DEC[d].who,a);
+  pending={id:d,c:dir,lb:G(o.lb),say:o.say?G(o.say):null,act:o.act?G(o.act):null,react,who:who||null,place:val(DEC[d].place,a)};
+  x.log.push({id:d,c:dir,lb:pending.lb,say:pending.say,act:pending.act,clock:x.clock,place:pending.place});
+  if(nxt){x.node=nxt;x.q=avant(nxt,S);x.qi=0}
+  phase='react';
+  return pending;
+}
+
+/* ---------- le fil des soucis (en mots, jamais en chiffres) ---------- */
+const hm=m=>m>=1440?'minuit':`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;
+function moduleTxt(s){
+  return ({toi:'dans ta poche',enfant:'dans le sac de Léo',perdu:'dans le sac de Léo',nadia:'chez Nadia',arakawa:'chez Arakawa',hote:`chez ${NOM[s.hote]||''}`,
+    bureau:'au Bureau',detruit:'détruit',mort:'illisible'})[s.module];
+}
+function fil(){
+  const s=S,x=X(),seen=x.seen,o=[];
+  if(phase==='end')return o;
+  if(seen['S-12B']||seen['S-12A-MORT']){o.push('Plus rien dans les mains');if(s.module!=='toi')o.push(`Le module : ${moduleTxt(s)}`);return o}
+  if(seen['S-12A']){o.push('Douze minutes',`Ce qui reste : ${({film:'le film',dossier:'le dossier',tout:'tout'})[preuve_effective(s)]||'rien'}`);return o}
+  if(s.module==='perdu'){o.push('Le module : dans le sac de Léo','Ils te cherchent encore. Ils ne savent pas que tu n\'as plus le module.');return o}
+  if(s.module==='bureau'||s.module==='detruit'){o.push(`Le module : ${moduleTxt(s)}`,'Personne ne te cherche plus');return o}
+  if(seen['P-4']){
+    o.push(PRESSION[s.P],`Le module : ${(s.sait_mort&&s.module==='toi')?'illisible':moduleTxt(s)}`);
+    if(s.blesse)o.push(Cap(blessure(s)));
+    if(x.clock<1300){const m=1300-x.clock;o.push(`ARGO-3 : T-${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`)}
+    return o;
+  }
+  if(seen['S-7'])return ['Ce que tu viens de voir'];
+  if(seen['S-6'])return ['La porte HORIZON','ARGO-3 : T-3 h 50'];
+  o.push('Premier jour','ARGO-3 décolle à 21 h 40');
+  if(x.ch.D2)o.push('Un horizon qui ne descend pas');else if(seen['S-3'])o.push('La tâche d\'Arakawa');
+  return o;
+}
+
+/* ---------- fin ---------- */
+function verdict(){return S.fin?FIN_CODE[S.fin]:null}
+function ending(){
+  const e=epilogue(S);
+  return {code:e.code,titre:G(e.titre),en:e.en,destin:G(e.destin),
+    sections:e.sections.map(z=>({h:z.h,p:z.p.map(G)})),chaine:G(Cap(chaine(S))),gestes:X().ev.map(G)};
+}
+
+/* ---------- sauvegarde ---------- */
+const KEY='edge-partie';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,phase,pending}))}catch(e){}};
+const unsave=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+function loadSave(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.S&&v.phase!=='end'&&!v.S.fin?v:null}catch(e){return null}}
+
+/* ---------- dessins (pas d'images : chaque lieu est peint au canvas) ---------- */
+function rng(seed){let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
+function hash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function paint(cv,kind,seedStr){
+  if(!cv)return;
+  const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(10,r.width),h=Math.max(10,r.height);cv.width=w*dpr;cv.height=h*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);const R=rng(hash(seedStr||kind));
+  const grad=(y0,y1,...cs)=>{const g=x.createLinearGradient(0,y0,0,y1);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g};
+  const glow=(cx,cy,rad,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-rad,cy-rad,rad*2,rad*2)};
+  const rect=(c,a,b,cw,ch)=>{x.fillStyle=c;x.fillRect(a,b,cw,ch)};
+  const poly=(c,pts)=>{x.fillStyle=c;x.beginPath();x.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)x.lineTo(pts[i],pts[i+1]);x.closePath();x.fill()};
+  const sky=(a,b)=>rect(grad(0,h,a,b),0,0,w,h);
+  const stars=(n,y1)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(220,228,255,${.15+R()*.6})`;x.fillRect(R()*w,R()*h*(y1||1),1.2,1.2)}};
+  const rocket=(cx,base,hh,lit)=>{const ww=hh*.09;if(lit)glow(cx,base-hh*.5,hh*.9,'rgba(224,162,74,.28)');rect(lit?'#e9e6dc':'#cfd3da',cx-ww/2,base-hh,ww,hh);poly(lit?'#e9e6dc':'#cfd3da',[cx-ww/2,base-hh,cx,base-hh-ww*1.8,cx+ww/2,base-hh]);
+    rect('#2a3142',cx+ww/2+2,base-hh*.9,ww*.5,hh*.9);for(let i=0;i<5;i++)rect('#2a3142',cx+ww/2,base-hh*.85+i*hh*.17,4,2)};
+  const water=(y,col)=>{rect(col||'#081221',0,y,w,h-y);x.strokeStyle='rgba(150,180,220,.12)';for(let i=0;i<14;i++){const yy=y+R()*(h-y);x.beginPath();x.moveTo(R()*w,yy);x.lineTo(R()*w,yy);x.stroke()}};
+  const concrete=()=>{sky('#1a2130','#0b0f18');x.strokeStyle='rgba(255,255,255,.04)';for(let i=0;i<8;i++){const yy=h*(.1+i*.12);x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke()}};
+  const neon=(cx,cy,ww)=>{glow(cx,cy,ww*1.4,'rgba(200,220,255,.25)');rect('#dfe8ff',cx-ww/2,cy-2,ww,4)};
+  const people=(n,y0,y1,col)=>{for(let i=0;i<n;i++){const px=R()*w,py=y0+R()*(y1-y0),s=(py/h)*14+4;x.fillStyle=col||'#05070c';x.beginPath();x.arc(px,py-s,s*.35,0,7);x.fill();x.fillRect(px-s*.35,py-s*.7,s*.7,s*.9)}};
+  const redlight=(cx,cy)=>{glow(cx,cy,h*.6,'rgba(200,68,58,.45)');x.fillStyle='#ff5a4a';x.beginPath();x.arc(cx,cy,4,0,7);x.fill()};
+  const pipes=n=>{for(let i=0;i<n;i++){const yy=h*(.06+R()*.3);x.strokeStyle=`rgba(${110+R()*40|0},${100+R()*30|0},90,.4)`;x.lineWidth=4+R()*6;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy+R()*10-5);x.stroke()}};
+  const tunnel=()=>{rect('#06080d',0,0,w,h);for(let i=0;i<6;i++){const s=1-i*.15;x.strokeStyle=`rgba(150,140,120,${.2-i*.03})`;x.lineWidth=7*s;x.beginPath();x.ellipse(w*.5,h*.55,w*.42*s,h*.5*s,0,Math.PI,0);x.stroke()}pipes(3)};
+  const moduleBox=(cx,cy,sz,diode)=>{rect('#5b6170',cx-sz,cy-sz*.65,sz*2,sz*1.3);rect('#474c59',cx-sz,cy+sz*.45,sz*2,sz*.2);rect('#2b2f38',cx-sz*.9,cy-sz*.55,sz*.25,sz*.25);
+    if(diode){glow(cx+sz*.6,cy-sz*.35,sz*.8,diode==='g'?'rgba(90,220,140,.7)':'rgba(90,150,255,.7)');x.fillStyle=diode==='g'?'#7dffb0':'#8fb8ff';x.beginPath();x.arc(cx+sz*.6,cy-sz*.35,3,0,7);x.fill()}};
+  switch(kind){
+    case 'aube':case 'cover':{sky('#1b2a4a','#d98a5f');glow(w*.25,h*.62,h*.5,'rgba(255,190,120,.5)');water(h*.66,'#122036');rect('#0b1220',0,h*.62,w,h*.05);rocket(w*.72,h*.64,h*.42,false);
+      if(kind==='cover'){stars(40,.4)}break}
+    case 'portique':{concrete();neon(w*.5,h*.12,w*.4);rect('#2a3346',w*.3,h*.3,w*.06,h*.7);rect('#2a3346',w*.64,h*.3,w*.06,h*.7);rect('#3a4560',w*.3,h*.28,w*.4,h*.05);redlight(w*.5,h*.4);people(6,h*.75,h*.98,'#0a0d14');break}
+    case 'toit':{sky('#5b86b8','#c7d6e6');water(h*.6,'#3c6a8a');rect('#9aa8b8',0,h*.58,w,h*.02);x.strokeStyle='#cfd6de';x.lineWidth=2;x.beginPath();x.moveTo(0,h*.66);x.lineTo(w*.9,h*.6);x.stroke();
+      rocket(w*.82,h*.6,h*.3,false);rect('#2b3242',0,h*.86,w,h*.14);break}
+    case 'bureau':{concrete();rect('#3a3528',w*.08,h*.55,w*.84,h*.45);for(let i=0;i<3;i++){x.save();x.translate(w*(.22+i*.26),h*.72);x.rotate(R()*.3-.15);rect('#e8e2cf',-w*.1,-h*.12,w*.2,h*.24);x.restore()}
+      x.strokeStyle='#c8443a';x.lineWidth=2;x.beginPath();x.moveTo(w*.12,h*.2);x.lineTo(w*.88,h*.2);x.stroke();x.strokeStyle='#8fb8ff';x.beginPath();x.moveTo(w*.12,h*.2);x.quadraticCurveTo(w*.5,h*.22,w*.88,h*.4);x.stroke();break}
+    case 'couloir':{rect('#0c1018',0,0,w,h);poly('#1a2130',[0,0,w,0,w*.62,h*.35,w*.38,h*.35]);poly('#141a26',[0,h,w,h,w*.62,h*.65,w*.38,h*.65]);rect('#3a4052',w*.42,h*.38,w*.16,h*.26);neon(w*.5,h*.08,w*.2);neon(w*.5,h*.3,w*.08);break}
+    case 'horizon':{concrete();neon(w*.5,h*.1,w*.5);for(let i=0;i<3;i++){rect('#2d2a22',w*.06,h*(.45+i*.17),w*.88,h*.04);for(let j=0;j<6;j++)rect(R()>.5?'#cfc6a8':'#5a6b7c',w*(.1+j*.14),h*(.4+i*.17),w*.08,h*.05)}
+      x.strokeStyle='#cfd3da';x.lineWidth=2;for(let j=0;j<2;j++){x.beginPath();x.arc(w*(.75+j*.1),h*.28,h*.06,0,7);x.stroke()}break}
+    case 'bord':{rect('#000',0,0,w,h);stars(90);rect(grad(h*.35,h*.55,'#f3efe4','#b9c7d6'),0,h*.42,w*.68,h*.12);poly('#e9eef5',[0,h*.42,w*.68,h*.42,w*.68,h*.54,0,h*.54]);
+      glow(w*.3,h*.2,h*.5,'rgba(255,210,150,.25)');rect('#000',w*.68,h*.42,w*.32,h*.6);stars(40);x.fillStyle='rgba(0,0,0,.85)';x.fillRect(0,h*.86,w,h*.14);break}
+    case 'module':{concrete();rect('#2a2f3b',0,h*.62,w,h*.38);for(let i=0;i<6;i++)moduleBox(w*(.12+i*.155),h*.5,w*.05,i===2?'b':null);moduleBox(w*.5,h*.8,w*.12,'b');break}
+    case 'alerte':{rect('#1a0807',0,0,w,h);redlight(w*.5,h*.12);for(let i=0;i<3;i++)rect('#2a1210',w*.06,h*(.5+i*.15),w*.88,h*.04);rect('#3a1a18',w*.75,h*.25,w*.16,h*.6);moduleBox(w*.3,h*.82,w*.08,'g');break}
+    case 'galerie':{tunnel();x.fillStyle='rgba(224,162,74,.6)';x.font=`${Math.round(h*.09)}px monospace`;x.fillText('1966',w*.12,h*.48);x.fillText('1966',w*.66,h*.55);break}
+    case 'eau':{tunnel();water(h*.58,'#0b1a2a');glow(w*.5,h*.7,h*.3,'rgba(120,170,220,.2)');rect('#4a4a40',w*.85,h*.1,w*.03,h*.55);for(let i=0;i<6;i++)rect('#4a4a40',w*.82,h*(.15+i*.08),w*.09,3);break}
+    case 'grille':{sky('#0a1426','#04070d');stars(30,.4);for(let i=0;i<9;i++)rect('#1d232c',w*(.1+i*.1),h*.15,5,h*.7);rect('#1d232c',w*.08,h*.15,w*.84,6);rect('#1d232c',w*.08,h*.84,w*.84,6);
+      glow(w*.2,h*.7,h*.3,'rgba(255,240,200,.35)');water(h*.86,'#050a12');break}
+    case 'pad':{sky('#060a14','#1a2032');glow(w*.5,h*.4,h*.9,'rgba(230,230,255,.28)');rocket(w*.5,h*.9,h*.7,true);for(let i=0;i<14;i++){x.fillStyle=`rgba(230,235,245,${R()*.18})`;x.beginPath();x.arc(w*(.4+R()*.2),h*(.6+R()*.3),h*(.05+R()*.08),0,7);x.fill()}
+      people(10,h*.92,h,'#0a0d14');break}
+    case 'cabane':{sky('#050913','#0b1324');stars(50,.5);water(h*.72);rect('#1b1712',w*.45,h*.38,w*.32,h*.22);poly('#14110d',[w*.42,h*.38,w*.61,h*.26,w*.8,h*.38]);for(let i=0;i<4;i++)rect('#14110d',w*(.47+i*.09),h*.6,4,h*.14);
+      glow(w*.55,h*.45,h*.25,'rgba(224,162,74,.6)');poly('#0e0c09',[w*.12,h*.78,w*.34,h*.78,w*.3,h*.82,w*.15,h*.82]);break}
+    case 'escalier':{rect('#0b0e15',0,0,w,h);for(let i=0;i<9;i++)rect('#1e2533',w*(.1+i*.08),h*(.9-i*.09),w*.2,h*.09);redlight(w*.82,h*.15);break}
+    case 'parking':{sky('#0b1222','#141b2a');rect('#1c2230',0,h*.65,w,h*.35);for(let i=0;i<4;i++){rect('#3a4254',w*(.06+i*.16),h*.52,w*.13,h*.14);rect('#262c3a',w*(.06+i*.16),h*.48,w*.06,h*.05)}
+      rect('#8a2a22',w*.76,h*.56,w*.18,h*.1);rect('#6a201a',w*.8,h*.5,w*.1,h*.07);glow(w*.2,h*.3,h*.4,'rgba(200,68,58,.3)');glow(w*.6,h*.25,h*.4,'rgba(90,130,255,.25)');break}
+    case 'pont':{sky('#0a1222','#1b2338');water(h*.6);rect('#2a3040',0,h*.56,w,h*.05);for(let i=0;i<10;i++){const px=w*(.05+i*.1);rect('#0d1118',px,h*.5,w*.07,h*.06);x.fillStyle='rgba(255,220,160,.6)';x.fillRect(px,h*.53,3,2)}
+      glow(w*.78,h*.48,h*.25,'rgba(200,68,58,.55)');glow(w*.86,h*.48,h*.25,'rgba(90,130,255,.5)');break}
+    case 'helico':{sky('#050913','#101828');stars(25,.3);for(let i=0;i<8;i++){const bw=w*(.08+R()*.08),bh=h*(.2+R()*.3),bx=w*i/8;rect('#0b0f18',bx,h-bh,bw,bh);for(let j=0;j<4;j++)if(R()>.5)rect('rgba(224,162,74,.6)',bx+4+R()*(bw-8),h-bh+R()*bh,3,3)}
+      x.fillStyle='rgba(230,235,255,.12)';x.beginPath();x.moveTo(w*.62,h*.12);x.lineTo(w*.35,h);x.lineTo(w*.7,h);x.fill();rect('#0b0f18',w*.58,h*.1,w*.09,h*.04);break}
+    case 'foule':{sky('#2a2638','#141522');rect('#232a3a',0,h*.15,w,h*.35);for(let i=0;i<12;i++)rect('rgba(224,162,74,.5)',w*(.05+i*.08),h*(.2+(i%3)*.08),w*.04,h*.04);people(40,h*.6,h,'#07090f');glow(w*.88,h*.55,h*.3,'rgba(200,68,58,.4)');break}
+    case 'car':{rect('#141926',0,0,w,h);for(let i=0;i<4;i++){rect('#2a3346',w*.05,h*(.3+i*.17),w*.36,h*.1);rect('#2a3346',w*.59,h*(.3+i*.17),w*.36,h*.1)}rect('#0a1220',w*.1,h*.05,w*.8,h*.18);
+      glow(w*.5,h*.14,h*.3,'rgba(120,160,230,.2)');people(6,h*.5,h*.9,'#0b0e16');break}
+    case 'plage':{sky('#05080f','#141a2b');stars(30,.35);water(h*.45);rocket(w*.7,h*.45,h*.28,true);rect('#1d1a16',0,h*.62,w,h*.38);people(60,h*.66,h,'#06080d');
+      rect('#2d3446',w*.04,h*.5,w*.18,h*.12);x.strokeStyle='#cfd3da';x.beginPath();x.arc(w*.13,h*.46,h*.04,Math.PI,0);x.stroke();break}
+    case 'marina':{sky('#04070e','#0c1322');stars(40,.4);water(h*.6);for(let i=0;i<5;i++){rect('#0b0f17',w*(.08+i*.18),h*.5,w*.12,h*.06);rect('#2a3040',w*(.13+i*.18),h*.2,2,h*.3)}rect('#1a1f2a',w*.6,h*.3,w*.3,h*.22);glow(w*.75,h*.4,h*.2,'rgba(224,162,74,.3)');break}
+    case 'motel':{sky('#0a0c18','#151a28');rect('#1e1a26',w*.05,h*.35,w*.9,h*.5);for(let i=0;i<6;i++)rect(i===2?'rgba(224,162,74,.7)':'#2b2633',w*(.1+i*.14),h*.45,w*.08,h*.14);
+      x.fillStyle='#e05a7a';x.font=`${Math.round(h*.08)}px serif`;x.fillText('PALMIERS',w*.3,h*.27);glow(w*.45,h*.24,h*.25,'rgba(224,90,122,.3)');break}
+    case 'regie':case 'regie_tard':{rect('#0a0e16',0,0,w,h);for(let i=0;i<3;i++)for(let j=0;j<2;j++){rect('#121a28',w*(.08+i*.29),h*(.15+j*.3),w*.25,h*.24);rect(kind==='regie'?`rgba(${150+R()*80|0},${150+R()*60|0},230,.55)`:'rgba(40,50,70,.6)',w*(.09+i*.29),h*(.16+j*.3),w*.23,h*.22)}
+      rect('#1c2333',0,h*.8,w,h*.2);redlight(w*.92,h*.08);break}
+    case 'laverie':{rect('#0d1220',0,0,w,h);neon(w*.5,h*.08,w*.6);for(let i=0;i<4;i++){rect('#cfd3da',w*(.06+i*.23),h*.45,w*.2,h*.4);x.strokeStyle='#2b3242';x.lineWidth=3;x.beginPath();x.arc(w*(.16+i*.23),h*.63,w*.06,0,7);x.stroke()}break}
+    case 'fourgon':{rect('#0b0d12',0,0,w,h);rect('#161a22',w*.05,h*.55,w*.9,h*.1);rect('#232834',w*.08,h*.2,w*.84,h*.06);glow(w*.5,h*.1,h*.3,'rgba(200,210,230,.15)');moduleBox(w*.5,h*.78,w*.07,null);rect('#7a7d86',w*.35,h*.7,w*.3,h*.18);break}
+    case 'portail':case 'route':{sky('#03050a','#0c1220');stars(60,.6);glow(w*.7,h*.15,h*.3,'rgba(255,230,190,.5)');x.strokeStyle='rgba(255,220,170,.6)';x.lineWidth=2;x.beginPath();x.moveTo(w*.7,h*.15);x.lineTo(w*.66,h*.6);x.stroke();
+      rect('#0b0f18',0,h*.7,w,h*.3);if(kind==='portail'){for(let i=0;i<10;i++)rect('#1c2230',w*(.05+i*.1),h*.55,4,h*.2);rect('#1c2230',0,h*.56,w,4)}break}
+    case 'cuisine':{rect('#14110c',0,0,w,h);glow(w*.5,h*.15,h*.6,'rgba(224,162,74,.35)');rect('#2c241a',w*.1,h*.62,w*.8,h*.08);x.save();x.translate(w*.5,h*.58);x.rotate(-.08);rect('#d8d0bb',-w*.08,-h*.1,w*.16,h*.12);rect('#3a3a3a',-w*.06,-h*.08,w*.12,h*.08);x.restore();break}
+    case 'sherif':{concrete();neon(w*.3,h*.1,w*.3);neon(w*.75,h*.1,w*.2);for(let i=0;i<5;i++)rect('#2a3346',w*(.08+i*.18),h*.62,w*.14,h*.12);rect('#3a4052',w*.78,h*.25,w*.14,h*.37);break}
+    case 'chez_nadia':{rect('#120f16',0,0,w,h);glow(w*.3,h*.4,h*.5,'rgba(224,162,74,.3)');rect('#0a1222',w*.55,h*.15,w*.35,h*.45);stars(10);rect('#7a1e18',w*.62,h*.5,w*.2,h*.08);break}
+    case 'plage_nuit':{sky('#03050a','#0b1120');stars(80,.6);water(h*.5);rect('#1a1713',0,h*.65,w,h*.35);people(12,h*.7,h,'#06080d');break}
+    case 'minuit':{sky('#02040a','#0a0f1a');stars(70,.6);water(h*.62);rect('#0b0f18',w*.7,h*.3,w*.04,h*.32);for(let i=0;i<6;i++)rect('#0b0f18',w*.66,h*(.32+i*.05),w*.12,2);break}
+    default:{sky('#0b1220','#05080f');stars(40)}
+  }
+}
+
+/* ---------- images (img/<code>.jpg, à côté du jeu) : le dessin au canvas reste dessous si une image manque ---------- */
+const ART_LIEU={aube:'t_halcyon',portique:'s_portique',toit:'s_toit',bureau:'s_anomalie',couloir:'s_couloir_b',horizon:'l_horizon',bord:'l_bord',module:'o_module',
+  alerte:'s_alerte',galerie:'s_galerie',eau:'s_galerie_eau',grille:'s_grille',pad:'s_pas_de_tir',cabane:'s_cabane',escalier:'s_escalier',pont:'s_barrage',
+  helico:'s_helico',foule:'s_evacuation',car:'s_car',plage:'s_plage',marina:'s_marina',motel:'s_motel',regie:'s_regie',regie_tard:'s_regie',
+  laverie:'s_douze_minutes',fourgon:'s_fourgon',portail:'s_portail',sherif:'s_nadia_nuit_a',chez_nadia:'s_nadia_nuit_b',plage_nuit:'s_plage_apres',route:'s_minuit',minuit:'s_minuit'};
+const ART_ID={'S-11':'s_deleguee_nuit',D11:'s_deleguee_nuit','S-12A':'s_douze_minutes','S-12A2':'s_douze_minutes','S-12A-MORT':'s_douze_minutes',D12A:'s_douze_minutes',
+  'S-12B':'s_minuit',D12B:'s_minuit','T-G':'s_galerie','T-R':'s_escalier','T-F':'s_evacuation','S-CAP':'s_fourgon',SANS_K:'s_fourgon',LETTRE:'o_module'};
+const ART_PORTRAIT={whitaker:'p_whitaker',nadia:'p_nadia',arakawa:'p_arakawa',deleguee:'p_deleguee',hollis:'p_hollis',ruth:'p_ruth',leo:'p_leo'};
+function artCode(sc,isReact){
+  const id=isReact?sc.id:sc.id,place=sc.place;
+  if(!isReact&&sc.kind==='card'&&sc.type==='pres'&&ART_PORTRAIT[sc.who])return ART_PORTRAIT[sc.who];
+  if((id==='S-11'||id==='D11')&&place==='cabane')return 's_deleguee_nuit_cabane';
+  if(ART_ID[id])return ART_ID[id];
+  if(place==='cabane'&&(head4(sc)))return 's_cabane_int';
+  if(place==='parking')return S.nadia?'s_parking_a':'s_parking_b';
+  if(place==='cuisine')return arakawaAbsent(S)?'s_cuisine_arakawa_b':'s_cuisine_arakawa_a';
+  return ART_LIEU[place]||null;
+}
+function head4(sc){const d=sc.kind==='card'?K[sc.id]:DEC[sc.id];return d&&d.seq===4}
+function medImg(w){const c=ART_PORTRAIT[w];return c?`<img src="img/${c}.jpg" alt="" onerror="this.remove()">`:''}
+
+/* ---------- interface ---------- */
+function where(sc){
+  const t=X().clock,p=LIEU[sc.place]||'';
+  return `<b>${SEQ[sc.seq]||''}</b><br>${t>=1440?'Minuit':hm(t)}${p?' · '+p:''}`;
+}
+function medHTML(w){const p=WHO[w];return p?`<div class="who"><div class="med" style="background:${p.c}">${p.i}${medImg(w)}</div><div class="n">${p.n}<small>${p.l}</small></div></div>`:''}
+function lineHTML(p){return p.say?`<p class="said">${SAY(p.say)}</p>`:`<p class="act">${p.act||p.lb}</p>`}
+function render(){
+  if(phase==='end'){showEnd();return}
+  const sc=screen(),isReact=sc.kind==='react';
+  const head=isReact?{seq:(DEC[sc.id]||{}).seq,place:sc.place}:sc;
+  $('where').innerHTML=where(head);
+  const f=fil();$('fil').innerHTML=f.length?'<span class="lbl">Souci</span>'+f.map(t=>`<span>${t}</span>`).join(''):'';
+  const st=$('stage');st.innerHTML='';
+  const el=document.createElement('div');
+  const paras=isReact?null:sc.paras;
+  const long=!isReact&&paras.join(' ').length>620;
+  const type=isReact?'react':sc.kind==='dec'?'dec':sc.type;
+  el.className='card '+type+(sc.hinge&&!isReact?' hinge':'')+(long?' long':'');
+  const kindLbl=isReact?'Réaction':sc.kind==='dec'?'Décision':({pass:'Passage',pres:'Présentation',scene:'Scène',lettre:'Pour Sam'})[sc.type];
+  const body=isReact?`${lineHTML(sc)}<p>${sc.react}</p>`
+    :paras.map(p=>`<p>${p}</p>`).join('');
+  const ac=artCode(sc,isReact);
+  el.innerHTML=`<div class="pic"><canvas></canvas>${ac?`<img src="img/${ac}.jpg" alt="" onerror="this.remove()">`:''}${sc.hinge&&!isReact?'<span class="tag">Charnière</span>':''}<span class="kind">${kindLbl}</span></div>
+   <div class="body">${medHTML(sc.who)}<div class="txt">${body}</div></div>
+   <div class="band" id="band"><span class="d"></span><span class="t"></span></div>`;
+  st.appendChild(el);cardEl=el;
+  const kind=sc.place||'aube',seed=(sc.id||'')+(isReact?'r':'');
+  requestAnimationFrame(()=>paint(el.querySelector('canvas'),kind,seed));
+  const ch=sc.kind==='dec'?sc.opts:null;
+  [['cLeft','L'],['cRight','R'],['cUp','U']].forEach(([id,d])=>{const b=$(id);if(ch){b.hidden=false;b.querySelector('.lb').innerHTML=ch[d].lb;b.dataset.line=ch[d].say?SAY(ch[d].say):(ch[d].act||'')}else b.hidden=true});
+  $('hint').textContent=ch?'Glisse ou touche un choix':'Touche ou glisse pour continuer';
+  bindDrag(el,ch);
+  arme=null;
+  const tx=el.querySelector('.txt');const more=()=>el.classList.toggle('more',tx.scrollHeight-tx.scrollTop-tx.clientHeight>6);
+  requestAnimationFrame(more);tx.addEventListener('scroll',more);
+  save();
+}
+function goNext(){next();render()}
+function choose(dir){const sc=screen();if(sc.kind!=='dec')return;decide(DIRS[dir]);render()}
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var busy=false;
+function fly(dir,then){
+  if(busy)return;
+  if(!cardEl){then();return}
+  busy=true;const go=then;then=()=>{busy=false;go()};
+  const dx=dir==='left'?-600:dir==='right'?600:0,dy=dir==='up'?-700:0;
+  cardEl.style.transition='transform .22s ease-in,opacity .22s';cardEl.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/40}deg)`;cardEl.style.opacity='0';
+  setTimeout(then,reduce?0:200);
+}
+function bindDrag(el,ch){
+  let sx=0,sy=0,dx=0,dy=0,down=false,dir=null;const band=el.querySelector('#band');
+  const showBand=d=>{if(!ch||!d){band.style.opacity=0;['cLeft','cRight','cUp'].forEach(id=>$(id).classList.remove('hot'));return}
+    const o=ch[DIRS[d]];band.style.opacity=1;band.querySelector('.d').innerHTML={left:'← ',right:'→ ',up:'↑ '}[d]+o.lb;band.querySelector('.t').innerHTML=o.say?SAY(o.say):(o.act||'');
+    band.classList.toggle('go',Math.hypot(dx,dy)>90);['cLeft','cRight','cUp'].forEach(id=>$(id).classList.toggle('hot',(id==='cLeft'&&d==='left')||(id==='cRight'&&d==='right')||(id==='cUp'&&d==='up')))};
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${Math.min(dy,30)}px) rotate(${dx/30}deg)`;
+    dir=Math.abs(dx)<24&&Math.abs(dy)<24?null:(-dy>Math.abs(dx)?'up':dx<0?'left':'right');showBand(dir)});
+  const end=()=>{if(!down)return;down=false;const far=Math.hypot(dx,dy)>90;
+    if(far&&dir){if(ch){if(arme!==dir){el.style.transition='transform .18s';el.style.transform=''}armer(dir)}else fly(dir,goNext)}
+    else if(Math.hypot(dx,dy)<8&&!ch)goNext();
+    else{el.style.transition='transform .18s';el.style.transform='';showBand(null)}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{if(!down)return;down=false;el.style.transition='transform .18s';el.style.transform='';if(!arme)showBand(null)});
+}
+['cLeft','cRight','cUp'].forEach(id=>{const d=id==='cLeft'?'left':id==='cRight'?'right':'up';const b=$(id);
+  b.addEventListener('click',()=>armer(d));
+  b.addEventListener('mouseenter',()=>{const band=cardEl&&cardEl.querySelector('#band');if(!band)return;band.style.opacity=1;band.querySelector('.d').innerHTML={left:'← ',right:'→ ',up:'↑ '}[d]+b.querySelector('.lb').innerHTML;band.querySelector('.t').innerHTML=b.dataset.line||''});
+  b.addEventListener('mouseleave',()=>{if(arme)return;const band=cardEl&&cardEl.querySelector('#band');if(band)band.style.opacity=0})});
+/* double validation : un premier appui montre le choix, un second dans la même direction le valide */
+var arme=null;
+function desarmer(){arme=null;['cLeft','cRight','cUp'].forEach(id=>$(id).classList.remove('hot','arme'));const band=cardEl&&cardEl.querySelector('#band');if(band){band.style.opacity=0;band.classList.remove('go')}const sc=S&&screen();if(sc&&sc.kind==='dec')$('hint').textContent='Glisse ou touche un choix'}
+function armer(d){
+  const sc=S&&screen();if(!sc||sc.kind!=='dec')return;
+  if(arme===d){arme=null;fly(d,()=>choose(d));return}
+  arme=d;const o=sc.opts[DIRS[d]];const band=cardEl&&cardEl.querySelector('#band');
+  if(band){band.style.opacity=1;band.classList.add('go');band.querySelector('.d').innerHTML={left:'← ',right:'→ ',up:'↑ '}[d]+o.lb;band.querySelector('.t').innerHTML=o.say?SAY(o.say):(o.act||'')}
+  const ids={left:'cLeft',right:'cRight',up:'cUp'};['cLeft','cRight','cUp'].forEach(id=>{$(id).classList.toggle('hot',id===ids[d]);$(id).classList.toggle('arme',id===ids[d])});
+  $('hint').textContent=`Appuie encore sur ${({left:'←',right:'→',up:'↑'})[d]} ou glisse à nouveau pour confirmer`;
+}
+document.addEventListener('keydown',e=>{
+  if(e.repeat||$('app').hidden||!$('sheet').hidden)return;
+  const sc=S&&screen();if(!sc)return;const dec=sc.kind==='dec';
+  const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up'}[e.key];
+  if(dec&&m){e.preventDefault();armer(m)}
+  else if(dec&&arme&&(e.key==='Enter'||e.key===' ')){e.preventDefault();armer(arme)}
+  else if(dec&&e.key==='Escape'){desarmer()}
+  else if(!dec&&(m||e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();fly(m||'left',goNext)}
+});
+
+/* ---------- écran de fin ---------- */
+function finsVues(code){try{const k='edge-fins',got=JSON.parse(localStorage.getItem(k)||'[]');if(code&&!got.includes(code)){got.push(code);localStorage.setItem(k,JSON.stringify(got))}
+  if(code){const sx=JSON.parse(localStorage.getItem('edge-fins-sexe')||'{}');sx[code]=(S&&S.x&&S.x.sexe)||'m';localStorage.setItem('edge-fins-sexe',JSON.stringify(sx))}return got.length}catch(_){return 0}}
+/* la collection des fins : les cartes obtenues, lisibles ; les autres, grisées */
+function finsObtenues(){try{return {got:JSON.parse(localStorage.getItem('edge-fins')||'[]'),sx:JSON.parse(localStorage.getItem('edge-fins-sexe')||'{}')}}catch(_){return {got:[],sx:{}}}}
+function collection(nouvelle){
+  const {got,sx}=finsObtenues(),acc=(t,s)=>String(t).replace(/\{([^{}|]*)\|([^{}]*)\}/g,(m,a,b)=>s==='f'?b:a);
+  const cartes=['E-1','E-2','E-3','E-4','E-5','E-6'].map(c=>got.includes(c)
+    ?`<div class="fcard${c===nouvelle?' new':''}"><div class="kicker">${c===nouvelle?'Nouvelle · ':''}Fin ${c.slice(2)}</div><div class="t">${acc(FIN_TITRE[c],sx[c])}</div><div class="d">${acc(DESTIN[c],sx[c])}</div></div>`
+    :`<div class="fcard lock"><div class="kicker">Fin ${c.slice(2)}</div><div class="t">? ? ?</div><div class="d">Encore à découvrir.</div></div>`).join('');
+  return `<div class="bilan"><div class="kicker">Tes fins · ${got.length} sur 6</div><div class="coll">${cartes}</div></div>`;
+}
+function showEnd(){
+  const e=ending();unsave();
+  const nb=finsVues(e.code);
+  $('app').hidden=true;const sc=$('end');sc.hidden=false;sc.scrollTop=0;
+  /* la fin en tuiles : le titre et l'ouverture, puis une tuile par partie (le monde, ceux qui t'ont aidé, toi…), puis la destinée */
+  const prose=ps=>`<div class="prose">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`;
+  // la première tuile : le titre de la fin et le texte d'ouverture (les parties sans titre) ; puis une tuile par partie titrée
+  const ouverture=[].concat(...e.sections.filter(z=>!z.h).map(z=>z.p));
+  const fimg=({'E-1':preuve_effective(S)==='dossier'?'f_revelation_dossier':'f_revelation','E-2':'f_depositaire','E-3':'f_silence','E-4':'f_fou','E-5':'f_croyants','E-6':'f_oubli'})[e.code];
+  const pages=[`${fimg?`<div class="fin-img"><img src="img/${fimg}.jpg" alt="" onerror="this.parentNode.remove()"></div>`:''}<div class="kicker">Fin · ${e.code} · <i>${e.en}</i></div><h2>${e.titre}</h2>${prose(ouverture)}`];
+  e.sections.filter(z=>z.h).forEach(z=>pages.push(`<div class="kicker">${e.titre}</div><h3 class="fin-h">${z.h}</h3>${prose(z.p)}`));
+  pages.push(`<div class="carton"><div class="kicker">Carte de destinée</div>${e.destin}</div>
+   <div class="bilan"><div class="kicker">Ta journée</div><p class="bif">${e.chaine}</p><ul class="kept">${e.gestes.map(g=>`<li>${g}</li>`).join('')}</ul></div>
+   ${collection(e.code)}
+   <div class="row"><button class="cta" type="button" id="again">Rejouer</button></div>
+   <div class="row"><button class="ghost" type="button" id="carnetEnd">Ton parcours</button></div>`);
+  let k=0;
+  const draw=()=>{
+    const last=k===pages.length-1;
+    $('endIn').innerHTML=`<div class="fin-tuile">${pages[k]}</div>`+(last?'':`<div class="row"><button class="cta" type="button" id="finNext">Suite →</button></div><p class="small fin-pos">${k+1} / ${pages.length}</p>`);
+    sc.scrollTop=0;
+    if(last){$('again').onclick=()=>{sc.hidden=true;$('start').hidden=false;startScreen()};$('carnetEnd').onclick=()=>openCarnet('ou')}
+    else $('finNext').onclick=()=>{k++;draw()};
+  };
+  endNext=()=>{if(k<pages.length-1){k++;draw()}};
+  draw();
+}
+let endNext=null;
+document.addEventListener('keydown',e=>{if($('end').hidden||!endNext)return;if(['Enter',' ','ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();endNext()}});
+
+/* ---------- carnet ---------- */
+let tab='ou';
+function openCarnet(t){tab=t||tab;$('sheet').hidden=false;drawCarnet()}
+function lettreTrouvee(){const x=X();return !!(x.lettreLue||x.seen['S-12A']||(S.fin&&S.twist==='enveloppe'))}
+function drawCarnet(){
+  if(!S){$('sheet').hidden=true;return}
+  const x=X(),tabs=[['ou','Où tu en es'],['perso','Personnages'],['lieux','Halcyon']];
+  if(lettreTrouvee())tabs.push(['lettre','La lettre']);if(COULISSES)tabs.push(['coulisses','Coulisses']);if(!tabs.some(t=>t[0]===tab))tab='ou';
+  let h=`<header><h2>Carnet</h2><button class="ib" type="button" id="xC">Fermer</button></header>
+  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${tab===k}" data-t="${k}">${l}</button>`).join('')}</div><div class="mem">`;
+  if(tab==='ou'){
+    const f=fil();if(f.length)h+=`<div><h3>Ce qui te préoccupe</h3>${f.map(t=>`<p>${t}</p>`).join('')}</div>`;
+    h+=x.log.length?`<div><h3>Tes choix</h3>${x.log.map(l=>`<p>${l.say?SAY(l.say):l.act||l.lb} <span style="color:var(--frost-dim)">· ${hm(l.clock)}${LIEU[l.place]?', '+LIEU[l.place].toLowerCase():''}</span></p>`).join('')}</div>`:'<p class="u">Aucun choix encore.</p>';
+  }else if(tab==='perso'){
+    const ks=Object.keys(x.met).filter(k=>WHO[k]);
+    h+=ks.length?ks.map(k=>`<div><h3>${WHO[k].n}<small>${WHO[k].l}</small></h3><p class="u">${WHO[k].d}</p></div>`).join(''):'<p class="u">Personne encore.</p>';
+  }else if(tab==='lieux'){
+    h+=`<div><h3>Le Centre spatial Halcyon</h3><p>Un centre de recherche de la NASA sur Halcyon Island, en Floride. Un pont-chaussée de six kilomètres le relie à Port Halcyon. Ce soir, la fusée ARGO-3 décolle du pas de tir 7-H à 21 h 40.</p></div>`;
+    if(x.seen['S-1'])h+=`<div><h3>Les galeries de 1966</h3><p>Sous le centre, fermées. « Perdez-vous là-dessous, on vous retrouve en août. »</p></div>`;
+    if(x.seen['S-8'])h+=`<div><h3>Le module numéro 12</h3><p>Boîtier gris mat, durci, non étanche. Balise active à chaque branchement hors de la salle HORIZON.</p></div>`;
+    if(x.seen['P-4'])h+=`<div><h3>Le Bureau de Continuité</h3><p>Tu ne sais pas ce que c'est. La Déléguée ne donne que son titre.</p></div>`;
+  }else if(tab==='lettre'){
+    h+=`<div class="prose">${LETTRE.map(p=>`<p>${G(p)}</p>`).join('')}</div>`;
+  }else{
+    const keys=['P','preuve','dmg','module','vu','nadia','nadia_avec','nadia_arretee','arakawa','arakawa_expose','arakawa_etat','arakawa_avec','whit','whit_aide','hollis','hote','refuge','route','blesse','balise','lu','twist','perte','signe'];
+    h+=`<p class="u">Pour le concepteur : l'état du moteur (règles de sim.py).</p><table>${keys.map(k=>`<tr><td>${k}</td><td>${JSON.stringify(S[k])}</td></tr>`).join('')}<tr><td>nœuds</td><td>${S.nodes.join(' ')}</td></tr></table>`;
+  }
+  h+='</div>';$('pn').innerHTML=h;
+  $('xC').onclick=()=>{$('sheet').hidden=true};
+  $('pn').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;drawCarnet()});
+}
+$('bCarnet').onclick=()=>openCarnet();
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').hidden=true});
+
+/* ---------- démarrage ---------- */
+let sexeChoisi=null;
+function startScreen(){
+  sexeChoisi=null;['sexM','sexF'].forEach(id=>$(id).setAttribute('aria-pressed','false'));$('go').disabled=true;
+  const sv=loadSave();$('resume').hidden=!sv;
+  const fo=finsObtenues();$('collection').innerHTML=fo.got.length?collection(null):'';
+  if(sv)$('resume').onclick=()=>{S=sv.S;phase=sv.phase;pending=sv.pending;$('start').hidden=true;$('app').hidden=false;render()};
+}
+[['sexM','m'],['sexF','f']].forEach(([id,v])=>$(id).addEventListener('click',()=>{sexeChoisi=v;$('sexM').setAttribute('aria-pressed',String(v==='m'));$('sexF').setAttribute('aria-pressed',String(v==='f'));$('go').disabled=false}));
+$('go').onclick=()=>{if(!sexeChoisi)return;fresh(sexeChoisi);$('start').hidden=true;$('end').hidden=true;$('app').hidden=false;render()};
+startScreen();
+requestAnimationFrame(()=>paint($('coverCv'),'cover','cover'));
+addEventListener('resize',()=>{if(cardEl&&phase!=='end'){const sc=screen();paint(cardEl.querySelector('canvas'),sc.place||'aube',(sc.id||'')+(sc.kind==='react'?'r':''))}});
+
+/* crochet de test */
+window.__T={get S(){return S},set S(v){S=v},get phase(){return phase},set phase(v){phase=v},get pending(){return pending},set pending(v){pending=v},
+  init,step,alive,preuve_effective,fresh,screen,next,decide,fil,verdict,ending,K,DEC,avant,decId,G,clone};
+
+})();
+</script>
+<script>window.YM={"jeu": "edge", "version": "2026-12-08"};</script>
+<script src="../config.js"></script>
+<script src="../panel.js"></script>
+</body>
+</html>

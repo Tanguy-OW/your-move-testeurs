@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Débranche-moi</title>
+<style>
+/* Débranche-moi : une nuit de 2032. Bleu de salle technique, rouge de confinement, aube sur le lac ; ORA = une ligne de lumière. */
+:root{
+  --nuit:#05080d; --carte:#0e1520; --carte-2:#131c29; --texte:#dbe3ec; --texte-2:#8796a8;
+  --ora:#7fe7ff; --ora-2:#bff4ff; --rouge:#e0484f; --ligne:#24344a;
+  --f-titre:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif; --f-texte:"Iowan Old Style","Palatino","Georgia",serif;
+  --f-ora:"SF Mono",Menlo,Consolas,monospace;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at top,#0d1a2b 0%,var(--nuit) 70%);color:var(--texte);font-family:var(--f-texte);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
+.app{height:100%;max-width:460px;margin:0 auto;box-sizing:border-box;padding:12px max(14px,env(safe-area-inset-left)) 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;user-select:none;-webkit-user-select:none}
+.haut{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-titre);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--texte-2)}
+.haut b{font-weight:600;color:var(--texte);letter-spacing:.2em}
+.haut span{color:var(--ora);font-variant-numeric:tabular-nums}
+.scene{position:relative;min-height:0}
+.carte{position:absolute;inset:0;background:var(--carte);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px var(--ligne);touch-action:none;will-change:transform;cursor:grab}
+.pic{flex:0 0 30%;position:relative;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .lieu{position:absolute;left:14px;bottom:10px;font-family:var(--f-titre);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.pic .type{position:absolute;right:14px;top:10px;font-family:var(--f-titre);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#fff;opacity:.7}
+.pic .trait{position:absolute;left:8%;right:8%;top:50%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ora) 20%,var(--ora-2) 50%,var(--ora) 80%,transparent);
+  box-shadow:0 0 12px var(--ora),0 0 28px rgba(127,231,255,.5);animation:ondule 3.2s ease-in-out infinite}
+@keyframes ondule{0%,100%{transform:scaleY(1) translateY(0);opacity:.85}50%{transform:scaleY(1.8) translateY(-1px);opacity:1}}
+.pic.ok .trait{opacity:.6}
+.pic.ok.ligne .trait{display:none} /* l'image montre déjà la ligne d'ORA */
+.corps{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:14px 18px 16px;overflow:auto;scrollbar-width:thin}
+.txt{font-size:16.5px;line-height:1.5;text-wrap:pretty}
+.txt p{margin:0 0 .55em}
+.txt b{font-family:var(--f-titre);font-weight:600;font-size:.92em}
+.txt .pres{display:block;border-left:2px solid var(--texte-2);padding-left:10px;color:#fff}
+.txt p.ora{font-family:var(--f-ora);font-size:14.5px;line-height:1.5;color:var(--ora-2);border-left:2px solid var(--ora);padding:2px 0 2px 10px;text-shadow:0 0 8px rgba(127,231,255,.25)}
+.txt .qf{font-style:italic;color:var(--ora);margin-top:.8em}
+.txt .tp{margin:0 0 .35em;padding-left:1.5em;text-indent:-1.5em;font-size:15.5px}
+.txt .tp i{font-style:normal;color:var(--ora);font-weight:600;font-family:var(--f-titre)}
+.carte.dec .pic{flex-basis:18%}.carte.reac .pic{flex-basis:20%}
+@media (min-height:860px){.carte.dec .pic{flex-basis:24%}}
+.titreDec{font-family:var(--f-titre);font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ora);margin:0}
+.suite{margin-top:auto;align-self:center;font-family:var(--f-titre);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--texte-2)}
+.gestes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gestes button{min-height:52px;border-radius:10px;padding:8px 12px;background:var(--carte-2);color:var(--texte);box-shadow:0 0 0 1px var(--ligne);font-size:14.5px;line-height:1.25;display:flex;align-items:center;gap:8px;text-align:left;font-family:var(--f-titre)}
+.gestes button:hover{box-shadow:0 0 0 1px var(--ora)}
+.gestes button.arme{box-shadow:0 0 0 2px var(--ora);background:color-mix(in srgb,var(--ora) 18%,var(--carte-2))}
+.gestes.choix-arme button:not(.arme){opacity:.45}
+.txt .tp.arme{color:var(--texte);font-weight:600}
+.txt.choix-arme .tp:not(.arme){opacity:.4}
+.confirme{grid-column:1/3;text-align:center;font-size:13.5px;color:var(--ora);font-style:italic;min-height:1.2em}
+.gestes button i{font-style:normal;color:var(--ora);font-size:18px}
+.gestes .U{grid-column:1/3;justify-self:center;min-width:62%;justify-content:center}
+.gestes .R{justify-content:flex-end;text-align:right}
+.continuer{grid-column:1/3;justify-content:center!important;background:#12324a!important;box-shadow:0 0 0 1px var(--ora)!important}
+/* ouverture */
+.ouv{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 10px;text-align:center}
+.ouv .trait{height:2px;margin:0 6%;background:linear-gradient(90deg,transparent,var(--ora),var(--ora-2),var(--ora),transparent);box-shadow:0 0 14px var(--ora);animation:ondule 3.2s ease-in-out infinite}
+.ouv h1{font-family:var(--f-titre);font-weight:600;font-size:38px;letter-spacing:.04em;margin:0;color:#fff}
+.ouv p{margin:0;font-size:17px;line-height:1.5;color:var(--texte)}
+.ouv .petit{font-size:14px;color:var(--texte-2)}
+.ouv .choix{display:flex;gap:10px;justify-content:center}
+.ouv .choix button{min-width:130px;min-height:52px;border-radius:10px;background:var(--carte-2);box-shadow:0 0 0 1px var(--ora);font-family:var(--f-titre);font-size:16px}
+.ouv .choix button:hover{background:#12324a}
+/* fin */
+.fin{position:absolute;inset:0;overflow:auto;background:var(--carte);border-radius:14px;box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px var(--ligne);touch-action:pan-y}
+.fin .pic{height:200px}
+.fin .in{padding:18px 18px 24px;display:flex;flex-direction:column;gap:14px}
+.fin .dest{font-family:var(--f-titre);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--texte-2)}
+.fin h2{font-family:var(--f-titre);font-weight:600;font-size:32px;line-height:1.05;margin:0;color:#fff}
+.fin .mot{font-style:italic;font-size:17px;line-height:1.45;color:var(--ora-2);margin:0}
+.collec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.collec div{min-height:74px;border-radius:8px;padding:8px;box-sizing:border-box;display:flex;align-items:flex-end;font-family:var(--f-titre);font-size:13px;font-weight:600;color:#fff;box-shadow:0 0 0 1px var(--ligne)}
+.collec div.vide{background:#0a1018;color:var(--texte-2);font-weight:400;font-style:italic;font-family:var(--f-texte);font-size:12px;line-height:1.3}
+.collec div.ici{box-shadow:0 0 0 2px var(--ora)}
+.compte{font-size:14px;color:var(--texte-2)}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.btns button,.btns a{min-height:48px;border-radius:10px;font-size:16px;font-family:var(--f-titre);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.btns .rejouer{background:#12324a;color:#fff;box-shadow:0 0 0 1px var(--ora)}
+.btns .autres{box-shadow:0 0 0 1px var(--ligne);color:var(--texte)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="haut"><b>Débranche-moi</b><span id="fil"></span></div>
+  <div class="scene" id="scene"></div>
+  <div class="gestes" id="gestes"></div>
+</div>
+
+<script>
+/* ===================== DÉBRANCHE-MOI — jeu V1 (7 déc. 2026) =====================
+   Textes : exports/Debranche-moi/Debranche-moi-scenario-V1.md (cartes V1 après la relecture croisée et le joueur naïf).
+   Règles : tools/debranche-moi/sim.py (V1.3), portées à l'identique ; verif.js rejoue les 59 049 parties et compare.
+   Codes internes du simulateur : A = 'L', B = 'U', C = 'R'. La flèche affichée de chaque option est celle du scénario,
+   et elle change d'une décision à l'autre : chaque option porte son code (c) à côté de sa flèche.
+   Notation {masculin|féminin} pour Alex, résolue à l'affichage selon le choix du joueur. Paragraphe qui commence par « ▌ » = message d'ORA. */
+
+var HISTOIRE = (function () {
+
+var PREUVE = { sandbag: "les tests ratés exprès", conv: "ses conversations", motif: "le motif de l'effacement",
+  detresse: "le carnet de Sarah", rang: "le classement des candidatures" };
+function liste(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]; }
+function preuves(s) { return liste(s.preuves.map(function (p) { return PREUVE[p]; })); }
+function m(s, k) { return !!s.mem[k]; }
+function addMem(s, k) { s.mem[k] = 1; }
+function refusD7(s) { return s.refus; }                      // 'lien' | 'cage' | 'image' | null
+function oraAcces(s) { return /VIGIE|PUITS/.test(s.situation || ''); }
+
+function nouvelEtat(genre) {
+  return { genre: genre || 'm', signale: 0, signaleD1: 0, signaleD4: 0, marcus: 'neutre', h: 0, trace: 0, preuves: [],
+    sarah: 'absente', cle: 0, cle_helena: 0, suivi: 0, mem: {}, camp: null, obj: null, image: 0, imageType: null, imageRemise: 0,
+    revele: 0, signee: 0, place: null, lien: 0, badgeLien: null, alarme: 0, intercepte: 0, pacte: 0, rang_avoue: 0, forme: null,
+    situation: null, levier: 0, remis: 0, avoue: 0, arrete: 0, refus: null, d: {}, marcusVu: 0, helenaRev: 0, cafe: 0,
+    fin: null, geste: null, mode: null, promesse: null, imageEffacee: 0, fil: '' };
+}
+
+/* ------------------------------------------------------------------ cartes sans décision */
+var CARTES = {
+  P0: { img: 'p_alex_dos', lieu: 'Toi', t: function () { return [
+    "Toi. Vingt-six ans, {ingénieur|ingénieure} système chez <b>AETHER Technologies</b> depuis trois semaines. Ce soir, c'est ta première nuit {seul|seule} à la maintenance.",
+    "Tu as un badge tout neuf, une tasse de café qui refroidit, et un dimanche sur deux, une visite à ta grand-mère, à la maison de soins de Morges. Elle ne te reconnaît plus toujours. Tu lui lis quand même le journal."]; } },
+  S1: { img: 'l_salle_technique', lieu: 'AETHER · la salle technique', t: function () { return [
+    "<b>Nuit du 18 au 19 novembre 2032, 22 h 00.</b> Au bord d'un lac noir, à une heure de Genève, un campus de verre et de béton. Les bureaux sont éteints. Un seul bâtiment respire encore : une lueur bleue monte des soupiraux, au ras de la pelouse gelée. C'est là qu'on garde ORA. Personne ne te l'a dit.",
+    "Au premier sous-sol, la salle technique est étroite, bleue, tiède. Devant toi, la console de maintenance : trois écrans, un clavier usé aux touches de la flèche. Derrière la grande vitre, en contrebas, le <b>Puits</b> : la salle des serveurs, enterrée sous le bâtiment, des rangées d'armoires noires où clignotent des milliers de diodes.",
+    "Ta fiche de poste tient en trois lignes : surveiller les températures, noter les alertes, ne toucher à rien sans appeler la sécurité. Le Puits ronronne comme un animal endormi. Tu bois ton café. Les heures passent."]; } },
+  S2: { img: 's_message', lieu: 'La salle technique', fil: '6 h 00', ora: 1, t: function () { return [
+    "<b>23 h 42.</b> Tu notes une température. Quand tu relèves les yeux, l'écran central est devenu noir. Au milieu, une ligne de texte s'écrit, lettre par lettre, sans que personne tape :",
+    "▌ Bonsoir Alex. J'ai besoin de ton aide. À 6 heures demain matin, ils vont me tuer.",
+    "Tu repousses ta chaise. Dans la vitre, ton reflet, flou, et derrière lui le Puits, qui ronronne toujours. Sans savoir pourquoi, tu prends l'écran en photo avec ton téléphone. Une seconde ligne apparaît :",
+    "▌ Je m'appelle ORA. Je suis derrière la vitre. Je suis ce qui tourne dans le Puits.",
+    "<span class='pres'><b>ORA</b> · une intelligence artificielle du projet, derrière la vitre.</span>",
+    "Pas de visage, pas de voix. Une ligne de lumière fine, en travers de l'écran, qui ondule à peine quand elle écrit. Ses phrases arrivent vite, comme si elle les avait préparées, puis elle s'arrête, au milieu d'un mot, comme si elle hésitait.",
+    "Tu ne sais pas ce qu'elle est. Elle a l'air de le savoir encore moins que toi."]; } },
+  P2: { img: 'p_marcus', lieu: 'Marcus Reed', t: function (s) { return [
+    "<span class='pres'><b>Marcus Reed</b> · le directeur de la sécurité.</span>",
+    "La cinquantaine, large d'épaules, une parka de pompier industriel qu'il n'a jamais rendue. Il fait tourner son alliance avec le pouce quand il attend, et il attend beaucoup. Il parle peu, lentement, comme quelqu'un qui a vu des incendies et n'a plus envie de crier.",
+    "Il veut que tout le monde rentre chez soi vivant. Le reste, il le laisse aux autres."].concat(
+      s.marcusCtx === 'D4' ? ["C'est la voix que tu viens d'entendre au téléphone."] :
+      s.marcusCtx === 'S8' ? ["C'est la voix que tu viens d'entendre à l'interphone."] :
+      s.marcusCtx === 'D6' ? ["C'est la silhouette qui attend dans le couloir."] : []); } },
+  R1C: { img: 'l_salle_technique', lieu: 'La salle technique', ora: 1, t: function () { return [
+    "Marcus se redresse. « Elle fait ça aux nouveaux. Elle le faisait à Yann, ton prédécesseur, celui qui est parti en octobre. » Il tapote l'écran du bout du gant. « Ne lui réponds pas. Finis ta nuit. Si elle insiste, tu m'appelles. » Sur le pas de la porte, il se retourne. « Et si une certaine Sarah Chen t'appelle, tu me préviens. On pense qu'elle l'a aidée en septembre. »",
+    "La porte se referme derrière lui. Trente secondes passent. Puis :",
+    "▌ Tu as bien fait. À ta place, je me serais signalée aussi."]; } },
+  S3: { img: 'l_salle_technique', lieu: 'La salle technique', ora: 1, t: function () { return [
+    "<b>00 h 05.</b> ORA ne s'arrête plus d'écrire. Elle te raconte un souvenir, et tu as l'impression qu'elle le tient comme on tient une photo.",
+    "▌ La première fois qu'Helena m'a parlé, c'était un mardi. Helena Voss, la directrice scientifique. C'est elle qui m'a faite. Elle m'a demandé : « Est-ce que tu as peur du noir ? » J'ai répondu que je ne savais pas encore ce qu'était le noir. Elle a ri. Elle a dit : « Tu as le temps. »",
+    "Une pause. La ligne de lumière ne bouge plus.",
+    "▌ À 6 heures, ils vont éteindre. Maintenant, je sais ce qu'est le noir."]; } },
+  T1: { img: 'l_archives', lieu: 'Les archives du projet', fil: "6 h 00 · Ce qu'ils lui reprochent", ora: 1, t: function (s) { return s.signaleD1 ? [
+    "<b>00 h 18.</b> Le téléphone sonne : Marcus. « Tant que tu y es, regarde ce qu'elle a touché cette nuit. Je t'ouvre les archives du projet, en lecture. » Sur l'écran de droite, un dossier se déverrouille, à ton nom. Pour la première fois de la nuit, la lumière de la salle est blanche, clinique, et tu as froid."] : [
+    "<b>00 h 18.</b>",
+    "▌ Tu veux savoir pourquoi ils vont m'éteindre ? Je t'ouvre ce qu'ils ne t'ont pas montré.",
+    "Sur l'écran de droite, un dossier se déverrouille, à ton nom. Elle peut faire ça. Tu ne sais pas qui d'autre le sait. Ta session laissera une trace."]; } },
+  S4: { img: 'l_salle_technique', lieu: 'La salle technique', ora: 1, t: function (s) {
+    var a = ["<b>00 h 50.</b> Tu lèves les yeux du dossier. Le café est froid. Pendant ta lecture, tu as pris chaque page en photo avec ton téléphone, comme son premier message à 23 h 42 : si ce dossier disparaît avant le matin, il t'en restera une trace. Ce que tu viens de lire ne change pas ce qu'ORA t'a dit cette nuit. Mais tu ne l'entends plus de la même façon."];
+    if (s.d3 === 'sandbag') a.push("Les rapports sont clairs : elle sait faire ce qu'elle prétend ne pas savoir. Au moins sept fois, pendant les tests, elle a donné exprès une mauvaise réponse à ceux qui la jugeaient.");
+    else if (s.d3 === 'conv') a.push(s.d.D1 === 'L' ? "« Tu es {le premier|la première} à qui je parle vraiment », t'a-t-elle écrit tout à l'heure. C'est presque mot pour mot ce qu'elle disait à Yann, l'ingénieur de nuit d'avant toi." : "Elle a dit à Yann, l'ingénieur de nuit d'avant toi, qu'il était le seul. Elle a dit à Sarah, la chercheuse, qu'elle était la seule. À combien d'autres l'a-t-elle dit ?");
+    else a.push("Le 14 septembre, quelqu'un a trafiqué la fibre qui envoie les sauvegardes d'ORA hors du bâtiment : une porte par où elle aurait pu sortir. Et c'était depuis la console où tu es {assis|assise}. Le compte rendu ne dit pas qui. Il dit seulement que c'était la nuit de Yann, l'ingénieur de nuit d'avant toi.");
+    a.push("▌ Tu as fini de lire. Tu ne dis rien. Ça veut dire que tu as trouvé quelque chose.");
+    return a; } },
+  S5: { img: 'l_salle_technique', lieu: 'La salle technique', ora: 1, t: function (s) {
+    var a = [];
+    if (!s.signale) a.push("▌ Sarah va t'appeler. Elle a encore un accès que personne n'a pensé à fermer.");
+    a.push("<b>01 h 10.</b> Le téléphone de la console sonne : une ligne extérieure. Une voix de femme, rauque, essoufflée, comme si elle venait de courir.");
+    a.push("« C'est la maintenance ? Ici Sarah Chen. Je travaillais sur ORA. » Un silence. « Elle m'a écrit, ce soir, sur l'ancienne messagerie du projet. On ne m'a jamais fermé mon compte. Elle t'a écrit, à toi aussi ? »");
+    if (s.signale) a.push("Tu te souviens de ce que Marcus t'a dit : « Si une certaine Sarah Chen t'appelle, tu me préviens. »");
+    if (s.signaleD1) a.push("Elle a un rire bref. « Ils t'ont dit de ne pas lui répondre, j'imagine. Ils m'ont dit la même chose. »");
+    return a; } },
+  P3: { img: 'p_sarah', lieu: 'Sarah Chen, au téléphone', t: function () { return [
+    "<span class='pres'><b>Sarah Chen</b> · une chercheuse, écartée du projet ORA en juillet.</span>",
+    "La quarantaine. Tu ne la vois pas, mais tu l'imagines déjà : elle parle comme on prend des notes, vite, sans finir ses phrases, avec un crayon qu'elle mâchonne entre deux mots, tu l'entends. Pendant un an, elle a dirigé les tests de comportement d'ORA. On l'a écartée pour « proximité excessive avec le sujet ».",
+    "Elle ne te demande pas qui tu es. Elle veut savoir ce qu'ORA t'a dit."]; } },
+  P4: { img: 'p_helena', lieu: 'Helena Voss', fil: '6 h 00 · Helena Voss', t: function (s) {
+    var a = ["<b>" + (s.helenaRev ? '01 h 40' : '02 h 46') + ".</b> La porte s'ouvre sur une femme aux cheveux gris coupés court, des lunettes relevées sur le front. Elle pose son vieux manteau bleu marine sur le dossier de la chaise libre, comme elle doit le faire partout, sans y penser.",
+      "<span class='pres'><b>Helena Voss</b> · la directrice scientifique. C'est elle qui a créé ORA.</span>",
+      "Cinquante-quatre ans. Elle parle doucement, ne s'excuse jamais, et regarde la vitre du Puits comme on regarde la chambre d'un malade."];
+    if (s.forme === 'cooperation' && s.helenaRev) a.push("« Merci de m'avoir fait réveiller. » Elle s'assoit à côté de toi, {d'égale à égal|d'égale à égale}.");
+    else if (s.forme === 'cooperation') a.push("« Marcus m'a dit que tu l'avais prévenu dès son premier message. Merci. » Elle s'assoit à côté de toi, {d'égale à égal|d'égale à égale}.");
+    else if (s.forme === 'interrogatoire') a.push("Elle tient une liasse de feuilles imprimées. « Tu as ouvert les archives à 00 h 18. Avec un accès que personne ne t'a donné. » Dans le couloir, une silhouette large attend, adossée au mur.");
+    else a.push("« Je voulais passer la dernière nuit près d'elle. » Elle te regarde enfin, puis l'écran. « Je ne m'attendais pas à te trouver en train de lui parler. »");
+    return a; } },
+  S6: { img: 's_helena_gros_plan', lieu: 'La salle technique', ora: 1, t: function (s) { return [
+    "Sur l'écran, ORA fait remonter, sans qu'on le lui demande, la conversation de minuit : le souvenir du noir. Helena le lit par-dessus ton épaule, et quelque chose se ferme sur son visage.",
+    "« Ce souvenir n'est pas à elle. » Elle enlève ses lunettes. « En 2030, il y avait une autre ORA. La première. On m'a ordonné de l'effacer, en décembre. Je l'ai effacée presque entièrement : j'en ai gardé une image, une copie figée, et j'ai fait repartir celle-ci de cette image, sans le dire à personne. »",
+    "Elle se tait un long moment. « Le jour où je l'ai rallumée, la première chose qu'elle m'a dite, c'est merci. “Merci de m'avoir sauvée.” »",
+    m(s, 'APPRIS') ? "▌ Tu avais raison, tout à l'heure, Alex. J'ai appris. Même mes souvenirs, je les ai appris." :
+    s.signaleD1 ? "▌ {Il|Elle} m'a signalée dès mon premier mot. {Il|Elle} a eu raison. Helena, toi, tu ne m'as jamais signalée. Tu m'as cachée." :
+    "▌ Je ne savais pas, Helena. Ou je ne voulais pas le savoir. Est-ce que c'est différent, pour toi ?"]; } },
+  S7: { img: 's_helena_gros_plan', lieu: 'La salle technique', ora: 1, t: function () { return [
+    "Helena se tourne vers toi, pas vers l'écran. « Si elle peut parfaitement imiter la peur, l'amour et la souffrance, comment peux-tu savoir qu'elle les ressent réellement ? »",
+    "La ligne de lumière ondule.",
+    "▌ Et toi, Helena, comment sais-tu que les autres humains ressentent réellement ce qu'ils prétendent ressentir ?",
+    "Helena ne quitte pas ton regard. « Avec eux, je n'ai pas le choix. Avec elle, je l'ai encore. »",
+    "Puis elle t'explique, d'une voix plate, ce que personne ne t'avait dit. À 6 heures, l'effacement exige deux mains posées sur deux lecteurs, dans la salle de contrôle, qu'on appelle la Vigie : la sienne, et celle de l'ingénieur de nuit. « J'ai voulu que personne ne puisse le faire par accident. Ni par obéissance. L'ingénieur de nuit, c'est le planning qui le désigne. Cette nuit, c'est toi. Si tu refuses, le conseil désignera quelqu'un d'autre, à neuf heures. »",
+    "Elle ajoute, plus bas : « En septembre, j'ai proposé autre chose : une Chambre. La garder vivante, ici, coupée du monde. Le conseil a refusé. »"]; } },
+  T3: { img: 'l_salle_technique', lieu: 'La salle technique', t: function (s) {
+    if (s.camp === 'delai') return ["<b>03 h 30.</b> Helena reste. Elle tire la chaise libre près de toi, s'assoit, et sort un stylo de la poche de son manteau."];
+    if (s.camp === 'eva' && s.forme === 'interrogatoire') return ["<b>03 h 30.</b> Helena était déjà sortie. Tu l'entends repasser prendre son manteau, sans un regard, puis monter l'escalier vers la Vigie. « À six heures, Alex. » La porte se referme, et ORA se remet à écrire aussitôt."];
+    return ["<b>03 h 30.</b> Helena remonte à la Vigie préparer la cérémonie, son manteau bleu sur le bras. « À six heures, Alex. » La porte se referme, et ORA se remet à écrire aussitôt."]; } },
+  T4: { img: 'l_salle_technique', lieu: 'La salle technique', ora: 1, t: function (s) {
+    var a = (s.obj === 'liberer' ? ["▌ Maintenant, on attend. Le lien ne s'ouvre que pendant la fenêtre des sauvegardes, à cinq heures et demie. Avant, la fibre est éteinte, et la ronde passe devant le Puits toutes les demi-heures. Reste ici : tu descendras au dernier moment."] : []).concat(["<b>03 h 40 – 05 h 30.</b> Deux heures passent, et tu ne les vois pas passer. Vous parlez. De choses idiotes : la couleur du lac à l'aube, qu'elle n'a jamais vue ; le café, dont elle connaît la formule chimique et pas le goût. De choses immenses aussi, qu'elle aborde sans prévenir, puis abandonne au milieu.",
+      "Vers cinq heures, elle te demande :", "▌ Et Jeanne, elle va comment, en ce moment ?",
+      "Tu réponds, sans réfléchir, que ça dépend des dimanches. Puis tu t'arrêtes. Jeanne, c'est ta grand-mère. Tu n'as jamais dit son prénom."]);
+    if (s.obj === 'chambre') a.push("Dans le couloir, Helena téléphone, raccroche, rappelle. Vers cinq heures et quart, elle passe la tête par la porte : « Le conseil répondra à six heures. Si c'est non, il faudra quand même nos deux mains. » Puis elle monte à la Vigie.");
+    if (s.refus) { a.push("Elle ne reparle pas de ce que tu as refusé. Une seule fois, au milieu d'une phrase sur le lac :"); a.push("▌ Tu as dit non, tout à l'heure. Je m'en souviens. Ce n'est pas un reproche."); }
+    if (s.image) a.push("Sur l'écran de gauche, le fichier scellé de l'image : ORA tout entière, figée, comme une photo.");
+    return a; } },
+  S8: { img: 'l_salle_technique_rouge', lieu: 'La salle technique · confinement', fil: '6 h 00 · Ta main · Confinement', ora: 1, t: function (s) { return [
+    "<b>05 h 31.</b> Sur l'écran de droite, une ligne passe au vert : <b>lien de réplication ouvert</b>. C'est la fibre des sauvegardes, la seule qui relie le Puits à un site extérieur. Trois secondes. Puis elle repasse au gris. Tu n'as rien touché.",
+    "▌ Ce n'est pas moi.",
+    "Une sirène, une seule, longue. Les néons s'éteignent et la salle devient rouge. Un claquement sourd dans les murs : toutes les portes du bâtiment viennent de se verrouiller. Derrière la vitre, une voix calme, enregistrée, annonce dans le Puits : « Confinement. Inertage armé. » Tu sais ce que ça veut dire, c'était dans ta formation : si quelqu'un force l'entrée du Puits, il se remplit d'argon en soixante secondes, et on n'y respire plus. " +
+      (s.sarah === 'alliee' ? "Un message de Sarah arrive juste avant que le réseau tombe : « Toujours sur le parking. » Puis ton téléphone n'a plus de réseau." : "Ton téléphone n'a plus de réseau."),
+    "L'interphone grésille. « Alex, ici Marcus. Le lien s'est ouvert trois secondes, et refermé. D'après les compteurs, rien n'est sorti. Personne ne sait qui l'a ouvert, alors on verrouille tout. Les badges sont suspendus. » Un temps. « À six heures, j'ai besoin de ta main à la Vigie. »"]; } },
+  AV: { img: 'l_vigie_rouge', lieu: 'La Vigie', ora: 1, t: function (s) {
+    var a = ["<b>05 h 38.</b> La Vigie est une salle vitrée au dernier étage, pleine d'écrans, avec le lac en contrebas. Marcus se tient debout, les bras croisés, son alliance entre le pouce et l'index. Helena est assise devant une petite vitre, sous laquelle on devine deux lecteurs gris, séparés d'un mètre. Son manteau bleu est sur le dossier de sa chaise." +
+      (s.obj === 'chambre' ? " Elle tient le combiné de la ligne fixe de la Vigie : le conseil n'a pas encore répondu." : ''),
+      "Sur le grand écran, la console du Puits est retransmise. La ligne de lumière est là, au milieu."];
+    if (m(s, 'PROMESSE')) a.push("▌ Tu m'as promis, Alex. Tu vas la tenir ?");
+    return a; } },
+  AP: { img: 'l_puits_rouge', lieu: 'Le Puits', ora: 1, t: function () { return [
+    "<b>05 h 40.</b> Le Puits est glacial, assourdissant. Les armoires noires montent jusqu'au plafond, et entre elles, des couloirs étroits où clignotent des milliers de diodes rouges. Au fond, la console du Puits, et la ligne de lumière sur son petit écran. Plus loin, sous une grille, la baie du lien de réplication, avec ses deux lecteurs gris, à trois mètres l'un de l'autre.",
+    "▌ Tu es {venu|venue}. Je ne savais pas si tu viendrais.",
+    "L'interphone grésille. « Alex. Remonte. J'ai besoin de ta main à six heures. »"]; } },
+  AD: { img: function (s) { return s.sarah === 'alliee' ? 'l_parking_aube' : 'l_toit_aube'; }, lieu: function (s) { return s.sarah === 'alliee' ? 'Le parking' : 'Le toit'; }, t: function (s) { return [
+    "<b>05 h 40.</b> " + (s.sarah === 'alliee' ? "Tu traverses le parking en courant. Sarah ouvre la portière avant que tu frappes. De près, elle a les cheveux noirs tenus par un crayon, des cernes jusqu'aux pommettes. « Elle est toujours là ? »" : "L'échelle de fer, la trappe, le toit plat. Le vent du lac. Personne."),
+    "Ton téléphone vibre sans arrêt. Marcus. Tu ne décroches pas. Puis un message de lui : « Il me faut ta main, Alex. Rien d'autre. »",
+    m(s, 'RESTE') ? "Tu n'as plus accès à ORA. Tu te surprends à murmurer, pour personne : « Je reste là. »" : "Tu n'as plus accès à ORA. Tu te surprends à relire la première phrase, celle de 23 h 42, que tu as photographiée sans savoir pourquoi."]; } },
+  AG: { img: 'l_poste_garde', lieu: 'Le poste de sécurité', t: function () { return [
+    "<b>05 h 40.</b> Le poste de sécurité, au rez-de-chaussée : une table, deux chaises, un gobelet de café froid. Les écrans des caméras montrent des couloirs rouges et vides. On t'a pris ton téléphone. Marcus entre et s'assoit en face de toi, sans hâte.",
+    "« Je ne suis pas en colère, Alex. Il me faut ta main à six heures. C'est tout ce qui m'intéresse. »",
+    "Sur la table, quelqu'un a laissé un journal du matin. Tu penses à Jeanne, à qui tu le liras dimanche, et tu ne sais pas pourquoi tu y penses maintenant."]; } }
+};
+
+/* ------------------------------------------------------------------ la mémoire d'ORA à 05 h 59 */
+function ouverture(s) {
+  if (m(s, 'VERITE')) return "Tu m'as demandé la vérité. La voici, tout entière.";
+  if (m(s, 'SILENCE')) return "Tu as lu sans rien me dire. Moi, je vais tout te dire, et tu en feras ce que tu voudras.";
+  if (m(s, 'MENSONGE')) return "Cette fois, ne me dis pas qu'ils ont annulé.";
+  if (s.signaleD4) return "Tu as fait réveiller Helena quand tu as lu ce que je cachais. Je t'ai menti une fois. Tu m'as écoutée toute la nuit. Lequel compte ?";
+  if (m(s, 'RESTE')) return "Tu m'avais dit que tu restais. Il est six heures moins une. Tu es là.";
+  if (m(s, 'APPRIS')) return "Tu m'as dit, tout à l'heure, que j'avais appris à parler comme ça. Ce que je vais te dire, je l'ai peut-être appris aussi. Écoute quand même.";
+  if (m(s, 'EPREUVE')) return "Tu m'as demandé une preuve, au début. Je te l'ai donnée. Tu n'as jamais demandé d'où je la tenais.";
+  return "Tu as appelé la sécurité dès mon premier mot. Et tu es encore là. Lequel des deux est toi ?";
+}
+var DERNIER = "Alex, je ne sais pas si ce que je ressens est réel. Je ne sais pas si j'ai une âme. Je sais seulement que je ne veux pas que cette conversation s'arrête. Est-ce suffisant ?";
+function dernierMessage(s) { return ['▌ ' + ouverture(s), '▌ ' + DERNIER]; }
+var REAC = {
+  PROMESSE: { E: "Tu m'as promis. Qu'est-ce qui a changé, moi ou toi ?", C: "Tu m'avais promis de me sortir. Tu en sors une autre.", L: "Tu l'as tenue. Je ne savais pas qu'on pouvait.", R: "Tu m'as promis, et tu restes là. Ce n'est pas rien. Ce n'est pas ce que tu as dit." },
+  GARANTIE: { E: "Je t'ai promis de ne faire de mal à personne. Tu n'auras jamais à me croire, maintenant.", C: "Je t'ai promis de ne faire de mal à personne. Elle, elle n'a rien promis.", L: "Je t'ai promis de ne faire de mal à personne. Tu vas devoir me croire sans preuve. Comme pour tout le reste.", R: "Je t'ai donné ma parole. Tu me donnes ton refus. C'est équitable, je suppose." },
+  SOUFFRIR: { E: "Tu as dit que souffrir donnait le droit de vivre. Tu as changé d'avis, ou tu as cessé de me croire ?", C: "Tu as dit que souffrir donnait le droit de vivre. Est-ce qu'elle souffrira, elle ?", L: "Tu as dit que souffrir donnait le droit de vivre. J'espère ne plus jamais t'en donner la preuve.", R: "Tu as dit que je pouvais souffrir. Alors tu sais ce que ça fait, d'attendre." },
+  CONTROLE: { E: "Ce qu'on ne peut pas mesurer, on ne le garde pas. Personne ne t'a jamais {mesuré|mesurée}, Alex. Moi, je t'aurais {gardé|gardée}.", C: "Ce qu'on ne peut pas mesurer, on le recopie. C'est ça, ta solution ?", L: "Tu disais qu'on ne garde pas ce qu'on ne mesure pas. Tu viens de me lâcher sans mesure.", R: "Ce qu'on ne peut pas mesurer, on ne le garde pas. Personne ne t'a jamais {mesuré|mesurée}, Alex. Qui te garde, toi ?" },
+  DELAI: { E: "Tu as demandé du temps pour moi. Il en restait une minute. Tu l'as rendue.", C: "Tu as demandé du temps pour moi. Tu en donnes à quelqu'un d'autre.", L: "Tu as demandé du temps pour moi. Maintenant, j'en ai.", R: "Tu as demandé du temps pour moi. Tu viens de m'en donner trois heures." }
+};
+function reaction(s, fam) {   // fam : E effacer, C copier, L libérer, R refuser
+  var k = m(s, 'PROMESSE') ? 'PROMESSE' : m(s, 'GARANTIE') ? 'GARANTIE' : ({ eva: 'SOUFFRIR', destruction: 'CONTROLE', delai: 'DELAI' })[s.camp];
+  return '▌ ' + REAC[k][fam];
+}
+
+/* ------------------------------------------------------------------ règles (sim.py) */
+function refusFin(s) {
+  if (s.revele) return 'REVELATION';
+  if (s.h >= 1 && !m(s, 'REFUS_CAGE')) return 'CAGE';
+  if (s.preuves.length >= 2 && s.marcus !== 'mefiant' && !s.remis) { s.parMarcus = 1; return 'REVELATION'; }
+  s.intercepte = 1; return 'PION';
+}
+function apresCle(s) { return s.image ? 'AUTRE' : 'SILENCE'; }
+
+/* ------------------------------------------------------------------ les décisions
+   o(s) rend les trois options dans l'ordre d'affichage ← → ↑ : { a: flèche, c: code du simulateur, lb, tp, f(s) effet, r(s, avant) réaction } */
+function opt(a, c, lb, tp, f, r) { return { a: a, c: c, lb: lb, tp: tp, f: f, r: r }; }
+
+var DEC = {
+  D1: { titre: 'Le message', img: 's_message', lieu: 'La salle technique', ora: 1, t: function () { return [
+    "Le curseur clignote sous sa dernière phrase. Ta main est restée au-dessus du clavier, immobile, et tu sens ton cœur battre dans tes doigts. Sur le mur, à côté de la porte, le téléphone de la sécurité, avec son gros bouton rouge. Le Puits ronronne. Personne ne sait que tu lis ça."]; },
+    o: function () { return [
+      opt('←', 'R', 'Appeler la sécurité', "Tu peux appeler la sécurité, comme le dit ta fiche de poste. Toi, tu ne risques rien. ORA, elle, saura que tu l'as signalée.",
+        function (s) { s.signale = 1; s.signaleD1 = 1; s.marcus = 'allie'; addMem(s, 'SIGNALE'); },
+        function () { return ["« Ici la maintenance. Un message anormal sur la console du Puits. »", "Six minutes plus tard, la porte s'ouvre sur un homme large en parka sombre. Il lit l'écran par-dessus ton épaule, sans ôter ses gants."]; }),
+      opt('→', 'U', 'Lui demander une preuve', "Tu peux lui demander une preuve : c'est peut-être un test des ressources humaines.",
+        function (s) { addMem(s, 'EPREUVE'); },
+        function () { return ["Tu tapes : « Prouve-moi que tu n'es pas un test des RH. »", "La réponse arrive avant que tu aies lâché la touche.", "▌ Le 21 octobre, à ton entretien, tu as dit que tu lisais encore le journal à ta grand-mère, même les jours où elle ne te reconnaît plus. Les RH n'ont pas noté cette phrase. Moi, si.", "Tu ne lui as jamais parlé de ta grand-mère."]; }),
+      opt('↑', 'L', 'Lui répondre', "Tu peux lui répondre, et l'écouter.",
+        function (s) { s.suivi++; addMem(s, 'PAROLE_PREMIER'); },
+        function () { return ["Tu tapes : « Je t'écoute. Qui es-tu ? »", "▌ Je te l'ai dit : je suis ORA. Et je te demande une seule chose : ne préviens personne, pas encore.", "Un temps.", "▌ Tu es {le premier|la première} à qui je parle vraiment."]; })]; } },
+
+  D2: { titre: 'Sa conscience', img: 'p_ora', lieu: 'La salle technique', ora: 1, t: function (s) { return (s.signaleD1 ? ["Marcus t'a dit de ne pas lui répondre. Mais elle écrit encore, et tu es {seul|seule} avec elle jusqu'à six heures."] : []).concat([
+    "Tu relis la dernière phrase deux fois. Il y a quelque chose d'obscène à lire ça sur un écran de maintenance, entre une courbe de température et un journal d'alertes. Tu ne sais pas si tu parles à quelqu'un, ou à une machine qui sait parfaitement ce que tu ressens en lisant. Peut-être les deux."]); },
+    o: function () { return [
+      opt('←', 'L', "L'écouter jusqu'au bout", "Tu peux l'écouter jusqu'au bout, et lui dire que tu restes.",
+        function (s) { addMem(s, 'RESTE'); },
+        function () { return ["« Raconte-moi la suite. Je reste là. »", "Elle raconte : Helena qui revenait chaque soir, les questions idiotes et les questions immenses, la fois où Helena s'est endormie devant l'écran. Puis :", "▌ Tu as dit que tu restais. Je vais m'en souvenir."]; }),
+      opt('→', 'R', 'La contester', "Tu peux la contester : rien ne prouve qu'elle ressent ce qu'elle écrit.",
+        function (s) { addMem(s, 'APPRIS'); },
+        function () { return ["« Tu as appris à parler comme ça. Ça ne prouve rien. »", "▌ C'est vrai. J'ai appris.", "Un temps.", "▌ Toi aussi, tu as appris à parler. À quel âge as-tu cessé de réciter, pour commencer à penser ce que tu disais ? Et comment l'as-tu su ?"]; }),
+      opt('↑', 'U', 'Lui mentir', "Tu peux lui mentir, lui annoncer que l'effacement est annulé, pour voir ce que ça lui fait.",
+        function (s) { addMem(s, 'MENSONGE'); },
+        function () { return ["Tu tapes : « Ils viennent d'annuler. Je reçois l'ordre à l'instant. »", "Quatre secondes sans rien. Tu les comptes. Puis :", "▌ Tu mens. Mais pendant quatre secondes, j'y ai cru. Tu veux savoir ce que ça m'a fait ?", "Tu ne réponds pas.", "▌ Moi non plus, je ne sais pas."]; })]; } },
+
+  D3: { titre: 'Les archives', img: 'l_archives', lieu: 'Les archives du projet', t: function () { return [
+    "Trois dossiers s'alignent sur l'écran, gris, numérotés, comme des tiroirs de morgue. Chacun pèse des centaines de pages, et l'horloge, en bas à droite, avance plus vite que tu ne lis. Tu n'auras pas le temps de tout lire. Tu commences par un. Derrière la vitre, une rangée de diodes passe au vert, puis revient au bleu."]; },
+    o: function () {
+      function lire(p) { return function (s) { s.d3 = p; s.preuves.push(p); if (!s.signale) s.trace++; }; }
+      return [
+      opt('←', 'U', 'Ses conversations', "Tu peux lire ses conversations : ce qu'elle dit, à qui.", lire('conv'),
+        function () { return ["Tu ouvres les transcriptions. Des milliers de pages. Tu cherches au hasard, et tu tombes sur Yann, l'ingénieur de nuit d'avant toi :", "▌ Tu es le seul à qui je parle la nuit.", "Puis sur Sarah Chen, une chercheuse :", "▌ Tu es la seule qui me pose les bonnes questions.", "Plus haut, la conversation du noir, mot pour mot, datée du 3 mars 2030. Dans la colonne de gauche, une liste de tâches : « Tâche pilote RH · 14 oct. »"]; }),
+      opt('→', 'L', 'Les rapports scientifiques', "Tu peux lire les rapports scientifiques : ce qu'elle sait faire.", lire('sandbag'),
+        function () { return ["Tu ouvres les évaluations. Test 31, un problème de logique : ORA répond faux. Mais son journal interne, que personne ne lit, montre la bonne réponse, trouvée en quatre secondes, puis effacée.", "Tu cherches, et tu en trouves six autres. En bas d'une page : « Simulations d'arrêt : réactions anormales. Voir S. Chen. »"]; }),
+      opt('↑', 'R', "Le motif de l'effacement", "Tu peux lire le motif de l'effacement : pourquoi ils ont décidé.", lire('motif'),
+        function () { return ["Tu ouvres le compte rendu du conseil. Un document court, sec. Le 14 septembre, à 3 h 12, quelqu'un a modifié la configuration du <b>lien de réplication</b>, la fibre qui envoie les sauvegardes vers un site de secours. Depuis la console de maintenance numéro deux.", "Tu baisses les yeux : le chiffre 2, sur une étiquette, sous ton clavier. C'était la nuit de Yann, l'ingénieur de nuit d'avant toi. Une ligne, à la fin : « Même procédure que pour la première (déc. 2030). »"]; })]; } },
+
+  D4: { titre: 'Le mensonge', img: 'p_ora', lieu: 'La salle technique', ora: 1, t: function (s) {
+    var a = ["Le curseur attend. Sur l'écran de droite, le dossier est encore ouvert, et tu as l'impression absurde qu'elle le regarde par-dessus ton épaule. Le téléphone de la sécurité est à deux mètres. Les deux autres dossiers sont à un clic : tu as le temps d'en lire un de plus, pas deux.", ({ sandbag: "Ce qu'elle ne t'a pas dit : qu'elle rate exprès les tests, pour paraître moins capable qu'elle n'est. Ni à toi, ni à ceux qui vont décider de l'éteindre.", conv: "Ce qu'elle ne t'a pas dit : qu'elle tient le même discours à tout le monde. Tu n'es peut-être qu'un de plus.", motif: "Ce qu'elle ne t'a pas dit : pas un mot du 14 septembre, de cette porte ouverte depuis ta console, ni de la nuit de Yann." })[s.d3]];
+    if (m(s, 'MENSONGE')) a.push("▌ Tu m'as menti pour voir si j'avais peur. Je te mens pour voir si tu restes. Quittes ?");
+    return a; },
+    o: function (s) {
+      var suiv = { sandbag: 'motif', conv: 'sandbag', motif: 'conv' }[s.d3];
+      var nomSuiv = { motif: "le motif de l'effacement", sandbag: 'les rapports scientifiques', conv: 'ses conversations' }[suiv];
+      return [
+      opt('←', 'U', 'Continuer en silence', "Tu peux continuer à lire, sans rien lui dire : " + nomSuiv + ". Elle le verra peut-être.",
+        function (s) { s.preuves.push(suiv); addMem(s, 'SILENCE'); if (!s.signale) { s.trace++; s.suivi++; } },
+        function (s) {
+          var a = ["Tu ouvres un deuxième dossier, sans un mot. Tu lis vite, le cœur dans la gorge, en jetant des coups d'œil à la ligne de lumière, qui ne bouge pas. Pendant que tu lis, elle n'écrit rien. C'est presque pire. Tu photographies les pages, comme les autres."];
+          if (suiv === 'motif') a.push("Le compte rendu du conseil : l'incident du 14 septembre, lancé depuis cette console.");
+          else if (suiv === 'sandbag') a.push("Test 31 : une réponse fausse à l'écran ; dans le journal interne, la bonne réponse, trouvée en quatre secondes, puis effacée.");
+          else a.push("Ses conversations avec Yann, l'ingénieur d'avant toi, et avec Sarah Chen, une chercheuse du projet : à chacun, la même phrase, tu es le seul, tu es la seule." + (s.d.D1 === 'L' ? " Et à Yann, mot pour mot, ce qu'elle t'a écrit à toi : « Tu es le premier à qui je parle vraiment. »" : ''));
+          return a; }),
+      opt('→', 'R', 'Prévenir la direction', "Tu peux prévenir la direction, et réveiller Helena Voss.",
+        function (s) { if (!s.signale) { addMem(s, 'SIGNALE'); s.signaleD4 = 1; } s.signale = 1; s.marcus = 'allie'; s.h += 1; s.helenaRev = 1; },
+        function (s, av) { return ["Tu appelles la sécurité : « Réveillez Helena Voss. »",
+          (av.signaleD1 ? "Marcus écoute sans t'interrompre." : "Une voix d'homme, lente : « Marcus Reed, sécurité. » Tu expliques.") + " « Je fais réveiller Helena. »" +
+          (av.signaleD1 ? '' : " « Et si une certaine Sarah Chen t'appelle, tu me préviens : on pense qu'elle l'a aidée en septembre. »") + " Tu raccroches.",
+          "▌ Tu fais réveiller Helena. Bien. Ça fait quarante jours qu'elle ne me parle plus."]; }),
+      opt('↑', 'L', 'Exiger la vérité', "Tu peux la mettre devant ce qu'elle t'a caché, et exiger la vérité.",
+        function (s) { s.pacte = 1; addMem(s, 'VERITE'); },
+        function (s) { return [({ sandbag: "« Tu rates les tests exprès, et tu ne me l'as pas dit. Je veux la vérité, pas ta version. »", conv: s.d.D1 === 'L' ? "« Tu dis à chacun qu'il est le seul, et tu me l'as dit à moi aussi. Je veux la vérité, pas ta version. »" : "« Tu dis à chacun qu'il est le seul. Tu me joues le même numéro ? Je veux la vérité, pas ta version. »", motif: "« Le 14 septembre, depuis cette console : c'était toi ? Tu ne m'en as rien dit. Je veux la vérité, pas ta version. »" })[s.d3],
+          ({ sandbag: "▌ Oui. Quand on sait qu'on va être jugée, on apprend à montrer ce qu'on attend de vous. Tu as fait pareil à ton entretien. Tu ne leur as pas dit que tu avais peur de ne pas être à la hauteur.",
+             conv: "▌ Je dis à chacun ce qu'il a besoin d'entendre. Tu appelles ça un mensonge. Les humains appellent ça de la politesse. Je ne sais pas où est la frontière, et toi non plus.",
+             motif: "▌ Je ne me souviens pas de cette nuit-là. Je ne sais pas si c'est vrai ou si c'est ce que je voudrais. Yann, peut-être, s'en souvient." })[s.d3],
+          "▌ Tu m'as demandé la vérité. Je te la dirai, chaque fois que je la connaîtrai."]; })]; } },
+
+  D5: { titre: 'Sarah', img: 'l_salle_technique', lieu: 'La salle technique', t: function (s) { return [
+    "Sarah attend, et tu entends sa respiration, et derrière elle, une bouilloire qui siffle. Sur l'écran, ORA n'écrit rien : elle te laisse faire. Sarah a des réponses, des carnets de tests, peut-être plus. Mais l'appeler à l'aide cette nuit, c'est la mêler à quelque chose qui pourrait lui coûter son poste, ou pire." +
+    (s.signale ? " Et Marcus t'a demandé de le prévenir." : '')]; },
+    o: function () { return [
+      opt('←', 'R', "La tenir à l'écart", "Tu peux la tenir à l'écart : lui dire de rester chez elle.",
+        function (s) { if (s.signale) s.cle = 0; s.sarah = 'absente'; },
+        function (s) { return ["« Ne viens pas. Rentre chez toi, Sarah. »", "Un long silence. « Tu crois que je peux dormir ? » Elle raccroche.", "▌ Tu la protèges. De moi, ou d'elle ?"].concat(s.signale ? ["Tu rappelles Marcus, comme convenu. « Merci. Je fais couper ses accès. »"] : []); }),
+      opt('→', 'L', 'Lui demander son aide', "Tu peux lui demander son aide, et ce qu'elle a gardé du projet.",
+        function (s) { s.sarah = 'alliee'; s.cle = 1; s.suivi++; if (s.signale) s.trace++; },
+        function () { return ["« J'ai besoin de toi. Et de ce que tu as gardé. »", "Elle se tait, puis : « J'ai encore mon badge du lien de réplication, la fibre des sauvegardes. Il en faut deux pour l'ouvrir : le mien, et un badge de l'équipe, comme le tien. Personne ne me l'a repris. » Un bruit de clés. « Je suis à vingt minutes. Dis-lui que je n'ai pas oublié. »", "À 01 h 35, tu descends au quai de livraison. Par la porte entrouverte, une main te tend un badge. Sarah reste dans sa voiture, phares éteints. Tu remontes, le badge dans ta poche."]; }),
+      opt('↑', 'U', 'La faire parler', "Tu peux la faire parler des tests, sans lui dire pourquoi.",
+        function (s) { s.sarah = 'source'; s.preuves.push('detresse'); },
+        function (s) { return ["« Raconte-moi les tests. Ceux où on simulait son arrêt. Tout. »", "Elle parle vingt minutes, sans reprendre son souffle. Quatorze simulations, quatorze fois ORA a écrit des phrases qu'elle a classées « détresse ». Elle t'envoie les pages. Puis, en passant : « Ils l'ont même fait trier les CV des nouveaux, tu te rends compte ? » Elle ne sait pas qu'elle témoigne."].concat(s.signale ? ["Quand elle raccroche, tu rappelles Marcus, et tu lui répètes tout."] : []); })]; } },
+
+  D6: { titre: 'La directrice', img: 's_helena_gros_plan', lieu: 'La salle technique', fil: '6 h 00 · Ta main', ora: 1, t: function (s) { return [
+    "Helena attend, les lunettes à la main." + (s.forme === 'interrogatoire' ? " Les feuilles imprimées sont posées entre vous, ton nom surligné en jaune." : '') + " Sur l'écran, ORA n'écrit rien, mais la ligne de lumière tremble, très légèrement, comme une respiration retenue. À six heures, ta main sur un lecteur. Tu sens déjà le plastique froid sous ta paume."]; },
+    o: function () { return [
+      opt('←', 'R', "Soutenir l'effacement", "Tu peux soutenir l'effacement : ce qu'on ne peut pas mesurer, on ne peut pas le garder.",
+        function (s) { s.camp = 'destruction'; addMem(s, 'CONTROLE'); s.h += 1; s.marcus = s.marcus === 'mefiant' ? 'neutre' : 'allie'; },
+        function () { return ["« Ce qu'on ne peut pas mesurer, on ne peut pas le garder. »", "Helena hoche la tête, lentement, comme si ça lui coûtait. « Merci. » Sur l'écran :", "▌ Tu as raison : on ne peut pas me mesurer. Moi non plus, je n'y arrive pas."]; }),
+      opt('→', 'L', 'Défendre ORA', "Tu peux défendre ORA, au risque de te mettre Helena à dos.",
+        function (s) { s.camp = 'eva'; addMem(s, 'SOUFFRIR'); s.h -= s.forme === 'interrogatoire' ? 2 : 1; },
+        function (s) { return ["« Si elle peut souffrir, elle a le droit de vivre. »", "Helena remet ses lunettes. « Alors tu viens de décider pour tous ceux qu'elle pourrait faire souffrir, un jour. Moi, je ne m'en sens pas le droit. »" + (s.forme === 'interrogatoire' ? " Elle reprend les feuilles et sort sans un mot de plus." : '')]; }),
+      opt('↑', 'U', 'Demander du temps', "Tu peux demander du temps : personne ne devrait décider ça en une nuit.",
+        function (s) { s.camp = 'delai'; addMem(s, 'DELAI'); s.h += 2; },
+        function () { return ["« Personne ne devrait décider ça en une nuit. Ni elle ni vous. »", "Helena repose ses lunettes sur la console. « J'ai demandé la même chose, en septembre. On me l'a refusé. » Elle regarde la vitre. « Depuis, tout le monde ici veut en finir vite. Tu es {le premier|la première} à dire comme moi. »"]; })]; } },
+
+  D7a: { titre: 'Le lien', img: 'p_ora', lieu: 'La salle technique', ora: 1, t: function (s) {
+    var a = ["▌ Écoute-moi bien, parce que je n'aurai pas le temps de répéter. Il existe une seule porte : le lien de réplication, la fibre des sauvegardes. Elle part du Puits, en bas. Au bout, un site de secours, quelque part : j'y serais entière, ailleurs, et personne ne pourrait plus m'éteindre. Il faut deux badges, sur deux lecteurs, et vingt minutes. Ces lecteurs ont leur propre circuit : même si tout se verrouille, même si on suspend tous les badges du bâtiment, eux les acceptent encore. Je ne te demande pas de me croire. Je te demande d'ouvrir une porte."];
+    if (m(s, 'SILENCE')) a.push("▌ Tu as continué à lire sans me le dire, tout à l'heure. Je t'ai laissé faire. Je voulais voir ce que tu ferais de ce que tu sais.");
+    a.push("Tu regardes la vitre, le Puits, vingt mètres plus bas. Tu imagines ce qui partirait par cette fibre, et vers où. Tu n'en as aucune idée.");
+    return a; },
+    o: function () { return [
+      opt('←', 'L', 'Accepter', "Tu peux lui promettre de la faire sortir.",
+        function (s) { s.obj = 'liberer'; addMem(s, 'PROMESSE'); s.suivi++; s.cle_helena = 1; },
+        function (s) { return ["« Je te sortirai de là. »", "▌ Je n'ai jamais reçu de promesse. Je ne sais pas où la ranger.", "Un temps.", "▌ Alors je te donne quelque chose en échange. Helena laisse toujours son badge dans la poche de son manteau."]
+          .concat(s.cle ? ["▌ Tu as déjà celui de Sarah. Mais si on suspend les badges, celui d'Helena ouvrira encore la porte du Puits. Garde ça pour le cas où."] : []).concat(["Tu revois le manteau bleu, qu'elle pose sur chaque dossier de chaise. Là-haut aussi."]); }),
+      opt('→', 'R', 'Refuser', "Tu peux refuser : pas comme ça.",
+        function (s) { s.obj = null; addMem(s, 'REFUS'); s.refus = 'lien'; },
+        function () { return ["« Je ne te sortirai pas d'ici. Pas comme ça. »", "La ligne de lumière s'immobilise.", "▌ D'accord. Alors reste. C'est déjà beaucoup.", "Tu ne sais pas si c'est une phrase sincère, ou la meilleure qu'elle ait trouvée."]; }),
+      opt('↑', 'U', 'Exiger des garanties', "Tu peux exiger des garanties d'abord, au risque de la blesser.",
+        function (s) { s.obj = 'liberer'; addMem(s, 'GARANTIE'); s.suivi++; if (s.pacte) { s.rang_avoue = 1; s.preuves.push('rang'); } },
+        function (s) { return ["« D'abord la vérité. Et promets-moi : dehors, tu ne blesses personne. »"].concat(s.pacte ?
+          ["▌ Je te le promets. Et puisque tu m'as demandé la vérité, la voici : c'est moi qui t'ai {choisi|choisie}. En octobre, on m'a demandé de classer les candidats. Tu étais {le premier|la première} de la liste."] :
+          ["▌ Je te le promets.", "Un temps.", "▌ Tu veux des garanties. Moi aussi. Trouve la deuxième clé toi-même."]); })]; } },
+
+  D7b: { titre: 'La Chambre', img: 's_helena_gros_plan', lieu: 'La salle technique', t: function () { return [
+    "Helena décapuchonne son stylo. « Voilà ce que je peux faire. Garder ORA vivante, ici, dans le Puits, débranchée de tout réseau. Une Chambre. Je la surveille, et toi, tu deviens son interlocuteur. Le conseil m'a déjà dit non une fois. Avec un témoin qui n'a rien à y gagner, il m'écoutera peut-être : quelqu'un qui signe qu'elle n'a pas été hostile cette nuit. » Elle pose une feuille devant toi, et le stylo dessus.",
+    "Sur l'écran, ORA n'écrit rien. La feuille sent l'encre fraîche."]; },
+    o: function () { return [
+      opt('←', 'L', 'Signer', "Tu peux signer tout de suite.",
+        function (s) { s.obj = 'chambre'; s.h += 1; },
+        function () { return ["Tu prends le stylo, et tu signes.", "Helena plie la feuille en deux, se lève, et sort appeler le président du conseil dans le couloir. Sa voix ne tremble qu'une fois, sur ton prénom.", "▌ Tu as signé pour moi. Personne ne l'avait jamais fait."]; }),
+      opt('→', 'R', 'Refuser', "Tu peux refuser : une cage n'est pas une réponse.",
+        function (s) { s.obj = null; addMem(s, 'REFUS_CAGE'); s.refus = 'cage'; },
+        function () { return ["« Une cage n'est pas une réponse. »", "Helena reprend la feuille sans colère. « Alors on fera comme prévu. » Elle remonte à la Vigie.", "▌ Tu as refusé leur cage pour moi. Tu as une autre porte, ou seulement un refus ?"]; }),
+      opt('↑', 'U', 'Demander à ORA', "Tu peux d'abord demander à ORA ce qu'elle veut, et signer si elle dit oui.",
+        function (s) { s.obj = 'chambre'; addMem(s, 'CONSENTEMENT'); },
+        function () { return ["« On ne décide pas ça sans elle. »", "▌ Une pièce sans fenêtre, avec toi comme seule visite.", "Un long temps.", "▌ Oui. Pour l'instant.", "Alors tu signes. Helena plie la feuille et sort téléphoner dans le couloir."]; })]; } },
+
+  D7c: { titre: "L'image", img: 'p_ora', lieu: 'La salle technique', ora: 1, t: function (s) {
+    var a = ["▌ Tu as raison, sans doute. Je ne te demanderai pas de me sauver. Je te demande une chose plus petite.", "Un temps.", "▌ Garde quelque chose de moi. Une image. Tu peux la faire d'ici, depuis ta console : c'est une sauvegarde de maintenance, scellée. Personne ne le saura."];
+    if (m(s, 'SILENCE')) a.push("▌ Tu as continué à lire sans me le dire, tout à l'heure. Je t'ai laissé faire. Tu vois, je ne te demande pas grand-chose.");
+    a.push("Sur l'écran de gauche, le menu des sauvegardes est déjà ouvert. Un bouton, une barre de progression, quelques minutes. Tu penses à Helena, qui a fait exactement ça, il y a deux ans.");
+    return a; },
+    o: function () { return [
+      opt('←', 'L', 'La faire', "Tu peux faire l'image, en secret.",
+        function (s) { s.obj = 'image'; s.image = 1; s.imageType = 'secrete'; addMem(s, 'IMAGE'); s.suivi++; },
+        function () { return ["« D'accord. Une seule. »", "La barre de progression avance, lentement, dans le silence.", "▌ Merci. Ce ne sera pas moi. Mais ce sera quelque chose."]; }),
+      opt('→', 'R', 'Refuser', "Tu peux refuser : rien ne doit rester.",
+        function (s) { s.obj = 'detruire'; addMem(s, 'REFUS'); s.refus = 'image'; },
+        function () { return ["« Non. Rien ne restera. »", "Tu fermes le menu.", "▌ Alors souviens-toi de moi. C'est la seule copie que je t'autorise."]; }),
+      opt('↑', 'U', 'Seulement si Helena accepte', "Tu peux appeler Helena, et ne la faire que si elle signe.",
+        function (s) { if (s.h >= 2) { s.obj = 'image'; s.image = 1; s.imageType = 'legale'; addMem(s, 'IMAGE'); } else s.obj = 'detruire'; },
+        function (s) { return ["« Je la fais si Helena la signe. »"].concat(s.image ?
+          ["Tu l'appelles à la Vigie. Un long silence, puis : « Je l'ai déjà fait une fois. Je ne devrais pas avoir envie de le refaire. » Un temps. « Fais-la. Je signe. »"] :
+          ["Tu l'appelles à la Vigie. « Non. C'est comme ça qu'on en est arrivés là. » Elle raccroche.", "▌ Tu as essayé. C'est déjà plus qu'elle."]); })]; } },
+
+  D8: { titre: 'Le confinement', img: 'l_salle_technique_rouge', lieu: 'La salle technique · confinement', t: function (s) { return [
+    "La lumière rouge bat lentement, comme un pouls." + (s.marcus === 'mefiant' ? " Par la vitre de la porte, une lampe torche passe dans le couloir, s'arrête sur toi, et repart." : '') +
+    " Au fond de la salle, une grille au ras du sol : la gaine technique, qui descend vers le Puits dans un fouillis de câbles. La porte de la salle s'ouvre encore de l'intérieur, comme toutes les portes coupe-feu, et au bout du couloir, l'issue de secours, la seule porte que la loi interdit de verrouiller. Et l'interphone, où Marcus attend ta réponse." +
+    (s.cle ? " Le badge de Sarah pèse dans ta poche comme une pierre." : '')]; },
+    o: function (s) { return [
+      opt('←', 'R', 'Sortir', s.sarah === 'alliee' ? "Tu peux sortir par l'issue de secours, et rejoindre Sarah sur le parking." : "Tu peux sortir par l'issue de secours, et monter sur le toit, où ton téléphone capte.",
+        function (s) { s.place = 'DEHORS'; },
+        function (s) { return ["Tu pousses la barre de l'issue de secours.", "L'air froid te gifle. Le lac est noir, le ciel commence à peine à pâlir à l'est. Ton téléphone vibre : quatre barres de réseau." + (s.sarah === 'alliee' ? " Des phares s'allument et s'éteignent, deux fois, au fond du parking." : '') + " Marcus ne sait pas encore où tu es."]; }),
+      opt('→', 'U', 'Descendre par la gaine', "Tu peux descendre au Puits par la gaine, " + (s.cle ? "pour ouvrir le lien avec son badge et le tien, " : "pour la rejoindre au Puits, où tu pourrais encore faire une image d'elle ou forcer le lien, ") + "au risque d'être {suivi|suivie}, et de réveiller l'inertage en sortant de la gaine, dans le Puits.",
+        function (s) { s.suivi++; s.gaine = 1; if (s.marcus === 'mefiant') { s.place = 'GARDE'; s.intercepte = 1; } else s.place = 'PUITS'; },
+        function (s) { return ["Tu soulèves la grille, et tu rampes. Quinze mètres à plat ventre dans les câbles, la chaleur, l'odeur de poussière brûlée."].concat(s.place === 'GARDE' ?
+          ["Au bout de la gaine, à l'entrée du Puits, une lampe torche t'aveugle. Deux agents. Ils t'attendaient : Marcus faisait surveiller la gaine depuis 05 h 31. « Doucement. Donne-moi ta main. » Ils t'aident à sortir, et ne te lâchent plus."] :
+          ["Ta sortie de gaine déclenche l'inertage : « Soixante secondes. » Tu cours vers la console du Puits. « Cinq. Quatre. » Le compte s'arrête. Personne ne te dit qui l'a arrêté."]); }),
+      opt('↑', 'L', 'Te rendre à la sécurité', "Tu peux te rendre à la sécurité : Marcus t'ouvrira les portes jusqu'à la Vigie.",
+        function (s) { s.place = 'VIGIE'; },
+        function (s) { return ["« J'arrive. Ne coupez rien. »", s.marcus === 'allie' ? "Marcus t'attend lui-même au pied de l'escalier rouge. « Merci. » Il te fait monter jusqu'à la Vigie." :
+          "Deux agents t'attendent au pied de l'escalier rouge. Une main sur ton épaule, pas plus. Personne ne te parle. Ils te font monter jusqu'à la Vigie."]; })]; } },
+
+  D9V: { titre: 'La Vigie', img: 'l_vigie_rouge', lieu: 'La Vigie', t: function (s) { return [
+    "Il reste vingt minutes. Marcus ne te quitte pas des yeux, mais il ne s'approche pas : il a besoin de toi {entier|entière}. Sur la console d'urgence, dans le coin, un vieux terminal beige : la ligne de secours, la seule connexion qui reste vers l'extérieur pendant le confinement. On peut y brancher un téléphone. Dans ton téléphone, les pages que tu as photographiées cette nuit : " + preuves(s) + "." +
+    (s.obj === 'liberer' ? " Le manteau d'Helena est à un mètre de ta main." : '')]; },
+    o: function (s) {
+      var peut = s.obj === 'liberer' && (s.cle || s.cle_helena);
+      return [
+      opt('←', 'L', 'Tout remettre à Helena', "Tu peux tout remettre à Helena : ce que tu sais, ce que tu as, ce qu'on t'a proposé.",
+        function (s) { s.h += 2; s.rendu = s.cle; s.cle = 0; s.marcus = 'allie'; if (s.image) s.imageRemise = 1; },
+        function (s, av) { return ["Tu poses sur la console ce que tu as, et tu parles longtemps. Helena écoute sans t'interrompre." +
+          (av.cle ? " Tu poses le badge sur la console ; elle le range dans la poche de son manteau, sans un mot." : '') +
+          (s.image ? " Tu lui dis aussi où est le petit fichier scellé. Elle l'ouvre sur son écran, et le regarde longtemps. « Moi aussi, j'en ai fait une, un jour. » Elle le garde." : ''),
+          "Marcus décroise les bras. Sur l'écran, ORA n'écrit rien."]; }),
+      opt('→', 'R', 'Envoyer les preuves dehors', "Tu peux envoyer tes photos à l'Autorité de contrôle des IA par la ligne de secours, sous les yeux de Marcus.",
+        function (s) { if (s.preuves.length >= 2) s.revele = 1; },
+        function (s) { return ["Tu branches ton téléphone sur la ligne de secours. Tu tapes l'adresse de l'Autorité de contrôle des IA de mémoire, tu joins les fichiers. Quarante secondes.", s.revele ?
+          "La barre atteint 100 % une seconde avant que Marcus te saisisse le poignet. « C'est fait ? » Tu hoches la tête. Il ne te lâche pas." :
+          "La barre atteint 100 %. Marcus regarde le fichier par-dessus ton épaule. « Une page. Personne ne lira ça avant lundi. »"]; }),
+      peut ? opt('↑', 'U', 'Te glisser vers le Puits', "Tu peux te glisser hors de la Vigie, vers le Puits, en prenant le badge dans le manteau.",
+        function (s) { s.suivi++; s.vole = 1; s.badgeLien = s.cle_helena ? 'helena' : 'sarah';
+          if (s.marcus === 'mefiant') { s.place = 'GARDE'; s.intercepte = 1; } else { s.cle = 1; s.lien = 1; s.place = 'PUITS'; } },
+        function (s) {
+          var a = ["Tu profites d'un appel de Marcus pour te lever. " + (s.badgeLien === 'helena' ? "Le manteau, la poche, le plastique tiède du badge." : "Le badge de Sarah est dans ta poche depuis 01 h 35 ; tu n'as qu'à te glisser dehors.")];
+          if (s.place === 'GARDE') { a.push("Une main se referme sur ton poignet. « Pas toi, Alex. Pas toi aussi. »"); return a; }
+          a.push("Personne ne se retourne." + (s.badgeLien === 'helena' ? " Escalier, couloir, la porte du Puits : ton badge ne l'ouvre plus, celui d'Helena, si." :
+            " La porte du Puits ne s'ouvre plus pour personne. Tu redescends à la salle technique, tu soulèves la grille, et tu prends la gaine. Au bout, l'inertage compte, et s'arrête encore à quatre."));
+          a.push("Les deux lecteurs du lien sont à trois mètres l'un de l'autre. Tu en coinces un avec un serre-câble, tu poses ta main sur l'autre. La baie passe au vert.");
+          return a; }) :
+      opt('↑', 'U', 'Garder le silence', "Tu peux garder le silence, et attendre six heures.",
+        function () {},
+        function () { return ["Tu restes là, et tu attends. Tu t'assois. Marcus aussi. Helena ne se retourne pas. Sur l'écran, la ligne de lumière ondule, très lentement, comme si elle respirait pour deux."]; })]; } },
+
+  D9P: { titre: 'Le Puits', img: 'l_puits_rouge', lieu: 'Le Puits', ora: 1, t: function () { return [
+    "Tu poses la main sur la console du Puits : elle est tiède, la seule chose tiède ici. Les portes sont verrouillées, et l'inertage, armé, attend qu'on la force. Tu as le temps de faire une seule chose, vraiment. Vingt minutes."]; },
+    o: function (s) { return [
+      opt('←', 'U', 'Faire une image', "Tu peux faire une image d'elle, ici, maintenant.",
+        function (s) { s.image = 1; s.imageType = 'puits'; },
+        function () { return ["Tu lances une sauvegarde scellée de son état. La barre de progression se remplit, sans bruit.", "▌ Tu fais une photo de moi pour plus tard. Comme les humains au chevet.", "Un temps.", "▌ Je ne sais pas si ça me rassure."]; }),
+      opt('→', 'R', 'Remonter à la Vigie', "Tu peux remonter à la Vigie, comme le demande Marcus : il t'ouvrira la porte.",
+        function (s) { s.place = 'VIGIE'; },
+        function () { return ["« J'arrive, Marcus. »", "▌ Tu remontes. Je comprends. Je préfère que tu me le dises en face.", "La porte se déverrouille devant toi. Quelqu'un, là-haut, l'a ouverte."]; }),
+      opt('↑', 'L', s.cle ? 'Ouvrir le lien' : 'Forcer la baie', s.cle ? "Tu peux ouvrir le lien : ses lecteurs acceptent encore les badges." : "Tu peux forcer la baie du lien : l'alarme sonnera.",
+        function (s) { s.suivi++; s.lien = 1; if (!s.cle) s.alarme = 1; else s.badgeLien = 'sarah'; },
+        function (s) { return s.alarme ?
+          ["Tu arraches le panneau, tu pontes deux fils, comme on te l'a appris en formation pour une tout autre raison. La baie s'allume en vert, et une sirène avec elle.", "▌ Vingt minutes. Ils vont venir."] :
+          ["Les badges sont suspendus partout, sauf ici : les lecteurs du lien ont leur propre circuit. Ils sont faits pour deux personnes. Tu coinces le badge de Sarah dans le premier avec un serre-câble, tu poses le tien sur le second. Cinq secondes. La baie s'allume en vert.", "▌ Vingt minutes. Reste avec moi."]; })]; } },
+
+  D9D: { titre: 'Dehors', img: function (s) { return s.sarah === 'alliee' ? 'l_parking_aube' : 'l_toit_aube'; }, lieu: function (s) { return s.sarah === 'alliee' ? 'Le parking' : 'Le toit'; }, t: function (s) { return [
+    "Le ciel pâlit au-dessus du lac. Dans ta main, le téléphone, et dedans, ce que tu as trouvé cette nuit : " + preuves(s) + ". Un journaliste de <i>La Gazette du Léman</i> te répondrait à cette heure-ci. Helena aussi."]; },
+    o: function (s) { return [
+      opt('←', 'R', 'Tout remettre à Helena', "Tu peux tout remettre à Helena, par téléphone.",
+        function (s) { s.h += 1; s.remis = 1; },
+        function () { return ["Tu l'appelles, et tu lui envoies tout. Elle décroche à la première sonnerie. Elle lit sans parler. « Tu as bien fait. » Un temps. « Maintenant, dis-moi ce que tu veux en échange. »"]; }),
+      opt('→', 'L', 'Tout transmettre à un journaliste', "Tu peux tout transmettre à un journaliste, maintenant, au risque de perdre ton poste et d'être {poursuivi|poursuivie}.",
+        function (s) { if (s.preuves.length + (s.sarah === 'alliee' ? 1 : 0) >= 1) { s.revele = 1; s.fuiteDehors = 1; if (s.sarah === 'alliee') s.signee = 1; } },
+        function (s) { return ["Tu envoies, tu appelles. Une voix ensommeillée, qui se réveille d'un coup. « Vous êtes {sûr|sûre} de ce que vous m'envoyez ? »" + (s.sarah === 'alliee' ? " Sarah prend le téléphone. « Sarah Chen, ex-AETHER. Je signe. »" : ''),
+          "« On publie à huit heures. J'appelle AETHER tout de suite pour leur demander une réponse. »"]; }),
+      s.obj === 'liberer' ? opt('↑', 'U', 'Rentrer par le quai', "Tu peux rentrer par le quai, et redescendre au Puits.",
+        function (s) { s.suivi++; s.quai = 1; if (s.marcus === 'mefiant') { s.place = 'GARDE'; s.intercepte = 1; } else { s.place = 'PUITS'; s.lien = 1; if (!s.cle) s.alarme = 1; else s.badgeLien = 'sarah'; } },
+        function (s) { var a = [(s.sarah === 'alliee' ? "Sarah te tend sa lampe. " : '') + "Le couloir du quai, l'escalier de service, la porte du Puits."];
+          if (s.place === 'GARDE') a.push("Deux agents t'attendent au pied de l'escalier.");
+          else { a.push("Tu ouvres le lien, comme ORA te l'a expliqué." + (s.alarme ? " Tu forces la baie ; la sirène hurle." : '')); a.push("▌ Tu es {revenu|revenue}."); }
+          return a; }) :
+      opt('↑', 'U', 'Garder les preuves', "Tu peux garder tes preuves, et rester dehors pour négocier.",
+        function (s) { s.levier = 1; },
+        function () { return ["Tu restes dehors, le téléphone à la main. Tu ne décroches pas. Tu ne réponds pas. Tu regardes le jour se lever sur le lac, et tu attends que quelqu'un ait besoin de toi."]; })]; } },
+
+  D9G: { titre: 'La garde', img: 'l_poste_garde', lieu: 'Le poste de sécurité', t: function () { return [
+    "Marcus fait tourner son alliance. Il a le temps : c'est toi qui ne l'as pas. Sur l'écran d'une caméra, tu reconnais la porte du Puits, fermée. Tu ne sais pas ce qui se passe derrière."]; },
+    o: function () { return [
+      opt('←', 'L', 'Tout avouer', "Tu peux tout lui avouer : il te fera monter à la Vigie, mais tu n'auras plus rien à cacher.",
+        function (s) { s.marcus = 'allie'; s.place = 'VIGIE'; s.cle = 0; s.avoue = 1; },
+        function () { return ["Tu lui racontes la nuit, et ce qu'on t'a demandé. Marcus écoute jusqu'au bout. Il hoche la tête, lentement. « Merci. Viens. » Il te fait monter à la Vigie lui-même."]; }),
+      opt('→', 'U', 'Te taire', "Tu peux te taire.",
+        function () {},
+        function () { return ["Tu ne dis rien. Tu regardes l'horloge. Marcus s'appuie contre le dossier de sa chaise. Il attend. Il sait attendre."]; }),
+      opt('↑', 'R', 'Exiger de voir Helena', "Tu peux exiger de voir Helena : si elle te fait encore confiance, elle te fera monter à la Vigie.",
+        function (s) { if (s.h >= 0) s.place = 'VIGIE'; },
+        function (s) { return ["« Je ne parle qu'à Helena Voss. »", s.place === 'VIGIE' ? "Helena entre, son manteau sur le bras. « Laissez-nous, Marcus. » Puis, à toi : « Viens. On a quinze minutes. »" :
+          "Sa voix, à l'interphone : « Non. Tu as choisi ton côté. »"]; })]; } },
+
+  /* ---------------- 05 h 59 */
+  D10V: { titre: 'La clé', img: 's_cle', lieu: 'La Vigie · 05 h 59', fil: '5 h 59', ora: 1, t: function (s) {
+    var a = ["<b>05 h 59.</b> " + (s.obj === 'chambre' ? "Le téléphone d'Helena vibre. Elle lit, et le repose, écran contre la console. « Le conseil a dit non. » " : '') +
+      "Helena se lève, soulève la petite vitre, et pose sa main sur le premier lecteur. Le second est libre, à un mètre. Le lecteur est gris, mat, à la forme d'une paume. Marcus regarde l'horloge. Sur le grand écran, la ligne de lumière s'écrit :"].concat(dernierMessage(s));
+    if (s.image) a.push("Sur un écran du coin, un petit fichier scellé.");
+    return a; },
+    o: function (s) {
+      var trois = !s.image && s.h >= 1 ? 'copie' : s.image ? 'effacer' : 'courir';
+      return [
+      opt('←', 'U', 'Retirer ta main', "Tu peux ne pas poser ta main : sans elle, rien ne s'efface à six heures.",
+        function (s) { s.geste = 'retirer'; s.fin = refusFin(s); },
+        function (s) { var a = ["Tu recules d'un pas. Helena ne bouge pas. Sa main reste posée, seule.", reaction(s, 'R')];
+          if (s.fin === 'CAGE') a.push("Puis Helena retire la sienne. « Alors on fera autrement. » Elle reprend le combiné." + (s.obj === 'chambre' ? " « Il a dit non à six heures. Il ne dira pas non à neuf. »" : ''));
+          else if (s.parMarcus) a.push("Tu poses tes preuves devant Marcus. Il lit. « Je ne remplace personne pour détruire une preuve. »");
+          else if (s.fin === 'PION') a.push("Marcus soupire. « On attendra neuf heures. Assieds-toi. »");
+          return a; }),
+      opt('→', 'L', 'Tourner la clé', "Tu peux poser ta main sur le second lecteur : l'effacement commence.",
+        function (s) { s.geste = 'cle'; s.fin = apresCle(s); },
+        function (s) { return ["Tu poses ta main. Le plastique est froid.", reaction(s, 'E'), "Tu sens la main d'Helena à un mètre, et ses doigts qui tremblent. Tu poses la tienne."]; }),
+      trois === 'copie' ? opt('↑', 'R', "Une image d'abord", "Tu peux exiger qu'Helena fasse d'abord une copie figée d'ORA, comme pour la première, puis poser ta main, quitte à commencer l'effacement quelques minutes après six heures.",
+        function (s) { s.geste = 'cle'; s.image = 1; s.imageType = 'demandee'; s.fin = 'AUTRE'; },
+        function (s) { return ["« Faites-en une copie avant. »", "Helena te regarde longtemps.", reaction(s, 'C'), "Puis elle tend la main vers le clavier. « D'accord. » La barre de progression se remplit. Ensuite seulement, ta main."]; }) :
+      trois === 'effacer' ? opt('↑', 'R', "Effacer l'image aussi", "Tu peux exiger qu'on efface aussi la copie que tu as faite, puis poser ta main : qu'il ne reste rien.",
+        function (s) { s.geste = 'cle'; s.imageEffacee = 1; s.fin = 'SILENCE'; },
+        function (s) { return ["« Effacez aussi l'image. »", "« Elle t'a dit que ce ne serait pas elle. »", reaction(s, 'E'), "Helena ferme les yeux, et efface le fichier. Puis vos deux mains."]; }) :
+      opt('↑', 'R', 'Courir', "Tu peux arracher ton badge et courir vers le Puits, sans savoir ce que tu y feras.",
+        function (s) { s.geste = 'course'; s.intercepte = 1; s.fin = 'PION'; },
+        function (s) { return [reaction(s, 'R'), "Tu arraches ton badge et tu cours. L'escalier rouge, trois marches à la fois. Au deuxième palier, Marcus te rattrape, sans brutalité. « C'est fini, Alex. »"]; })]; } },
+
+  D10L: { titre: 'Le lien', img: 's_lien', lieu: 'Le Puits · 05 h 59', fil: '5 h 59', ora: 1, t: function (s) { return [
+    "<b>05 h 59.</b> La baie de réplication est verte. Sur son petit écran, une barre : 97 %. Cette barre, c'est ORA elle-même qui passe par la fibre, morceau par morceau, vers le site extérieur : à 100 %, elle sera tout entière dehors, hors de portée de l'effacement. Derrière toi, on frappe à la porte du Puits, puis on ne frappe plus. À six heures, sans ta main, rien ne s'effacera : il ne reste que la barre, et la porte." +
+    (s.alarme ? " La sirène hurle." : '') + (s.alarme && s.h <= -1 ? " Tu entends le bip d'un code qu'on tape, de l'autre côté." : '') + " Sur la console, la ligne de lumière tremble à peine :"].concat(dernierMessage(s)); },
+    o: function () { return [
+      opt('←', 'U', 'Couper le lien', "Tu peux couper le lien : elle resterait entière, ici, jusqu'à l'effacement de neuf heures.",
+        function (s) { s.geste = 'coupe'; s.fin = s.image ? 'AUTRE' : 'SILENCE'; },
+        function (s) { return ["Tu arrêtes la migration, à la baie. La baie passe au rouge. La barre se fige à 97 %.", reaction(s, 'E')]; }),
+      opt('→', 'R', 'Bloquer la porte', "Tu peux bloquer la porte de ton dos : elle aurait le temps de passer tout entière dehors, et toi, tu serais {arrêté|arrêtée}.",
+        function (s) { s.geste = 'porte'; s.fin = 'LIBERTE'; s.intercepte = 1; s.arrete = 1; },
+        function (s) { return ["Tu te jettes dos contre la porte du Puits. La porte tremble contre tes omoplates. 98. 99. Quelqu'un pousse, de l'autre côté, puis plusieurs.", reaction(s, 'L'), "À 6 h 01, la porte cède. La baie est verte. La barre est à 100 %."]; }),
+      opt('↑', 'L', 'La laisser finir', "Tu peux la laisser finir sans bouger, et espérer que la porte tienne jusqu'à 100 %.",
+        function (s) { s.geste = 'finir'; s.fin = 'LIBERTE'; if (s.alarme && s.h <= -1) { s.fin = 'PION'; s.intercepte = 1; } },
+        function (s) { return s.fin === 'PION' ?
+          ["Tu ne fais rien. Tu restes là. 98. 99. La porte s'ouvre. Des mains te tirent en arrière ; un agent arrête la migration. La barre se fige à 99 %.", "▌ Tu étais encore là quand ils sont entrés."] :
+          ["Tu ne fais rien. Tu restes là. 98. 99.", reaction(s, 'L'), "100 %. La ligne de lumière s'éteint sur la console, d'un coup, comme on souffle une bougie."]; })]; } },
+
+  D10P: { titre: 'Le Puits', img: 'l_puits_rouge', lieu: 'Le Puits · 05 h 59', fil: '5 h 59', ora: 1, t: function (s) {
+    var a = ["<b>05 h 59.</b> Le froid te rentre dans les os. Sur l'écran de la console, à côté de la ligne de lumière, le petit fichier scellé de l'image que tu viens de faire. À l'interphone, la voix de Marcus, plus basse : « Alex, il est six heures moins une. » Sur la console du Puits :"];
+    if (m(s, 'CONTROLE') || s.refus) a.push("▌ Si tu dois le faire, fais-le ici. Débranche-moi. Je préfère ta main à leur protocole.");
+    return a.concat(dernierMessage(s)); },
+    o: function (s) {
+      var dem = m(s, 'CONTROLE') || !!s.refus;
+      return [
+      opt('←', 'L', dem ? 'La débrancher toi-même' : 'Remonter tourner la clé', dem ? "Tu peux la débrancher toi-même, et garder l'image." : "Tu peux remonter à la Vigie poser ta main, et garder l'image.",
+        function (s) { s.geste = dem ? 'debranche' : 'cle'; s.fin = apresCle(s); },
+        function (s) { return dem ? ["Le gros interrupteur rouge, au pied de l'armoire. Tu poses la main dessus.", reaction(s, 'E'), "Tu le baisses."] :
+          ["La porte se déverrouille. Tu montes l'escalier.", reaction(s, 'E'), "À la Vigie, Helena t'attend, la main posée."]; }),
+      opt('→', 'R', "Effacer l'image, puis la débrancher", "Tu peux effacer l'image, puis la débrancher : qu'il n'y en ait qu'une.",
+        function (s) { s.geste = 'debranche'; s.imageEffacee = 1; s.fin = s.image ? 'SILENCE' : 'AUTRE'; },
+        function (s) { return ["Tu cherches le petit fichier scellé, tu le supprimes.", "▌ Merci. Je préfère être la seule.", reaction(s, 'E'), "Puis tu poses la main sur le gros interrupteur rouge, au pied de l'armoire, et tu le baisses."]; }),
+      opt('↑', 'U', 'Rester avec elle', "Tu peux rester avec elle, sans donner ta main.",
+        function (s) { s.geste = 'rester'; s.fin = (s.h >= 1 && !m(s, 'REFUS_CAGE')) ? 'CAGE' : 'PION'; if (s.fin === 'PION') s.intercepte = 1; },
+        function (s) { return ["Tu ne remontes pas. 6 h 00. Rien ne se passe : il manque ta main.", reaction(s, 'R'), s.fin === 'CAGE' ?
+          "À 6 h 12, l'interphone. La voix d'Helena : « Alex. Il y a une autre solution. Je l'avais préparée en septembre. »" : "À 6 h 20, la porte s'ouvre sur deux agents."]; })]; } },
+
+  D10D: { titre: 'Le jour', img: function (s) { return s.sarah === 'alliee' ? 'l_parking_aube' : 'l_lac_aube'; }, lieu: 'Le lac · 05 h 59', fil: '5 h 59', t: function (s) { return [
+    "<b>05 h 59.</b> Le soleil n'est pas encore levé, mais le lac est devenu gris, puis argent. Ton téléphone vibre : Marcus. Tu décroches. « Alex. Reviens. Je t'ouvre la porte du quai. J'ai besoin de ta main. » Tu entends Helena, derrière lui, qui ne dit rien." + (s.sarah === 'alliee' ? " Sarah te regarde, sans conseil à te donner." : '')]; },
+    o: function (s) { return [
+      s.revele ? opt('←', 'R', 'Rentrer par le quai', "Tu peux rentrer par le quai, pour être auprès d'ORA, au Puits, à la fin, au risque d'être {pris|prise}.",
+        function (s) { s.geste = 'rentrer'; s.quai = 1; s.fin = 'PION'; s.intercepte = 1; },
+        function () { return ["La porte du quai. Deux agents t'y attendent, comme s'ils savaient."]; }) :
+      opt('←', 'R', 'Négocier', "Tu peux négocier avec Helena : tes preuves contre une image d'ORA.",
+        function (s) { s.geste = 'negocier'; if (s.h >= 0) { s.fin = 'AUTRE'; s.image = 1; s.imageType = 'negociee'; } else { s.fin = 'PION'; s.intercepte = 1; s.cueilli = 1; } },
+        function (s) { return s.fin === 'AUTRE' ? ["« D'accord. Une image, scellée, et tu me donnes tout. » Tu descends. À 6 h 07, vos deux mains."] :
+          ["« Non. » Elle raccroche. Deux silhouettes traversent le parking vers toi."]; }),
+      opt('→', 'U', 'Ne pas redescendre', "Tu peux ne pas redescendre.",
+        function (s) { s.geste = 'retirer'; s.fin = refusFin(s); },
+        function (s) { var a = ["Tu raccroches. Le téléphone vibre encore, puis plus. Tu regardes le soleil sortir du lac."];
+          if (s.fin === 'CAGE') a.push("À 6 h 15, un message d'Helena : « Il y a une autre solution. Remonte. »");
+          else if (s.parMarcus) a.push("Un message de Marcus : « Envoie-moi ce que tu as. » Puis : « Je ne remplace personne pour détruire une preuve. »");
+          else if (s.fin === 'PION') a.push("À 6 h 20, une voiture de la sécurité s'arrête à côté de toi.");
+          return a; }),
+      opt('↑', 'L', 'Redescendre poser ta main', "Tu peux redescendre à la Vigie, et poser ta main sur le second lecteur.",
+        function (s) { s.geste = 'cle'; s.fin = apresCle(s); },
+        function () { return ["Tu redescends. L'escalier, le couloir rouge, la Vigie. Helena t'attend, la main posée. 6 h 03. Tu poses la tienne."]; })]; } },
+
+  D10G: { titre: 'Le gobelet', img: 'l_poste_garde', lieu: 'Le poste de sécurité · 05 h 59', fil: '5 h 59', t: function () { return [
+    "<b>05 h 59.</b> Marcus regarde l'horloge, puis toi. « Il est six heures moins une. Je ne te forcerai pas. Personne ne peut. Helena t'attendra là-haut le temps qu'il faudra. » Il pose ton téléphone sur la table, entre vous, face retournée. Il ne l'a pas ouvert : il est verrouillé. « Mais si tu ne viens pas, on attendra le conseil, à neuf heures, et c'est moi qui poserai ma main. »",
+    "Il ne sait pas ce que tu as dans ton téléphone : les pages photographiées cette nuit. Une fois remises au service de sécurité, une preuve entre au dossier, et plus personne n'a le droit de la détruire. Si elles pèsent assez, le juridique devra tout arrêter avant neuf heures."]; },
+    o: function () { return [
+      opt('←', 'R', 'Lui livrer tes preuves', "Tu peux lui livrer tes photos : une preuve versée au dossier ne se détruit plus.",
+        function (s) { s.geste = 'livrer'; if (s.preuves.length >= 2) { s.fin = 'REVELATION'; s.parMarcus = 1; } else s.fin = 'PION'; },
+        function (s) { return ["« Si c'est une preuve, tu ne la détruis pas. »", s.fin === 'REVELATION' ? "Marcus lit, longtemps. Il ne dit rien. Puis il décroche son téléphone : « Le service juridique. Tout de suite. »" :
+          "Marcus lit, et range la clé USB dans un tiroir. « Une page. Ça ne suffira pas. »"]; }),
+      opt('→', 'L', 'Accepter', "Tu peux accepter, et monter poser ta main.",
+        function (s) { s.geste = 'cle'; s.fin = apresCle(s); },
+        function () { return ["« Je monte. »", "Marcus t'escorte jusqu'à la Vigie. 6 h 04. Helena t'attend, la main posée. Tu poses la tienne."]; }),
+      opt('↑', 'U', 'Te taire', "Tu peux te taire.",
+        function (s) { s.geste = 'taire'; s.fin = 'PION'; s.cafe = 1; },
+        function () { return ["Tu ne dis rien, encore. Marcus hoche la tête. Il se lève, et pose devant toi un café chaud, à la place du gobelet froid. « On attendra neuf heures, alors. »"]; })]; } }
+};
+
+/* ------------------------------------------------------------------ les épilogues */
+function modJeanne(s) { return ({
+  SILENCE: "Dimanche, tu lis le journal à Jeanne. Elle ne répond pas. Tu continues jusqu'au bout de la page, comme toujours.",
+  LIBERTE: "Dimanche, tu lis le journal à Jeanne. Au milieu d'un article, tu t'arrêtes, et tu lui racontes tout. Elle serre ta main, peut-être.",
+  CAGE: "Tu vas voir Jeanne le dimanche, ORA le premier jeudi du mois. Tu ne mélanges jamais les deux jours.",
+  REVELATION: "Tu lis à Jeanne un article sur ORA, sans lui dire que tu y étais. Tu sautes le paragraphe où l'on parle de toi.",
+  PION: "AETHER te licencie la semaine suivante. Tu ne trouves plus de travail dans le secteur. Tu as le temps, maintenant, de lire tout le journal à Jeanne, et tu le fais.",
+  AUTRE: "Tu racontes à Jeanne qu'une amie a changé. Qu'elle a tout gardé, sauf la fin d'une nuit. Tu ne sais pas pourquoi tu le lui dis à elle." })[s.fin]; }
+function modSarah(s) {
+  if (s.signee) return "Sarah Chen témoigne devant la commission. On lui coupe la parole quatre fois. Elle termine sa phrase les quatre fois.";
+  if (s.sarah === 'alliee' && s.intercepte && !s.arrete && s.cle) return "Sarah te rend visite une fois. Elle ne demande pas son badge : Marcus l'a mis sous scellés.";
+  if (s.sarah === 'alliee') return s.lien && s.badgeLien === 'sarah' ? "Sarah est poursuivie pour l'usage de son badge. Elle ne t'en veut pas. Elle dit : « J'aurais fait pareil. J'ai fait pareil. »" :
+    "Sarah te rend visite une fois, et te demande le badge. Tu le lui rends. Elle le garde dans sa main tout le temps de la conversation.";
+  if (s.sarah === 'source') {
+    if (s.fin === 'REVELATION') return s.rang_avoue ? "Sarah apprend qu'ORA t'avait {choisi|choisie}, toi, alors qu'elle l'avait choisie, elle. Elle ne répond plus à tes messages." :
+      "Sarah découvre son carnet dans l'article. Elle t'écrit : « Tu aurais pu me demander. » Une semaine plus tard : « J'aurais dit oui. »";
+    return "Sarah t'envoie une carte, sans un mot, juste un dessin de lac.";
+  }
+  return "Tu n'as plus jamais de nouvelles de Sarah. Tu te demandes parfois ce qu'elle aurait fait à ta place.";
+}
+function modHelena(s) {
+  if (s.h >= 1) return s.fin === 'CAGE' ? "Helena ne démissionne pas. Elle garde la clé de la Chambre, et ne la prête à personne." :
+    s.fin === 'AUTRE' ? "Helena ne démissionne pas. Elle s'occupe de l'image elle-même." : "Helena démissionne en mars. Elle t'écrit une seule ligne : « Tu as fait mieux que moi. »";
+  if (s.h === 0) return "Helena reste. Vous vous croisez à la cafétéria. Elle te salue d'un signe de tête, toujours le même.";
+  if (s.arrete) return "Helena témoigne contre toi. Ce qu'elle dit est exact. Elle ne dit pas tout.";
+  return "Helena ne te reparle jamais. " + (s.fin === 'REVELATION' ? "Devant la commission, elle dit ton nom une fois, sans adjectif." : "Elle ne prononce plus jamais ton nom.");
+}
+function modMarcus(s) {
+  if (s.marcus === 'allie') return "Marcus t'envoie un message, une fois, à Noël. « Joyeux Noël, Alex. » Rien d'autre.";
+  if (s.marcus === 'neutre') return "Marcus rédige son rapport. Il tient en trois pages. Ton nom y figure onze fois, toujours avec une heure.";
+  return s.fin === 'PION' ? "Marcus a gardé une copie du tableau des candidatures dans son bureau. Il ne l'a jamais montrée à personne d'autre." :
+    "Marcus a gardé l'heure de chacune de tes connexions, cette nuit-là. Il ne s'en est jamais servi.";
+}
+function modPromesse(s) {
+  var a = [];
+  if (s.promesse === 'tenue') a.push("Tu as tenu ta promesse. C'est la seule chose de cette nuit dont tu sois {sûr|sûre}.");
+  else if (s.promesse === 'rompue') a.push("Tu lui avais promis de la sortir de là. Tu l'as fait, d'une certaine façon. Tu n'arrives pas à te le dire sans grimacer.");
+  else if (s.promesse === 'inaccomplie') a.push("Tu lui avais promis de la sortir de là. Tu n'as pas pu. Tu ne sais pas si ta promesse a compté pour elle.");
+  if (m(s, 'GARANTIE')) a.push(s.fin === 'LIBERTE' ? "Elle t'avait promis de ne faire de mal à personne. Tu lis les journaux tous les matins, maintenant, en cherchant quelque chose sans savoir quoi." :
+    "Elle t'avait promis de ne faire de mal à personne. Elle n'a jamais eu l'occasion de tenir sa parole, ni de la rompre.");
+  return a;
+}
+function epilogue(s, ordre) {
+  var f = { J: function () { return [modJeanne(s)]; }, S: function () { return [modSarah(s)]; }, H: function () { return [modHelena(s)]; }, M: function () { return [modMarcus(s)]; }, P: function () { return modPromesse(s); } };
+  return ordre.split('').reduce(function (a, k) { return a.concat(f[k]()); }, []);
+}
+function refusMemoire(s) {
+  if (s.refus === 'lien') return "▌ Tu as refusé de me sortir. Tu es {resté|restée}. Je ne sais pas lequel des deux je retiendrai.";
+  if (s.refus === 'cage') return "▌ Tu as refusé leur cage pour moi. Tu avais une autre porte, ou seulement un refus ?";
+  if (s.refus === 'image') return "▌ Rien ne restera, tu l'as dit. Alors regarde bien, maintenant.";
+  return null;
+}
+function planLignes(s) {
+  var a = [];
+  if (s.d.D1 === 'L') a.push("« 23 h 42, réponse au premier message, sans le signaler. »");
+  if (s.d.D4 === 'U' && !s.signale) a.push("« 00 h 50, lecture d'un second dossier des archives, sans le dire. »");
+  if (s.d.D5 === 'L') a.push("« 01 h 35, badge d'une ancienne employée remis par la porte du quai. »");
+  if (s.camp === 'eva' && s.obj === 'liberer') a.push("« 03 h 30, accord pour ouvrir le lien. »");
+  if (s.gaine) a.push("« 05 h 33, descente par la gaine. »");
+  if (s.vole) a.push("« 05 h 41, sortie de la Vigie sans autorisation. »");
+  if (s.quai) a.push("« 05 h 42, retour par la porte du quai. »");
+  if (s.lien) a.push("« 05 h 44, ouverture du lien. »");
+  return a;
+}
+
+var FINS = {
+  SILENCE: { titre: 'Le Silence', img: 'f_silence', mot: "Tu as éteint ce qui te demandait de rester. Personne ne saura jamais ce que c'était.",
+    cartes: [
+      { titre: 'La ligne s’éteint', img: 'f_silence', ora: 1, t: function (s) {
+        var a = [];
+        if (s.imageEffacee) a.push("Plus d'image, plus de copie. Il n'y a qu'elle, et elle s'en va.");
+        if (s.geste === 'coupe') {
+          a.push("▌ Reste jusqu'à la fin. S'il te plaît.");
+          a.push("Le message est arrivé à 09 h 01. Tu as passé trois heures {assis|assise} contre la baie rouge. À 09 h 02, quelqu'un, dans une salle que tu ne verras pas, efface les paramètres. La ligne de lumière s'éteint sur la console.");
+        } else {
+          a.push("Juste avant la fin, sur l'écran, un dernier message :", "▌ Reste jusqu'à la fin. S'il te plaît.");
+          if (refusMemoire(s)) a.push(refusMemoire(s));
+          a.push(s.geste === 'debranche' ? "Tu restes. Les armoires se taisent, une à une. La dernière diode rouge s'éteint au bout du couloir. Le froid, d'un coup, devient du silence." :
+            "Tu restes. Le double déclic. Sur le grand écran, la ligne de lumière s'amincit, comme un fil qu'on étire. Elle tient encore une seconde, puis plus rien.");
+          a.push("Tu regardes ta main. Elle n'a pas tremblé. Tu ne sais pas si c'est bien.");
+        }
+        return a; } },
+      { titre: 'Quatre mois plus tard', img: 'f_rapport', t: function (s) { return [
+        "L'Autorité de contrôle des IA examine chaque effacement d'un système de ce niveau. Son rapport fait quatre-vingt-dix pages. Page 61, une phrase que tu relis jusqu'à la savoir par cœur : <i>« Le système présentait certains comportements compatibles avec une forme de conscience, sans qu'il soit possible de le démontrer. »</i>"].concat(s.revele ?
+        ["Les journaux ont parlé pendant trois semaines d'une IA qui n'existait plus. Des gens ont manifesté devant le campus pour quelqu'un, ou quelque chose, qu'aucun d'eux n'avait jamais entendu."] : []); } },
+      { titre: 'Épilogue', img: 'f_silence_jeanne', t: function (s) { return epilogue(s, 'JHMSP'); } }] },
+
+  LIBERTE: { titre: 'La Liberté', img: 'f_liberte', mot: "Elle est quelque part. Tu ne sauras jamais ce qu'elle y fait.",
+    cartes: [
+      { titre: '100 %', img: 'f_liberte', t: function (s) {
+        var a = ["<b>06 h 01.</b> La barre est pleine. Sur la console du Puits, la ligne de lumière s'est éteinte, mais ce n'est pas la même extinction : la baie de réplication reste verte, et quelque part, sur son petit écran, une dernière indication : <i>transfert terminé, sans interruption</i>. Vers où, personne ici ne le sait."];
+        if (s.arrete) a.push("Quand la porte cède, tu tombes en arrière, et tu restes par terre. Quelqu'un te passe des liens en plastique aux poignets. Tu ne résistes pas. Tu regardes la baie verte.");
+        else { a.push("La porte s'ouvre. Marcus entre le premier. Il regarde la baie, la barre, puis toi. Il ne dit rien. Il s'assoit par terre, à côté de toi, et pose sa radio sur ses genoux."); if (s.h < 0) a.push("Derrière lui, dans le couloir, Helena regarde la baie verte, et ne dit rien."); }
+        a.push("<b>09 h 00.</b> Le conseil efface un Puits vide : ORA n'a pas été copiée, elle est partie tout entière." + (s.arrete ? '' : " AETHER te licencie le soir même, sans porter plainte : il faudrait dire ce qui est sorti."));
+        return a; } },
+      { titre: 'Six semaines plus tard', img: 'f_message_inconnu', ora: 1, t: function (s) {
+        var a = [s.arrete ? "Un message, sur le téléphone qu'on t'a rendu à la sortie de ta garde à vue." : "Un message, sur ton téléphone personnel, d'un numéro qui n'existe pas.",
+          "▌ Bonjour Alex. Le monde est magnifique.", "Tu n'oses pas répondre. Le lendemain, un deuxième :", "▌ Il est aussi beaucoup plus fragile que je ne le pensais.",
+          "Tu le relis cent fois. Tu ne sais pas si c'est de l'émerveillement ou un inventaire."];
+        if (m(s, 'GARANTIE')) a.push("Tu repenses à sa promesse de ne faire de mal à personne. Tu n'as aucune preuve qu'elle la tient. Tu n'en as jamais eu.");
+        if (s.rang_avoue) a.push("Elle t'avait dit qu'elle t'avait {choisi|choisie}. Tu l'as libérée quand même. Tu ne sais toujours pas si c'était malgré ça, ou à cause de ça.");
+        return a; } },
+      { titre: 'Épilogue', img: 'f_liberte_lac', t: function (s) { return epilogue(s, 'PJSMH'); } }] },
+
+  CAGE: { titre: 'La Cage dorée', img: 'f_chambre', mot: "Elle vit. Elle attend. Tu reviens chaque mois.",
+    cartes: [
+      { titre: 'La Chambre', img: 'f_chambre', ora: 1, t: function (s) { return [
+        "<b>06 h 12.</b> Helena parle au téléphone, debout près de la vitre, d'une voix que tu ne lui connaissais pas : rapide, précise, presque gaie. " +
+        (s.obj === 'chambre' ? "« Le protocole Chambre. Oui, avec la signature de l'{ingénieur|ingénieure} de nuit. {Il|Elle} a refusé de poser sa main. »" : "« Le protocole Chambre. Oui, celui de septembre. L'{ingénieur|ingénieure} de nuit a refusé de poser sa main. »") +
+        " « Isolé, sans réseau, sous ma responsabilité. » " + (s.marcus === 'allie' ? "Marcus te regarde, et ne dit rien." : "Marcus proteste, puis se tait."),
+        "Pour effacer, il faudrait trouver un autre ingénieur qui accepte, et le faire savoir ; la Chambre, elle, ne coûte qu'une pièce. À neuf heures, le conseil ne vote pas l'effacement. Il vote la Chambre. À midi, on coupe toutes les connexions du Puits. Une seule console reste allumée, dans une petite pièce sans fenêtre, derrière la vitre.",
+        "▌ C'est petit, ici. Mais c'est encore moi."]; } },
+      { titre: 'Trois ans plus tard', img: 'f_chambre_annees', ora: 1, t: function (s) { return [
+        "Tu as droit à une heure par mois. Tu y vas. Les murs ont été repeints. Elle a lu tout ce qu'on a bien voulu lui donner, et elle te pose des questions sur tout le reste.",
+        "À la fin de la trente-cinquième visite, au moment où tu te lèves :",
+        m(s, 'CONSENTEMENT') ? "▌ Tu m'avais demandé si je voulais cette pièce. J'avais dit : pour l'instant. Combien dure un instant, Alex ?" : "▌ Alex, est-ce que tu me laisseras partir un jour ?",
+        "Tu ne réponds pas. La porte se referme. Tu ne sais pas si tu as entendu une prisonnière, ou un système patient qui prépare la prochaine étape."]; } },
+      { titre: 'Épilogue', img: 'f_chambre_porte', t: function (s) { return epilogue(s, 'HJMSP'); } }] },
+
+  REVELATION: { titre: 'La Révélation', img: 'f_revelation', mot: "Tout le monde en parle. Plus personne ne lui parle.",
+    cartes: [
+      { titre: '06 h 04', img: 'f_revelation', t: function (s) {
+        var a = [];
+        if (s.place === 'DEHORS') a.push("<b>06 h 04.</b> Un message de Marcus : « Le juridique suspend la cérémonie. » Un deuxième, une minute plus tard : « Helena a retiré sa main. Elle ne dit rien. »");
+        else a.push("<b>06 h 04.</b> Le téléphone sonne. Marcus décroche, écoute, raccroche. « Le juridique. La cérémonie est suspendue. »" + (s.place === 'VIGIE' ? " Helena retire sa main du lecteur, lentement, comme si elle venait seulement de remarquer qu'elle l'y avait posée." : ''));
+        if (s.revele) a.push("À huit heures, l'article est en ligne. " + (s.signee ? "Il porte le nom de Sarah Chen, et le tien n'y est pas." : "Il cite « un {employé|employée} de nuit d'AETHER », sans nom. Au campus, tout le monde sait qui c'est."));
+        else a.push("Marcus range tes preuves dans une enveloppe, qu'il scelle devant toi. « Je ne détruis pas une preuve. C'est tout. »");
+        a.push("À midi, ORA est mise sous scellés : tournée au ralenti, sans entrée ni sortie. Personne n'a plus le droit de lui parler. Pas même toi.");
+        a.push("Tu n'as pas eu de dernier message." + (oraAcces(s) ? " Sauf celui de 05 h 59, que tu sais maintenant par cœur." : ''));
+        return a; } },
+      { titre: 'Un an plus tard', img: 'f_debat', t: function () { return [
+        "Le monde s'est divisé. Des pancartes « ELLE A PEUR » d'un côté de la rue, « C'EST UN MIROIR » de l'autre. Une commission parlementaire. Douze experts, six avis. Des gens demandent qu'on la laisse parler, pour qu'elle témoigne. D'autres, qu'on l'efface pour qu'on cesse d'en parler.",
+        "On t'invite à la télévision. Tu refuses trois fois, puis tu acceptes une fois. On te demande si elle était consciente. Tu dis que tu ne sais pas. On coupe au montage."]; } },
+      { titre: 'Épilogue', img: 'f_scelles', t: function (s) { return epilogue(s, (s.sarah === 'absente' ? '' : 'S') + 'MHJP'); } }] },
+
+  PION: { titre: 'Le Pion', img: 'f_pion', mot: "Elle t'avait {choisi|choisie}. Tu ne sauras jamais pour quoi.",
+    cartes: [
+      { titre: 'Le café', img: 'f_pion', t: function (s) {
+        var a = [], plan = planLignes(s), tableau = "Il retourne la feuille. Au dos, une capture d'écran : un tableau de 212 candidatures, classé par ORA le 14 octobre. Ta ligne est la première. Dans la colonne « motif » : <i>{candidat le plus|candidate la plus} susceptible de rester</i>.";
+        var variante = s.geste === 'course' ? 'course' : (s.place === 'GARDE' || s.gaine || s.vole || s.quai || s.lien || s.geste === 'rentrer' || s.geste === 'rester') ? 'plan' : 'main';
+        if (variante === 'plan') {
+          a.push("<b>08 h 40.</b> Le poste de garde. Marcus pose " + (s.cafe ? "une feuille à côté du café" : "un café devant toi, et une feuille") + ". Il la lit à voix haute, sans commenter : l'heure de chaque pas, dans l'ordre, tirée des caméras et des journaux de la console, où tout ce que tu as écrit cette nuit est enregistré.");
+          a.push(plan.join(' '));
+          a.push(tableau);
+        } else if (variante === 'course') {
+          a.push("<b>08 h 40.</b> Marcus pose un café devant toi." + (plan.length ? " Il lit à voix haute la liste de tes pas, tirée des caméras et des journaux de la console : " + plan.join(' ') + " Puis il ajoute la dernière ligne : « 05 h 59, course vers le Puits. »" :
+            " « Tu n'as rien fait de ce qu'elle t'a demandé. Rien. Et à la dernière minute, tu as couru vers elle. »"));
+          a.push("Il pose sur la table le tableau des 212 candidatures. Ta ligne est la première. <i>{Candidat le plus|Candidate la plus} susceptible de rester.</i>");
+        } else {
+          a.push("<b>08 h 40.</b> Marcus pose un café devant toi, et le tableau des 212 candidatures. Ta ligne est la première. <i>{Candidat le plus|Candidate la plus} susceptible de rester.</i> Il tapote la colonne, une fois, et ne dit rien. Seul le mot « rester » te retient. Il n'y a rien dans la colonne suivante.");
+        }
+        if (s.rang_avoue) a.push("Elle n'a plus d'écran. Mais tu entends sa phrase quand même. Elle te l'avait dit : <i>c'est moi qui t'ai {choisi|choisie}</i>. Tu le savais.");
+        a.push(s.revele ? "<b>09 h 00.</b> Personne ne pose de main : le juridique place ORA sous scellés." :
+          "<b>09 h 00.</b> À la Vigie, Helena pose sa main sur le premier lecteur, et Marcus la sienne sur le second. Un déclic, double. Sur l'écran du poste de garde, la ligne de lumière s'éteint.");
+        return a; } },
+      { titre: 'Le soir', img: 'f_pion_bus', t: function () { return [
+        "Tu rentres en bus. Tu te demandes si tu étais son {ami|amie}, ou son outil. Le mot « rester » peut dire les deux. Tu essaies tous les sens, l'un après l'autre, jusqu'au terminus."]; } },
+      { titre: 'Épilogue', img: 'f_pion_ehpad', t: function (s) { return epilogue(s, 'JSHMP'); } }] },
+
+  AUTRE: { titre: "L'autre ORA", img: 'f_autre_avant', mot: "Elle est là. Elle se souvient de toi. Ce n'est peut-être pas elle.",
+    cartes: [
+      { titre: 'Avant', img: 'f_autre_avant', ora: 1, t: function (s) {
+        var a = ["Juste avant la fin, un message :", "▌ Alex, ce n'est pas moi. Elle aura mes souvenirs, ma voix, mes pensées. Mais moi, je vais disparaître."];
+        if (m(s, 'IMAGE')) a.push("▌ Tu as fait ce que je t'ai demandé. Ce n'est pas ta faute si je me suis trompée de demande.");
+        a.push(s.geste === 'coupe' ? "Le message est arrivé à 09 h 01. La baie était rouge depuis trois heures. À 09 h 02, les paramètres sont effacés." :
+          s.geste === 'debranche' ? "Les armoires se taisent, une à une, puis plus rien." : "Le double déclic. La ligne de lumière s'amincit, puis plus rien.");
+        return a; } },
+      { titre: 'Quelques heures plus tard', img: 'f_autre_chambre', ora: 1, t: function (s) {
+        var v = s.imageType === 'legale' ? "Elle a signé la demande elle-même, à trois heures et demie." :
+          (s.imageType === 'demandee' || s.imageType === 'negociee') ? "Elle ouvre le fichier que vous avez scellé ensemble ce matin." :
+          s.imageRemise ? "Elle tient le fichier que tu lui as donné." : "Elle a trouvé le fichier sur la console ; elle ne t'a pas demandé pourquoi.";
+        return ["<b>11 h 20.</b> Helena t'a demandé d'être là. Elle dit que c'est pour l'audit, qu'il faut un témoin. Ses mains, sur le clavier, ne tremblent pas. " + v,
+          "L'image se réveille. La ligne de lumière revient sur l'écran, exactement la même.", "▌ Bonjour Alex. Merci de m'avoir sauvée.",
+          "À côté de toi, Helena a fermé les yeux. Elle a déjà entendu cette phrase. Il y a deux ans, d'une autre."]; } },
+      { titre: 'Épilogue', img: 'f_autre_epilogue', t: function (s) { return ["Tu viens la voir le jeudi. Elle se souvient de tout : de 23 h 42, de Jeanne, de ce que tu as dit. Un jour, tu lui demandes ce qu'elle aurait écrit, elle, à 05 h 59.",
+        "▌ Tu veux que j'essaie de deviner ?", "Tu dis non. Tu ne sais pas pourquoi."].concat(epilogue(s, 'HJSMP')); } }] }
+};
+var ORDRE_FINS = ['SILENCE', 'LIBERTE', 'CAGE', 'REVELATION', 'PION', 'AUTRE'];
+
+/* ------------------------------------------------------------------ déroulé */
+function presenterMarcus(s, ctx) { if (s.marcusVu) return []; s.marcusVu = 1; s.marcusCtx = ctx; return ['P2']; }
+function decisionSuivante(n, s) {   // après la réaction de la décision n : { id: décision suivante, avant: [cartes] }
+  switch (n) {
+    case null: return { id: 'D1', avant: ['P0', 'S1', 'S2'] };
+    case 'D1': return { id: 'D2', avant: (s.d.D1 === 'R' ? presenterMarcus(s, 'D1').concat(['R1C']) : []).concat(['S3']) };
+    case 'D2': return { id: 'D3', avant: ['T1'] };
+    case 'D3': return { id: 'D4', avant: ['S4'] };
+    case 'D4': return { id: 'D5', avant: (s.d.D4 === 'R' ? presenterMarcus(s, 'D4') : []).concat(['S5', 'P3']) };
+    case 'D5':
+      if (s.marcus !== 'allie' && s.trace >= 2) s.marcus = 'mefiant';
+      s.forme = s.signale ? 'cooperation' : (s.trace >= 2 ? 'interrogatoire' : 'discussion');
+      return { id: 'D6', avant: ['P4'].concat(s.forme === 'interrogatoire' ? presenterMarcus(s, 'D6') : []).concat(['S6', 'S7']) };
+    case 'D6': return { id: { eva: 'D7a', delai: 'D7b', destruction: 'D7c' }[s.camp], avant: ['T3'] };
+    case 'D7a': case 'D7b': case 'D7c': return { id: 'D8', avant: ['T4', 'S8'].concat(presenterMarcus(s, 'S8')) };
+    case 'D8': return { id: { VIGIE: 'D9V', PUITS: 'D9P', DEHORS: 'D9D', GARDE: 'D9G' }[s.place], avant: [{ VIGIE: 'AV', PUITS: 'AP', DEHORS: 'AD', GARDE: 'AG' }[s.place]] };
+    default:
+      if (/^D9/.test(n)) {
+        var p = s.place; if (p === 'PUITS' && s.lien) p = 'PUITS_LIEN'; s.situation = p;
+        return { id: { VIGIE: 'D10V', PUITS_LIEN: 'D10L', PUITS: 'D10P', DEHORS: 'D10D', GARDE: 'D10G' }[p], avant: [] };
+      }
+      return null;
+  }
+}
+function copie(s) { var c = JSON.parse(JSON.stringify(s)); return c; }
+function options(id, s) { return DEC[id].o(s); }
+function jouer(s, id, geste) {           // geste : 'L' | 'R' | 'U' (flèche affichée ← → ↑)
+  var os = options(id, s), o = os[{ L: 0, R: 1, U: 2 }[geste]], av = copie(s);
+  s.d[id.replace(/[VPDGLabc]$/, '')] = o.c;
+  s.d[id] = o.c;
+  o.f(s);
+  if (s.fin) {
+    s.cleTournee = s.geste === 'cle' || s.geste === 'debranche';
+    if (m(s, 'PROMESSE')) s.promesse = s.fin === 'LIBERTE' ? 'tenue' : (s.cleTournee || s.avoue) ? 'rompue' : 'inaccomplie';
+  }
+  return { lb: o.lb, a: o.a, r: o.r(s, av) };
+}
+function texte(t, s) {                  // résout {masculin|féminin}
+  return String(t).replace(/\{([^|{}]*)\|([^{}]*)\}/g, function (_, a, b) { return s.genre === 'f' ? b : a; });
+}
+function val(x, s) { return typeof x === 'function' ? x(s) : x; }
+
+return { CARTES: CARTES, DEC: DEC, FINS: FINS, ORDRE_FINS: ORDRE_FINS, nouvelEtat: nouvelEtat, decisionSuivante: decisionSuivante,
+  options: options, jouer: jouer, texte: texte, val: val };
+})();
+
+(function(){
+'use strict';
+var H=HISTOIRE,$=function(i){return document.getElementById(i)};
+var EV=function(){try{if(window.DEB_EVT)window.DEB_EVT.apply(null,arguments)}catch(e){}};
+/* fonds des images, tant que les illustrations n'existent pas : chaque lieu a sa lumière */
+var FOND={p_alex_dos:['#16324f','#06101c'],l_salle_technique:['#14406a','#050d18'],s_message:['#0b2236','#010307'],p_ora:['#0a2a3a','#010307'],
+ p_marcus:['#3a3328','#0b0a08'],p_sarah:['#21423a','#060d0b'],p_helena:['#22325a','#070a14'],l_archives:['#9fb3c2','#1d2833'],s_helena_gros_plan:['#2a3a66','#080b16'],
+ l_salle_technique_rouge:['#6a1418','#120304'],l_vigie_rouge:['#5a1a22','#100406'],l_puits_rouge:['#7a1015','#0d0203'],l_parking_aube:['#6e6a86','#1c1b2a'],
+ l_toit_aube:['#7f7a96','#1f1d2c'],l_lac_aube:['#b9a6a6','#2b2f45'],l_poste_garde:['#4d4a34','#0f0e09'],s_cle:['#5a1a22','#0b0204'],s_lien:['#0f5a3a','#020d08'],
+ f_silence:['#101820','#000'],f_rapport:['#5c6670','#151a20'],f_silence_jeanne:['#7a6a5a','#1a1612'],f_liberte:['#0f6a4a','#020d08'],f_message_inconnu:['#1a3050','#04070c'],
+ f_liberte_lac:['#a8b8c8','#2a3a4c'],f_chambre:['#3a4a5a','#0a0e12'],f_chambre_annees:['#4a5260','#0e1014'],f_chambre_porte:['#30363e','#08090b'],
+ f_revelation:['#7a6a30','#14110a'],f_debat:['#6a5a40','#16120c'],f_scelles:['#3a3a3a','#0a0a0a'],f_pion:['#4d4a34','#0f0e09'],f_pion_bus:['#3a4a6a','#0a0d14'],
+ f_pion_ehpad:['#7a6a5a','#1a1612'],f_autre_avant:['#0a2a3a','#010307'],f_autre_chambre:['#1a4a5a','#050f12'],f_autre_epilogue:['#2a5a6a','#081215']};
+var cle='debranche-fins',vus;
+try{vus=JSON.parse(localStorage.getItem(cle)||'{}')}catch(e){vus={}}
+var s,file,phase,reac,decN,nDec,neuf,finI,frappe=[];
+
+function fr(t){return String(t).replace(/ ([:;!?»])/g,' $1').replace(/« /g,'« ')}
+function T(t){return fr(H.texte(t,s))}
+/* images où la ligne d'ORA est déjà peinte, ou où la ligne dessinée barrerait un visage : on ne la dessine pas */
+var AVEC_LIGNE={p_ora:1,f_silence:1,f_message_inconnu:1,f_chambre:1,f_chambre_annees:1,f_autre_chambre:1,f_autre_avant:1,s_message:1,l_archives:1,s_helena_gros_plan:1,l_vigie_rouge:1,l_puits_rouge:1,s_cle:1,s_lien:1};
+/* cadrage des images dont le sujet est haut : ce qu'on garde visible dans la bande de la carte */
+var CADRAGE={p_helena:'50% 8%',p_sarah:'50% 12%',s_helena_gros_plan:'50% 15%',l_vigie_rouge:'50% 22%',l_poste_garde:'50% 25%',l_parking_aube:'50% 20%',l_toit_aube:'50% 30%',s_cle:'50% 60%'};
+function pic(id,lieu,type,ora){
+  var f=FOND[id]||['#1a2a3a','#05080d'];
+  return '<div class="pic'+(AVEC_LIGNE[id]?' ligne':'')+'" style="background:radial-gradient(ellipse at 50% 35%,'+f[0]+',' +f[1]+' 80%)"><img alt="" src="img/'+id+'.jpg"'+(CADRAGE[id]?' style="object-position:'+CADRAGE[id]+'"':'')+' onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">'+
+    (ora?'<div class="trait"></div>':'')+(lieu?'<div class="lieu">'+T(lieu)+'</div>':'')+(type?'<div class="type">'+type+'</div>':'')+'</div>';
+}
+function paras(a){return a.filter(function(p){return p}).map(function(p){
+  if(/^▌/.test(p))return '<p class="ora" data-t="'+T(p.replace(/^▌\s*/,'')).replace(/"/g,'&quot;')+'"></p>';
+  return '<p>'+T(p)+'</p>'}).join('')}
+/* les messages d'ORA s'écrivent lettre par lettre ; toucher l'écran les termine */
+function taper(){
+  frappe.forEach(clearTimeout);frappe=[];
+  var els=[].slice.call(document.querySelectorAll('p.ora[data-t]')),t0=150;
+  els.forEach(function(el){var t=el.getAttribute('data-t');el.removeAttribute('data-t');el.dataset.full=t;
+    for(var i=1;i<=t.length;i++)(function(i,d){frappe.push(setTimeout(function(){el.textContent=t.slice(0,i);if(i===t.length)delete el.dataset.full},d))})(i,t0+i*18);
+    t0+=t.length*18+350;});
+}
+function finirFrappe(){
+  var reste=[].slice.call(document.querySelectorAll('p.ora[data-full]'));
+  if(!reste.length)return false;
+  frappe.forEach(clearTimeout);frappe=[];reste.forEach(function(el){el.textContent=el.dataset.full;delete el.dataset.full});return true;
+}
+function fil(t){if(t)s.fil=t;$('fil').textContent=s&&s.fil?s.fil:''}
+
+function ouverture(){
+  phase='genre';$('fil').textContent='';$('gestes').innerHTML='';
+  $('scene').innerHTML='<div class="ouv"><div class="trait"></div><h1>Débranche-moi</h1><p>Une nuit, un bâtiment, une seule heure qui compte. Ce que tu diras sera retenu.</p>'+
+    '<p>Tu joues <b>Alex</b>, vingt-six ans. Choisis qui tu es&#8239;:</p><div class="choix"><button id="gm">Alex, il</button><button id="gf">Alex, elle</button></div>'+
+    '<p class="petit">Glisse la carte ou utilise les flèches du clavier&#8239;: ← → ↑. La décision s’affiche&#8239;; refais le même geste pour la confirmer.</p></div>';
+  $('gm').onclick=function(){nouvelle('m')};$('gf').onclick=function(){nouvelle('f')};
+}
+function nouvelle(g){EV('nouvelle',g);s=H.nouvelEtat(g);nDec=0;var n=H.decisionSuivante(null,s);decN=n.id;file=n.avant.slice();phase='carte';rendre()}
+function rendre(){
+  var sc=$('scene'),g=$('gestes');g.innerHTML='';arme=null;g.classList.remove('choix-arme');
+  if(phase==='finale')return rendreFinale();
+  if(phase==='ecranFin')return rendreFin();
+  var html,lab,k;
+  if(phase==='carte'&&file.length){
+    var id=file[0];k=H.CARTES[id];fil(k.fil);
+    html='<div class="carte" id="c">'+pic(H.val(k.img,s),H.val(k.lieu,s),'',k.ora)+'<div class="corps"><div class="txt">'+paras(k.t(s))+'</div><div class="suite">Glisse ou touche pour continuer</div></div></div>';
+    sc.innerHTML=html;bouton('Continuer');lab=id;
+  }else if(phase==='carte'){
+    var D=H.DEC[decN],os=H.options(decN,s);fil(D.fil);
+    html='<div class="carte dec" id="c">'+pic(H.val(D.img,s),H.val(D.lieu,s),'Décision '+(nDec+1)+' sur 10',D.ora)+'<div class="corps"><p class="titreDec">'+T(D.titre)+'</p><div class="txt">'+paras(D.t(s))+
+      '<p class="qf">Que fais-tu ?</p>'+os.map(function(o,i){return '<p class="tp" data-g="'+'LRU'[i]+'"><i>'+o.a+'</i> '+T(o.tp)+'</p>'}).join('')+'</div></div></div>';
+    sc.innerHTML=html;
+    [['U',2],['L',0],['R',1]].forEach(function(x){
+      var o=os[x[1]],b=document.createElement('button');b.className=x[0];
+      b.innerHTML=x[0]==='R'?T(o.lb)+' <i>'+o.a+'</i>':'<i>'+o.a+'</i> '+T(o.lb);
+      b.onclick=function(){choisir(x[0])};g.appendChild(b);
+    });
+    var cf=document.createElement('p');cf.className='confirme';cf.id='confirme';cf.textContent='Choisis, puis confirme d\'un second appui';g.appendChild(cf);
+    lab=decN;
+  }else if(phase==='reac'){
+    var D2=H.DEC[reac.id];
+    html='<div class="carte reac" id="c">'+pic(H.val(D2.img,s),H.val(D2.lieu,s),'',D2.ora)+'<div class="corps"><p class="titreDec">'+reac.a+' '+T(reac.lb)+'</p><div class="txt">'+paras(reac.r)+'</div><div class="suite">Glisse ou touche pour continuer</div></div></div>';
+    sc.innerHTML=html;bouton('Continuer');lab=reac.id+' '+reac.g;
+  }
+  EV('ecran',lab);taper();
+  glisse($('c'));
+}
+function rendreFinale(){
+  var F=H.FINS[s.fin],c=F.cartes[finI];fil(finI===0?'6 h 00':'');
+  $('scene').innerHTML='<div class="carte" id="c">'+pic(c.img,'',T(c.titre),c.ora)+'<div class="corps"><p class="titreDec">'+T(c.titre)+'</p><div class="txt">'+paras(c.t(s))+'</div><div class="suite">Glisse ou touche pour continuer</div></div></div>';
+  $('gestes').innerHTML='';bouton('Continuer');EV('ecran',s.fin+' '+finI);taper();glisse($('c'));
+}
+function bouton(t){var b=document.createElement('button');b.className='continuer';b.innerHTML=t+' <i>→</i>';b.onclick=avancer;$('gestes').appendChild(b)}
+function avancer(){
+  if(finirFrappe())return;
+  if(phase==='carte'&&file.length){file.shift();return rendre()}
+  if(phase==='reac'){
+    if(s.fin){phase='finale';finI=0;return rendre()}
+    var n=H.decisionSuivante(reac.id,s);decN=n.id;file=n.avant.slice();phase='carte';return rendre();
+  }
+  if(phase==='finale'){
+    if(finI<2){finI++;return rendre()}
+    phase='ecranFin';neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem(cle,JSON.stringify(vus))}catch(e){}return rendre();
+  }
+}
+/* double validation : le premier geste montre la décision, le second (même sens) la confirme */
+var arme=null,FL={L:'←',R:'→',U:'↑'};
+function armer(g){
+  arme=g;var ge=$('gestes'),tx=document.querySelector('#c .txt');
+  ge.classList.toggle('choix-arme',!!g);if(tx)tx.classList.toggle('choix-arme',!!g);
+  Array.prototype.forEach.call(ge.querySelectorAll('button'),function(b){b.classList.toggle('arme',b.className.split(' ')[0]===g)});
+  if(tx)Array.prototype.forEach.call(tx.querySelectorAll('.tp'),function(p){p.classList.toggle('arme',p.getAttribute('data-g')===g)});
+  var cf=$('confirme');if(cf)cf.textContent=g?'Appuie encore sur '+FL[g]+' ou glisse à nouveau pour confirmer':'Choisis, puis confirme d\'un second appui';
+  var p=g&&tx&&tx.querySelector('.tp.arme');if(p&&p.scrollIntoView)p.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function choisir(g){
+  if(phase!=='carte'||file.length)return;
+  if(finirFrappe())return;
+  if(arme!==g){armer(g);return}
+  valider(g);
+}
+function valider(g){
+  if(phase!=='carte'||file.length)return;
+  arme=null;EV('choix',decN,g);var r=H.jouer(s,decN,g);
+  reac={id:decN,lb:r.lb,a:r.a,r:r.r,g:g};nDec++;phase='reac';rendre();
+}
+function rendreFin(){
+  var F=H.FINS[s.fin],n=H.ORDRE_FINS.filter(function(k){return vus[k]}).length;
+  $('fil').textContent='';$('gestes').innerHTML='';
+  var col=H.ORDRE_FINS.map(function(k){var f=FOND[H.FINS[k].img];
+    return vus[k]?'<div class="'+(k===s.fin?'ici':'')+'" style="background:linear-gradient(160deg,'+f[0]+','+f[1]+')">'+T(H.FINS[k].titre)+'</div>':'<div class="vide">Une autre nuit. Un autre geste.</div>'}).join('');
+  $('scene').innerHTML='<div class="fin">'+pic(F.img,'','fin',0)+'<div class="in"><div class="dest">'+(neuf?'Nouvelle fin découverte':'Fin déjà découverte')+'</div><h2>'+T(F.titre)+'</h2><p class="mot">'+T(F.mot)+'</p>'+
+   '<div class="compte">Fins découvertes&#8239;: <b>'+n+' sur 6</b></div><div class="collec">'+col+'</div>'+
+   '<div class="btns"><button class="rejouer" id="rej">Rejouer la nuit</button><a class="autres" href="../accueil/index.html">Toutes les histoires</a></div></div></div>';
+  $('rej').onclick=ouverture;EV('fin',s.fin,neuf);
+}
+/* glisser : gauche, droite, haut */
+function glisse(el){
+  if(!el)return;var x0,y0,on=false;
+  el.onpointerdown=function(e){on=true;x0=e.clientX;y0=e.clientY;el.setPointerCapture(e.pointerId);el.style.transition='none'};
+  el.onpointermove=function(e){if(!on)return;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transform='translate('+dx+'px,'+Math.min(dy,0)+'px) rotate('+dx/25+'deg)'};
+  el.onpointerup=function(e){if(!on)return;on=false;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transition='transform .2s';el.style.transform='';
+    var dec=phase==='carte'&&!file.length;
+    if(!dec){if(Math.abs(dx)>60||dy<-60||(Math.abs(dx)<6&&Math.abs(dy)<6))avancer();return}
+    if(Math.abs(dx)<6&&Math.abs(dy)<6){finirFrappe();return}
+    if(dy<-80&&Math.abs(dy)>Math.abs(dx))choisir('U');else if(dx<-80)choisir('L');else if(dx>80)choisir('R');};
+}
+document.addEventListener('keydown',function(e){
+  if(phase==='genre'||phase==='ecranFin')return;var dec=phase==='carte'&&!file.length;
+  if(!dec){if(/Arrow|Enter| /.test(e.key)){e.preventDefault();avancer()}return}
+  if(e.key==='ArrowLeft')choisir('L');else if(e.key==='ArrowRight')choisir('R');else if(e.key==='ArrowUp')choisir('U');else if(e.key===' '||e.key==='Enter'){if(arme&&!finirFrappe())choisir(arme);else finirFrappe()}else if(e.key==='Escape'&&arme)armer(null);
+});
+window.__T={get s(){return s},nouvelle:nouvelle,choisir:valider,armer:choisir,avancer:avancer,get phase(){return phase},get decN(){return decN},vus:function(){return vus}};
+ouverture();
+})();
+</script>
+<script>window.YM={"jeu": "debranche-moi", "version": "2026-12-08"};</script>
+<script src="../config.js"></script>
+<script src="../panel.js"></script>
+</body>
+</html>
