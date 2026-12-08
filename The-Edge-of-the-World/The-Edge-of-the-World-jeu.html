@@ -1818,6 +1818,13 @@ window.__T={get S(){return S},set S(v){S=v},get phase(){return phase},set phase(
 
 })();
 </script>
+<script>/* YOUR MOVE : à chaque fin, un bouton pour revenir à toutes les histoires (seulement hors claude.ai, où la page est seule) */
+(function(){var seul=true;try{seul=window.top===window}catch(e){seul=false}if(!seul)return;
+setInterval(function(){var e=document.getElementById('end');if(!e||e.hidden||e.querySelector('.ym-accueil'))return;
+var rows=e.querySelectorAll('.row'),last=rows[rows.length-1];if(!last)return;
+var r=document.createElement('div');r.className='row';var a=document.createElement('a');a.className='ghost ym-accueil';a.href='../accueil/index.html';a.textContent='Toutes les histoires';
+a.style.cssText='display:flex;align-items:center;justify-content:center;flex:1;text-decoration:none;color:inherit;font-family:inherit';
+r.appendChild(a);last.parentNode.insertBefore(r,last.nextSibling);},500);})();</script>
 <script>window.YM={"jeu": "edge", "version": "2026-12-08"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
