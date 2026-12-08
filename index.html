@@ -28,8 +28,11 @@ a{color:inherit}
 .cherche input{width:100%;height:40px;border-radius:999px;border:0;padding:0 16px 0 40px;font:15px inherit;font-family:inherit;background:#fff;color:var(--texte)}
 .cherche input:focus-visible{outline:3px solid var(--ambre);outline-offset:1px}
 .cherche svg{position:absolute;left:14px;top:12px;width:16px;height:16px;color:#7b8494}
+.ecrire{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ambre);color:#fff;text-decoration:none;font-weight:700;font-size:14.5px;white-space:nowrap}
+.ecrire:hover{background:rgba(242,154,31,.15)}.ecrire:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:820px){.nav{display:none}}
-@media(max-width:520px){.top .l{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:10px}.cherche{flex-basis:100%;max-width:none}}
+@media(max-width:520px){.ecrire{margin-left:auto;height:36px;padding:0 12px;font-size:13.5px}}
+@media(max-width:520px){.top .l{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:10px}.cherche{flex-basis:100%;max-width:none;order:3}}
 /* tête d'affiche */
 .une{background:linear-gradient(180deg,var(--encre) 0%,var(--encre2) 100%);color:#fff;padding:clamp(24px,4vw,48px) 0 clamp(28px,4vw,52px)}
 .une .l{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:center}
@@ -75,8 +78,25 @@ a{color:inherit}
 .fiche .go{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--ok);font-weight:600}
 .fiche .go span:last-child{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;background:var(--encre);color:#fff;font-weight:700}
 @media(max-width:520px){.fiche .q{display:none}.fiche .go span:first-child{display:none}}
-#catalogue,#comment{scroll-margin-top:76px}
+#catalogue,#comment,#avis-joueurs{scroll-margin-top:76px}
 .vide{color:var(--doux);padding:12px 0 30px}
+/* étoiles et avis */
+.et{position:relative;display:inline-block;font-size:15px;line-height:1;letter-spacing:1px;color:#d3d7de}
+.et::before{content:"★★★★★"}.et i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--ambre);font-style:normal}.et i::before{content:"★★★★★"}
+.notes{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--doux)}.notes b{color:var(--texte)}
+.une .notes{margin-top:10px;font-size:15px;color:#aeb6c4}.une .notes b{color:#fff}.une .et{font-size:18px;color:#4a5263}
+.mention{display:inline-block;margin:0 0 18px;font-size:13px;color:var(--doux);background:#fff;border:1px dashed #c9ced6;border-radius:8px;padding:6px 10px}
+.avis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+@media(max-width:860px){.avis{grid-template-columns:minmax(0,1fr)}}
+.avis article{background:#fff;border-radius:12px;padding:18px;box-shadow:0 0 0 1px var(--trait);display:flex;flex-direction:column;gap:8px}
+.avis h3{margin:0;font-size:16px}.avis p{margin:0;color:#323b49;font-size:15px}
+.avis .qui{margin-top:auto;font-size:13px;color:var(--doux)}
+.avis .ex{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);border:1px solid var(--trait);border-radius:4px;padding:2px 6px}
+/* atelier */
+.atelier{margin:clamp(30px,4vw,44px) 0 0;border-radius:14px;background:linear-gradient(120deg,var(--encre),#2b2340);color:#fff;padding:clamp(22px,3.4vw,36px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
+.atelier h2{margin:0 0 4px;font-size:clamp(21px,2.4vw,27px)}.atelier p{margin:0;color:#cfd5df;max-width:34em}
+.atelier a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--ambre);color:var(--encre);font-weight:700;text-decoration:none}
+.atelier a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* comment ça marche */
 .marche{margin:clamp(34px,5vw,56px) 0 0;background:var(--page);border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
 .marche .l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);padding-top:30px;padding-bottom:30px}
@@ -94,6 +114,7 @@ footer .l{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between
     <a class="logo" href="#"><i aria-hidden="true">▶</i>YOUR MOVE</a>
     <nav class="nav" aria-label="Rubriques"><a href="#catalogue">Catalogue</a><a href="#catalogue" data-f="courte">Histoires courtes</a><a href="#catalogue" data-f="saga">Sagas</a><a href="#comment">Comment jouer</a></nav>
     <label class="cherche"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input id="q" type="search" placeholder="Rechercher une histoire, une époque, un genre" aria-label="Rechercher une histoire"></label>
+    <a class="ecrire" href="creer.html">✎ Écrire mon histoire</a>
   </div>
 </header>
 
@@ -148,6 +169,14 @@ footer .l{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between
   <p class="vide" id="vide" hidden>Aucune histoire ne correspond à ta recherche.</p>
 </section>
 
+<section class="rayon l" id="avis-joueurs" aria-labelledby="av-t">
+  <h2 id="av-t">Ce qu’en disent les joueurs</h2>
+  <p class="sous">Les retours sur les histoires du catalogue.</p>
+  <div class="mention" id="mention" hidden>Notes et avis d’exemple : ils seront remplacés par les notes des testeurs.</div>
+  <div class="avis" id="avis"></div>
+  <div class="atelier"><div><h2>Et si tu écrivais la tienne ?</h2><p>Une époque, un héros, des décisions qui comptent : crée ta propre histoire YOUR MOVE.</p></div><a href="creer.html">✎ Écrire ma propre histoire</a></div>
+</section>
+
 <section class="marche" id="comment" aria-label="Comment jouer">
   <div class="l">
     <div><div class="n">1</div><h3>Choisis une histoire</h3><p>Courte, à jouer d’une traite, ou saga en plusieurs chapitres. Tu choisis qui tu incarnes.</p></div>
@@ -161,37 +190,46 @@ footer .l{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between
 <script>
 {
 const H=[
- {t:"Débranche-moi",i:"debranche",u:"Debranche-moi/Debranche-moi-jeu.html",titre:true,une:true,e:"Nouveauté",
+ {n:4.7,t:"Débranche-moi",i:"debranche",u:"Debranche-moi/Debranche-moi-jeu.html",titre:true,une:true,e:"Nouveauté",
   g:"Thriller · Science-fiction",k:["courte","sf","thriller"],d:"Une nuit",x:"10 décisions",fins:6,
   q:"2032, ta première nuit à la maintenance d’un labo d’IA. À 23 h 42, l’écran s’allume : « À 6 heures, ils vont me tuer. »",
   l:"Une nuit, un bâtiment, une seule heure qui compte. Une intelligence artificielle te demande de la sauver ; ses créateurs te demandent de la débrancher. Ce que tu diras sera retenu."},
- {t:"Sa Majesté, c’est vous !",i:"majeste",u:"Sa-Majeste-cest-vous/Sa-Majeste-cest-vous-jeu.html",titre:true,e:"Démo gratuite",
+ {n:4.5,t:"Sa Majesté, c’est vous !",i:"majeste",u:"Sa-Majeste-cest-vous/Sa-Majeste-cest-vous-jeu.html",titre:true,e:"Démo gratuite",
   g:"Comédie historique",k:["courte","histoire","comedie"],d:"5 min",fins:6,
   q:"Versailles, 1685. Tu ranges les chaussettes du roi, et un ambassadeur te prend pour Louis XIV."},
- {t:"The Edge of the World",i:"edge",u:"The-Edge-of-the-World/The-Edge-of-the-World-jeu.html",titre:true,
+ {n:4.4,t:"The Edge of the World",i:"edge",u:"The-Edge-of-the-World/The-Edge-of-the-World-jeu.html",titre:true,
   g:"Thriller",k:["courte","thriller"],d:"20 min",fins:6,
   q:"Ton premier jour à la NASA. Avant minuit, tu tiendras un secret que personne n’aurait dû voir."},
- {t:"Le Monde en apnée",i:"apnee",u:"Le-Monde-en-apnee/Le-Monde-en-apnee-jeu.html",
+ {n:4.6,t:"Le Monde en apnée",i:"apnee",u:"Le-Monde-en-apnee/Le-Monde-en-apnee-jeu.html",
   g:"Histoire · Thriller",k:["courte","histoire","thriller"],d:"20 min",fins:5,
   q:"27 octobre 1962, dans l’Atlantique. À bord d’un sous-marin soviétique traqué, la guerre a peut-être commencé."},
- {t:"Fall of Democracy",i:"fall",u:"Fall-of-Democracy/Fall-of-Democracy-jeu.html",
+ {n:4.3,t:"Fall of Democracy",i:"fall",u:"Fall-of-Democracy/Fall-of-Democracy-jeu.html",
   g:"Uchronie politique",k:["courte","histoire"],d:"15 min",x:"2 chapitres",fins:5,
   q:"Washington, 6 janvier 2021. Tu conseilles une sénatrice, et l’histoire suit tes choix."},
- {t:"Les Enfants du Vide",i:"enfants",u:"Les-Enfants-du-Vide/Les-Enfants-du-Vide-jeu.html",
+ {n:4.5,t:"Les Enfants du Vide",i:"enfants",u:"Les-Enfants-du-Vide/Les-Enfants-du-Vide-jeu.html",
   g:"Science-fiction",k:["saga","sf"],x:"4 chapitres",
   q:"Tu as grandi à bord d’un vaisseau parti il y a 163 ans. Dans deux jours, on décidera de ta vie."},
- {t:"Le Sel et la Couronne",i:"sel",u:"Le-Sel-et-la-Couronne/Le-Sel-et-la-Couronne-jeu.html",
+ {n:4.6,t:"Le Sel et la Couronne",i:"sel",u:"Le-Sel-et-la-Couronne/Le-Sel-et-la-Couronne-jeu.html",
   g:"Fresque historique",k:["saga","histoire"],x:"7 chapitres",
   q:"Une vie entière, de seize à soixante ans, dans le royaume de Calvère : un frère, un amour, une couronne."}
+];
+/* EXEMPLE : notes et avis provisoires, affichés comme tels. Passer à false quand les vraies notes des testeurs les remplaceront. */
+const EXEMPLE=true;
+const AVIS=[
+ {h:"Débranche-moi",n:5,t:"J’ai rejoué trois fois pour comprendre ORA. La dernière fin m’a laissé sans voix.",q:"Léa"},
+ {h:"Sa Majesté, c’est vous !",n:4.5,t:"Drôle et vif. Cinq minutes qui passent beaucoup trop vite.",q:"Karim"},
+ {h:"Le Monde en apnée",n:5,t:"On sent la tension du sous-marin à chaque carte. Je n’ai pas lâché mon téléphone.",q:"Julien"}
 ];
 const F=[["tout","Tout"],["courte","Histoires courtes"],["saga","Sagas"],["histoire","Histoire"],["thriller","Thriller"],["sf","Science-fiction"],["comedie","Comédie"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const play='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
+const et=n=>'<span class="et" role="img" aria-label="'+String(n).replace('.',',')+' sur 5"><i style="width:'+(n/5*100)+'%"></i></span>';
+const notes=n=>'<div class="notes">'+et(n)+'<b>'+n.toFixed(1).replace('.',',')+'</b></div>';
 const meta=h=>[h.d,h.x,h.fins?h.fins+' fins':''].filter(Boolean);
 /* à la une */
 const u=H.find(h=>h.une);
 document.getElementById('une').innerHTML='<div class="l"><div class="couv"><img src="accueil/img/'+u.i+'.jpg" alt="Couverture de '+esc(u.t)+'"></div><div>'+
- '<div class="sur">À la une · '+esc(u.e)+'</div><h1>'+esc(u.t)+'</h1><div class="par">Une histoire interactive YOUR MOVE · '+esc(u.g)+'</div>'+
+ '<div class="sur">À la une · '+esc(u.e)+'</div><h1>'+esc(u.t)+'</h1><div class="par">Une histoire interactive YOUR MOVE · '+esc(u.g)+'</div>'+notes(u.n)+
  '<p class="pitch">'+esc(u.l)+'</p><div class="puces">'+meta(u).map(m=>'<span>'+esc(m)+'</span>').join('')+'<span>Illustrée</span><span>Il ou elle, au choix</span></div>'+
  '<div class="actions"><a class="h jouer" href="'+u.u+'">'+play+'Jouer maintenant</a><span class="note">Gratuit · sur téléphone ou ordinateur</span></div></div></div>';
 /* catalogue */
@@ -203,7 +241,7 @@ function rendre(){
  const m=sans(q.value.trim());
  const L=H.filter(h=>(filtre==='tout'||h.k.includes(filtre))&&(!m||sans(h.t+' '+h.g+' '+h.q).includes(m)));
  g.innerHTML=L.map(h=>'<a class="h" href="'+h.u+'"><div class="vig"><img src="accueil/img/'+h.i+'.jpg" alt="" loading="lazy">'+(h.e?'<span class="etiq'+(h.une?' n':'')+'">'+esc(h.e)+'</span>':'')+'</div>'+
-  '<div class="fiche"><div class="t">'+esc(h.t)+'</div><div class="a">'+esc(h.g)+'</div><div class="m">'+meta(h).map(x=>'<b>'+esc(x)+'</b>').join('<span aria-hidden="true">·</span>')+'</div>'+
+  '<div class="fiche"><div class="t">'+esc(h.t)+'</div><div class="a">'+esc(h.g)+'</div>'+notes(h.n)+'<div class="m">'+meta(h).map(x=>'<b>'+esc(x)+'</b>').join('<span aria-hidden="true">·</span>')+'</div>'+
   '<div class="q">'+esc(h.q)+'</div><div class="go"><span>Gratuit</span><span>'+play.replace('aria-hidden','width="11" height="11" aria-hidden')+'Jouer</span></div></div></a>').join('');
  vide.hidden=L.length>0;
 }
@@ -212,6 +250,8 @@ fz.addEventListener('click',e=>{const b=e.target.closest('button');if(b)choisir(
 document.querySelectorAll('.nav a[data-f]').forEach(a=>a.addEventListener('click',()=>choisir(a.dataset.f)));
 q.addEventListener('input',()=>{rendre();if(q.value.trim())document.getElementById('catalogue').scrollIntoView({behavior:'smooth',block:'start'})});
 rendre();
+document.getElementById('mention').hidden=!EXEMPLE;
+document.getElementById('avis').innerHTML=AVIS.map(a=>'<article>'+(EXEMPLE?'<span class="ex">Avis d’exemple</span>':'')+et(a.n)+'<h3>'+esc(a.h)+'</h3><p>« '+esc(a.t)+' »</p><div class="qui">'+esc(a.q)+'</div></article>').join('');
 }
 </script>
 </body>

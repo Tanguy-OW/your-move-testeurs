@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOUR MOVE — écrire ma propre histoire</title>
+<style>
+/* Page « en chantier » de l'atelier d'écriture : même bandeau et mêmes couleurs que l'accueil (librairie en ligne). */
+:root{--encre:#121826;--encre2:#1f2738;--fond:#f4f5f7;--texte:#141a24;--doux:#5d6675;--trait:#e2e5ea;--ambre:#f29a1f;--ambre2:#d9820a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--fond);color:var(--texte)}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.l{max-width:1040px;margin:0 auto;padding:0 max(3vw,16px)}
+.top{background:var(--encre);color:#fff}
+.top .l{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;max-width:1240px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-weight:800;letter-spacing:.08em;font-size:17px}
+.logo i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ambre);color:var(--encre);font-style:normal;font-size:15px}
+.retour{color:#c9cfda;text-decoration:none;font-size:15px}.retour:hover{color:#fff}
+.une{background:linear-gradient(180deg,var(--encre),var(--encre2));color:#fff;padding:clamp(36px,6vw,72px) 0}
+.chantier{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:repeating-linear-gradient(-45deg,var(--ambre) 0 10px,#ffc163 10px 20px);color:var(--encre);padding:6px 12px;border-radius:6px}
+h1{margin:16px 0 10px;font-size:clamp(32px,5vw,52px);line-height:1.06;letter-spacing:-.01em;max-width:16em}
+.une p{margin:0;font-size:clamp(16px,1.7vw,19px);color:#dfe4ec;max-width:36em}
+.etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,28px);margin:clamp(30px,4vw,44px) auto 0}
+@media(max-width:760px){.etapes{grid-template-columns:minmax(0,1fr)}}
+.etape{background:#fff;border-radius:12px;padding:20px;box-shadow:0 0 0 1px var(--trait)}
+.etape .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff4e3;color:var(--ambre2);font-weight:800;margin-bottom:10px}
+.etape h2{margin:0 0 4px;font-size:17px}.etape p{margin:0;color:var(--doux);font-size:15px}
+.essai{margin:clamp(24px,3vw,36px) auto 0;background:#fff;border-radius:12px;padding:clamp(18px,3vw,28px);box-shadow:0 0 0 1px var(--trait)}
+.essai label{display:block;font-weight:700;margin-bottom:8px}
+.essai textarea{width:100%;min-height:96px;resize:vertical;font:16px/1.45 inherit;font-family:inherit;padding:12px;border-radius:8px;border:1px solid var(--trait);background:#f8f9fb;color:var(--doux)}
+.essai .bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.essai button{min-height:46px;padding:0 22px;border-radius:999px;border:0;background:#d5d9e0;color:#6b7381;font:700 16px inherit;font-family:inherit;cursor:not-allowed}
+.essai small{color:var(--doux);font-size:14px}
+.revenir{display:inline-flex;align-items:center;gap:8px;margin:30px 0 50px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--encre);color:#fff;text-decoration:none;font-weight:700}
+.revenir:focus-visible,.retour:focus-visible{outline:3px solid var(--ambre);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><div class="l"><a class="logo" href="index.html"><i aria-hidden="true">▶</i>YOUR MOVE</a><a class="retour" href="index.html">← Toutes les histoires</a></div></header>
+<section class="une">
+  <div class="l">
+    <span class="chantier">En chantier</span>
+    <h1>Écris ta propre histoire</h1>
+    <p>Bientôt, tu pourras créer ton histoire YOUR MOVE : une époque, un héros, des décisions qui comptent, et plusieurs fins. Tu la joueras, puis tu la feras jouer à tes amis.</p>
+  </div>
+</section>
+<main class="l">
+  <div class="etapes">
+    <div class="etape"><div class="n">1</div><h2>Ton idée en une phrase</h2><p>Un lieu, une époque, un dilemme. « Je suis le dernier gardien d’un phare, et un navire demande à accoster. »</p></div>
+    <div class="etape"><div class="n">2</div><h2>On construit les cartes</h2><p>Les personnages, les scènes, les choix et leurs conséquences, que tu relis et que tu ajustes.</p></div>
+    <div class="etape"><div class="n">3</div><h2>Tu joues et tu partages</h2><p>Ton histoire rejoint ta bibliothèque, avec ses couvertures et ses fins à découvrir.</p></div>
+  </div>
+  <div class="essai" aria-disabled="true">
+    <label for="idee">Ton idée d’histoire</label>
+    <textarea id="idee" disabled placeholder="Bientôt : écris ici ton idée en une phrase."></textarea>
+    <div class="bas"><small>L’atelier d’écriture ouvre prochainement.</small><button type="button" disabled>Créer mon histoire</button></div>
+  </div>
+  <a class="revenir" href="index.html">← Revenir aux histoires</a>
+</main>
+</body>
+</html>
