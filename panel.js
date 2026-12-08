@@ -92,8 +92,8 @@
       var cs = document.querySelectorAll('#stage .card'), c = cs[cs.length - 1]; if (!c) return r;
       var t = $('.txt', c) || $('.body', c) || c; r.texte = net(t.innerText).slice(0, 1500);
       r.dec = vis($('#cLeft')) || vis($('#cRight'));
-      var a = document.querySelector('#cLeft.arme,#cRight.arme,#cUp.arme') || (r.dec ? document.querySelector('#cLeft.hot,#cRight.hot,#cUp.hot') : null);
-      if (a) r.arme = ({ cLeft: '←', cRight: '→', cUp: '↑' })[a.id] + ' ' + net(a.innerText).replace(/^[←→↑]\s*/, '').slice(0, 80);
+      var a = document.querySelector('#cLeft.arme,#cRight.arme,#cUp.arme,#cDown.arme') || (r.dec ? document.querySelector('#cLeft.hot,#cRight.hot,#cUp.hot,#cDown.hot') : null);
+      if (a) r.arme = ({ cLeft: '←', cRight: '→', cUp: '↑', cDown: '↓' })[a.id] + ' ' + net(a.innerText).replace(/^[←→↑↓]\s*/, '').slice(0, 80);
     } else {
       var f = $('.fin');
       if (vis(f)) { var h2 = $('h2', f); r.fin = true; r.titreFin = net(h2 ? h2.textContent : '').slice(0, 80); r.texte = net(f.innerText).slice(0, 1500); r.sig = 'FIN:' + r.titreFin; return r; }
