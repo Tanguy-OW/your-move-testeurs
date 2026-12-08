@@ -457,7 +457,7 @@ function rendreFin(){
    '<p class="relance">Et si tu avais pris une autre décision ?</p><div class="btns"><button class="rejouer" id="rej">Rejouer</button><button class="autres" id="aut">Découvrir les autres aventures</button></div>'+
    '<ul class="autresL" id="autL" hidden><li><b>Le Sel et la Couronne</b> — une vie entière, de 16 à 60 ans.</li><li><b>Les Enfants du Vide</b> — à bord d’un vaisseau-monde.</li><li><b>Le Monde en apnée</b> — un sous-marin, 1962.</li><li><b>Fall of Democracy</b> — le 6 janvier 2021, autrement.</li><li><b>The Edge of the World</b> — une stagiaire de la NASA et un secret.</li></ul>'+
    '<details><summary>L’Histoire derrière ton histoire</summary>'+fa.map(function(f){return '<h3>'+f.h+'</h3><p>'+fr(f.p)+'</p>'}).join('')+'<p class="nb">Les faits historiques sont authentiques. Ton aventure est fictive.</p></details></div></div>';
-  $('rej').onclick=nouvelle;EV('fin',s.fin,neuf);$('aut').onclick=function(){$('autL').hidden=!$('autL').hidden};
+  $('rej').onclick=nouvelle;EV('fin',s.fin,neuf);$('aut').onclick=function(){var seul=true;try{seul=window.top===window}catch(e){seul=false}if(seul)location.href='../accueil/index.html';else $('autL').hidden=!$('autL').hidden};
 }
 /* glisser : gauche, droite, haut */
 function glisse(el){

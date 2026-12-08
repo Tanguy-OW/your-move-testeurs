@@ -15,7 +15,7 @@
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function $(s, r) { return (r || document).querySelector(s); }
-  function vis(el) { if (!el || el.hidden || el.offsetParent === null) return false; var s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05; }
+  function vis(el) { if (!el || el.hidden || !el.getClientRects().length) return false; var s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05; }
   function net(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
 
   /* ---------- envoi ---------- */
@@ -55,6 +55,8 @@
     '.ym-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.ym-btns button{min-height:44px;padding:0 16px;border-radius:8px;border:0;font:600 15px inherit;font-family:inherit;cursor:pointer}' +
     '.ym-ok{background:#1d1a15;color:#fbf7ee}.ym-non{background:transparent;color:#5b5346;text-decoration:underline}' +
     '.ym-lab{display:block;font-size:14px;font-weight:600;margin:10px 0 5px}' +
+    '.ym-menu{position:fixed;left:12px;bottom:14px;z-index:9998;display:none;align-items:center;gap:6px;background:#f3c64b;color:#1a1408;font:600 15px/1 -apple-system,"Segoe UI",sans-serif;padding:13px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45)}' +
+    '.ym-menu.on{display:flex}.ym-menu:focus-visible{outline:3px solid #fff}' +
     '.ym-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:#1d1a15;color:#fbf7ee;padding:10px 16px;border-radius:999px;font:14px -apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)}';
   document.head.appendChild(css);
 
@@ -122,7 +124,7 @@
   }
   function enregistrer() { S.testeur = testeur || ''; S.maj = new Date().toISOString(); S.duree_s = Math.round((Date.now() - Date.parse(S.debut)) / 1000); return JSON.parse(JSON.stringify(S)); }
   function tic() {
-    var e = ecran(); if (!e.sig) return;
+    var e = ecran(); menu.classList.toggle('on', e.fin && !dejaMenu()); if (!e.sig) return;
     if (cur && e.sig === cur.sig) { if (e.arme) dernierArme = e.arme; cur.dec = cur.dec || e.dec; return; }
     fermerEcran(); cur = e; t0 = Date.now(); perdu = 0; dernierArme = e.arme || '';
     if (e.fin) {
@@ -133,6 +135,14 @@
   }
   setInterval(tic, 400);
   window.addEventListener('pagehide', function () { fermerEcran(); cur = null; S.sortie = 1; balise(enregistrer()); });
+
+  /* ---------- retour au menu, sur les écrans de fin ---------- */
+  var menu = document.createElement('a'); menu.className = 'ym-menu'; menu.href = '../index.html'; menu.textContent = '← Toutes les histoires';
+  ['pointerdown', 'pointerup', 'click', 'keydown'].forEach(function (k) { menu.addEventListener(k, function (e) { e.stopPropagation(); }); });
+  document.body.appendChild(menu);
+  function dejaMenu() { // le jeu a-t-il déjà son propre bouton vers les histoires ?
+    return Array.prototype.some.call(document.querySelectorAll('a,button'), function (b) { return b !== menu && vis(b) && /toutes les histoires|autres aventures|menu principal/i.test(b.textContent); });
+  }
 
   /* ---------- « Pas clair ? » ---------- */
   var tab = document.createElement('button'); tab.className = 'ym-tab'; tab.type = 'button'; tab.textContent = 'Pas clair ?';
