@@ -109,28 +109,28 @@ C[0]={intro:true,img:'dartagnan',tag:'Paris, avril 1625',title:"Tu es d'Artagnan
 
 C[1]={img:'athos',name:"L'épaule d'Athos",tag:'Hôtel de Tréville · le matin',title:"L'épaule d'Athos",art:['A'],
  text:`<p>Dans l'antichambre, tu percutes de plein fouet un mousquetaire. Il pâlit : c'était son épaule blessée.</p><p class="say">Athos, glacial : « Vous êtes pressé, jeune homme. Ce n'est pas une raison pour bousculer les gens. »</p>`,
- canon:'right',canonLabel:'Relever la leçon : duel à midi',
- ch:{left:{l:'Présenter des excuses sincères',say:"« Pardonnez-moi, monsieur. J'ai été maladroit, et vous êtes blessé. »",r:"Athos hoche la tête : « Voilà qui est bien parlé. Allez. »",fx:s=>{s.ra+=1}},
-     right:{l:'Relever la leçon',say:"« Je ne reçois de leçons de personne. Où et quand ? »",r:"« Midi, aux Carmes-Deschaux. »",fx:s=>{s.duels.add('A');s.ra+=1}},
-     up:{l:'Railler sa blessure',say:"« Une épaule si fragile, et vous portez l'épée ? »",r:"Un silence de glace. « Midi. Aux Carmes-Deschaux. Venez seul. »",fx:s=>{s.duels.add('A');s.ra-=1}},
-     down:{l:'Filer sans un mot',say:"Tu es déjà dans l'escalier.",r:"Derrière toi : « Lâche ! »",fx:s=>{s.ra-=2;s.fuyard=true}}}};
+ canon:'right',canonLabel:'Le provoquer en duel',
+ ch:{left:{l:'Lui présenter tes excuses',say:"« Pardonnez-moi, monsieur. J'ai été maladroit, et vous êtes blessé. »",r:"Athos hoche la tête : « Voilà qui est bien parlé. Allez. »",fx:s=>{s.ra+=1}},
+     right:{l:'Le provoquer en duel',say:"« Je ne reçois de leçons de personne. Où et quand ? »",r:"« Midi, aux Carmes-Deschaux. »",fx:s=>{s.duels.add('A');s.ra+=1}},
+     up:{l:'Te moquer de sa blessure',say:"« Une épaule si fragile, et vous portez l'épée ? »",r:"Un silence de glace. « Midi. Aux Carmes-Deschaux. Venez seul. »",fx:s=>{s.duels.add('A');s.ra-=1}},
+     down:{l:'Filer sans t\'excuser',say:"Tu es déjà dans l'escalier.",r:"Derrière toi : « Lâche ! »",fx:s=>{s.ra-=2;s.fuyard=true}}}};
 
 C[2]={img:'porthos',name:'Le baudrier de Porthos',tag:"Sous le porche · un peu plus tard",title:'Le baudrier de Porthos',art:['P'],
  text:`<p>Un colosse fait admirer à ses amis un baudrier brodé d'or. Un coup de vent : tu te prends dans son manteau… et tu découvres que le baudrier n'est doré que sur le devant. Derrière, c'est du simple cuir.</p><p class="say">Porthos, écarlate : « Vous êtes fou ? Vous vous jetez sur les gens sans regarder ? »</p>`,
- canon:'left',canonLabel:'Le piquer à demi-mot : duel à 13 h',
- ch:{left:{l:'Le piquer à demi-mot',say:"« Oh, j'ai de bons yeux. Je vois même ce que les autres ne voient pas. »",r:"Porthos a compris : « À une heure, derrière le Luxembourg. »",fx:s=>{s.duels.add('P')}},
-     right:{l:'Garder son secret',say:"« Pardon, monsieur. Je n'ai rien vu du tout. »",r:"Porthos se radoucit et rajuste discrètement son manteau. Il ne t'oubliera pas.",fx:s=>{s.rp+=1}},
-     up:{l:'Révéler son secret en public',say:"« Messieurs, ce baudrier n'est en or que par-devant ! »",r:"Éclats de rire. Porthos rugit : « Une heure, au Luxembourg. Et faites vos prières ! »",fx:s=>{s.duels.add('P');s.rp-=2}},
-     down:{l:'Le flatter',say:"« Pardon ! J'étais ébloui. Ce baudrier est digne d'un duc. »",r:"Porthos bombe le torse : « Un garçon de goût ! Comptez sur moi, mon ami. »",fx:s=>{s.rp+=2}}},
+ canon:'left',canonLabel:'Lui laisser entendre que tu as vu',
+ ch:{left:{l:'Lui laisser entendre que tu as vu',say:"« Oh, j'ai de bons yeux. Je vois même ce que les autres ne voient pas. »",r:"Porthos a compris : « À une heure, derrière le Luxembourg. »",fx:s=>{s.duels.add('P')}},
+     right:{l:'Faire comme si tu n\'avais rien vu',say:"« Pardon, monsieur. Je n'ai rien vu du tout. »",r:"Porthos se radoucit et rajuste discrètement son manteau. Il ne t'oubliera pas.",fx:s=>{s.rp+=1}},
+     up:{l:'Dévoiler son secret devant tous',say:"« Messieurs, ce baudrier n'est en or que par-devant ! »",r:"Éclats de rire. Porthos rugit : « Une heure, au Luxembourg. Et faites vos prières ! »",fx:s=>{s.duels.add('P');s.rp-=2}},
+     down:{l:'Complimenter son baudrier',say:"« Pardon ! J'étais ébloui. Ce baudrier est digne d'un duc. »",r:"Porthos bombe le torse : « Un garçon de goût ! Comptez sur moi, mon ami. »",fx:s=>{s.rp+=2}}},
  roman:{k:'Chez Dumas',h:'Les apparences avant tout',ch:'Chapitre IV',t:"Porthos n'a pas les moyens de s'offrir un baudrier entièrement brodé d'or. Il en cache donc la moitié en cuir sous un manteau… même par grosse chaleur."}};
 
 C[3]={img:'aramis',name:"Le mouchoir d'Aramis",tag:'Rue de Vaugirard · fin de matinée',title:"Le mouchoir d'Aramis",art:['R'],
  text:`<p>Un mousquetaire élégant plaisante avec des gardes. Un mouchoir glisse de sa poche ; il pose vivement le pied dessus.</p><p>Tu as vu la broderie : <b>une couronne et des armoiries de dame</b>. Ce mouchoir peut compromettre une femme de la cour.</p>`,
- canon:'up',canonLabel:'Lui rendre le mouchoir devant tous : duel à 14 h',
+ canon:'up',canonLabel:'Lui rendre le mouchoir devant tous',
  ch:{up:{l:'Lui rendre le mouchoir devant tous',say:"« Monsieur, je crois que vous avez perdu ceci. »",r:"Les gardes reconnaissent les armes et s'esclaffent. Aramis nie, livide. Plus tard : « À deux heures, chez M. de Tréville. »",fx:s=>{s.duels.add('R');s.rr-=1}},
-     right:{l:"L'avertir discrètement",say:"À voix basse : « Votre pied, monsieur. On voit la broderie. »",r:"Aramis enfonce le mouchoir sous sa botte et te remercie d'un regard. Il te doit une faveur.",fx:s=>{s.rr+=2}},
-     left:{l:'Le faire chanter',say:"Tu le ramasses en douce. « Que me donneriez-vous pour que personne ne voie ce mouchoir ? »",r:"Aramis, très doux : « Deux heures, chez M. de Tréville. Nous réglerons cela l'épée à la main. »",fx:s=>{s.duels.add('R');s.rr-=2;s.chantage=true}},
-     down:{l:'Passer ton chemin',say:"Ce ne sont pas tes affaires.",r:"Aramis ne t'a même pas remarqué.",fx:()=>{}}}};
+     right:{l:"Lui souffler de cacher le mouchoir",say:"À voix basse : « Votre pied, monsieur. On voit la broderie. »",r:"Aramis enfonce le mouchoir sous sa botte et te remercie d'un regard. Il te doit une faveur.",fx:s=>{s.rr+=2}},
+     left:{l:'Garder le mouchoir pour le faire chanter',say:"Tu le ramasses en douce. « Que me donneriez-vous pour que personne ne voie ce mouchoir ? »",r:"Aramis, très doux : « Deux heures, chez M. de Tréville. Nous réglerons cela l'épée à la main. »",fx:s=>{s.duels.add('R');s.rr-=2;s.chantage=true}},
+     down:{l:'Ne pas t\'en mêler',say:"Ce ne sont pas tes affaires.",r:"Aramis ne t'a même pas remarqué.",fx:()=>{}}}};
 
 /* Carte narrative sans décision : seulement si les trois duels sont fixés */
 const COMIC={img:'temoins',tag:'Carmes-Deschaux · midi',title:'Trois rendez-vous, un seul Gascon',art:['A'],
@@ -156,11 +156,11 @@ function c4text(s){
   <p>Athos est blessé. Trois contre cinq. Jussac, à toi : « Écartez-vous, jeune homme. Ceci ne vous regarde pas. »</p>`;
 }
 C[4]={img:'jussac',name:'Trois contre cinq',tag:'Carmes-Deschaux · midi',title:'Trois contre cinq',art:['J','hat'],red:true,dyn:c4text,
- canon:'right',canonLabel:'« Nous sommes quatre ! »',
- ch:{right:{l:'« Nous sommes quatre ! »',say:"Tu tires l'épée et te places à côté d'Athos.",r:s=>s.ra<=-1?"Athos te dévisage : « Vous m'insultiez ce matin, et vous vous battez pour moi à midi. Étrange garçon. »":"Athos te tend la main gauche : « Soit. Nous sommes quatre. »",fx:s=>{s.camp='M'}},
-     left:{l:'Rejoindre les gardes',say:"Tu passes du côté de Jussac. La loi est la loi.",r:"Jussac sourit : « Voilà un garçon raisonnable. » Porthos crache par terre.",fx:s=>{s.camp='C'}},
-     up:{l:'Négocier une issue honorable',say:"Tu t'avances entre les deux groupes, les mains ouvertes.",r:"Jussac hésite. Athos te dévisage.",fx:s=>{s.camp='N'}},
-     down:{l:'Quitter les lieux',say:"Tu tournes les talons. Ce n'est pas ta guerre.",r:"Derrière toi, le fracas des lames. Quelqu'un lance : « Le Gascon a filé ! »",fx:s=>{s.camp='X'}}},
+ canon:'right',canonLabel:'Te battre aux côtés des mousquetaires',
+ ch:{right:{l:'Te battre aux côtés des mousquetaires',say:"Tu tires l'épée et te places à côté d'Athos : « Nous sommes quatre ! »",r:s=>s.ra<=-1?"Athos te dévisage : « Vous m'insultiez ce matin, et vous vous battez pour moi à midi. Étrange garçon. »":"Athos te tend la main gauche : « Soit. Nous sommes quatre. »",fx:s=>{s.camp='M'}},
+     left:{l:'Te ranger du côté des gardes du cardinal',say:"Tu passes du côté de Jussac. La loi est la loi.",r:"Jussac sourit : « Voilà un garçon raisonnable. » Porthos crache par terre.",fx:s=>{s.camp='C'}},
+     up:{l:'T\'interposer pour éviter le combat',say:"Tu t'avances entre les deux groupes, les mains ouvertes.",r:"Jussac hésite. Athos te dévisage.",fx:s=>{s.camp='N'}},
+     down:{l:'Partir : ce n\'est pas ton combat',say:"Tu tournes les talons. Ce n'est pas ta guerre.",r:"Derrière toi, le fracas des lames. Quelqu'un lance : « Le Gascon a filé ! »",fx:s=>{s.camp='X'}}},
  roman:{k:'Chez Dumas',h:'« Nous sommes quatre »',ch:'Chapitre V',t:"Athos refuse d'abord l'aide de d'Artagnan : trois hommes dont un blessé, plus un enfant… on dirait qu'ils étaient quatre. D'Artagnan répond que justement, ils sont quatre. En choisissant le camp du roi contre celui du cardinal, il engage tout son avenir."}};
 
 /* Lignes de rappel des cartes 1 à 3, affichées dans la carte 5 */
@@ -179,27 +179,27 @@ const C5={
  M:{img:'combat',title:'Une question de secondes',tag:'Carmes-Deschaux · le combat',art:['A'],
   text:s=>`<p>Tu croises le fer avec Jussac. Tu esquives, tu feintes, tu reviens : ta lame trouve son flanc. Il recule, blessé.</p><p>À quelques pas, Athos, blessé une seconde fois, tient tête à Cahusac, mais il faiblit. Porthos et Aramis ferraillent contre trois gardes.</p>${echoes(s)}`,
   ch:{right:{l:'Secourir Athos',r:s=>(s.ra<=-1?"Athos accepte ton aide, à contrecœur. ":"")+"Tu désarmes Cahusac, puis tu laisses à Athos l'honneur de finir son combat. Les gardes se rendent.",e:()=>['A','secours']},
-      left:{l:'Forcer Jussac à ordonner la reddition',r:"La lame sous sa gorge, Jussac crie : « Rendez-vous ! » Les gardes baissent leurs épées. Athos est sauvé de justesse.",e:()=>['A','gorge']},
+      left:{l:'Obliger Jussac à faire rendre les armes',r:"La lame sous sa gorge, Jussac crie : « Rendez-vous ! » Les gardes baissent leurs épées. Athos est sauvé de justesse.",e:()=>['A','gorge']},
       up:{l:'Te jeter seul contre les trois gardes',r:s=>porthosAmi(s)?"Tu en touches un. Le deuxième lève sa lame… et Porthos l'envoie rouler d'un coup d'épaule : « Pas mon ami ! »":"Tu en touches un. Personne ne couvre ton dos.",e:s=>porthosAmi(s)?['A','porthos']:['D','trois']},
       down:{l:'Profiter du chaos pour fuir',r:"Les mousquetaires l'emportent sans toi. Ils ont vu ton dos.",e:()=>['C','fuite']}}},
  C:{img:'athos',title:"L'autre côté des lames",tag:'Carmes-Deschaux · le combat',art:['A'],red:true,
   text:s=>`<p>Les épées sortent. En face de toi se dresse Athos : blessé, et pourtant la plus redoutable lame de la compagnie.</p>${s.duels.has('A')?'<p class="say">« Je vous attendais à midi. Vous êtes à l\'heure, au moins. »</p>':''}${echoes(s)}`,
-  ch:{left:{l:'Aider à désarmer les mousquetaires',r:"Trois mousquetaires, l'épée brisée, sont emmenés. Jussac te tape sur l'épaule.",e:()=>['B','arrest']},
-      up:{l:'Défier Athos en personne',r:s=>athosEstime(s)?"Il te désarme d'un revers, la pointe sur ta gorge… puis la relève : « Ce matin, vous vous êtes conduit en gentilhomme. Je vous laisse la vie. »":"Vous croisez le fer.",e:s=>athosEstime(s)?['C','epargne']:['D','athos']},
-      right:{l:'Retourner ta lame contre les gardes',r:"Tu changes de camp en plein combat. Les gardes cèdent. Les mousquetaires ne savent plus quoi penser de toi.",e:()=>['A','retourne']},
-      down:{l:'Laisser filer les mousquetaires en douce',r:"Tu baisses ta garde au bon moment. Ils s'échappent. Jussac a tout vu.",e:()=>['C','entre']}}},
+  ch:{left:{l:'Aider les gardes à arrêter les mousquetaires',r:"Trois mousquetaires, l'épée brisée, sont emmenés. Jussac te tape sur l'épaule.",e:()=>['B','arrest']},
+      up:{l:'Croiser le fer avec Athos',r:s=>athosEstime(s)?"Il te désarme d'un revers, la pointe sur ta gorge… puis la relève : « Ce matin, vous vous êtes conduit en gentilhomme. Je vous laisse la vie. »":"Vous croisez le fer.",e:s=>athosEstime(s)?['C','epargne']:['D','athos']},
+      right:{l:'Changer de camp : attaquer les gardes',r:"Tu changes de camp en plein combat. Les gardes cèdent. Les mousquetaires ne savent plus quoi penser de toi.",e:()=>['A','retourne']},
+      down:{l:'Laisser discrètement fuir les mousquetaires',r:"Tu baisses ta garde au bon moment. Ils s'échappent. Jussac a tout vu.",e:()=>['C','entre']}}},
  N:{img:'jussac',title:'Ni vaincus, ni humiliés',tag:'Carmes-Deschaux · midi passé',art:['J','hat'],red:true,
   text:s=>`<p class="say">« Messieurs, cinq contre trois, dont un blessé : quelle gloire en tirerez-vous ? Et quelle honte, si le roi l'apprend ? »</p><p>Jussac hésite. Les épées restent à demi sorties. Tout le monde te regarde.</p>${echoes(s)}`,
-  ch:{right:{l:'Proposer une passe d\'armes au premier désarmement',r:"Toi contre Jussac, sans verser une goutte de sang. Trois feintes, et son épée vole. Les gardes s'en vont en riant jaune.",e:()=>['A','escrime']},
-      left:{l:'Invoquer le roi et M. de Tréville',r:"« Le roi saura que ses mousquetaires ont été attaqués à cinq contre trois. » Jussac blêmit, rengaine et se retire avec ses hommes.",e:()=>['A','diplomate']},
-      up:{l:'Te jeter désarmé entre les lames',r:s=>aramisAmi(s)?"Le premier coup part. Une main t'arrache à la mêlée : Aramis. « Je vous devais bien cela. »":"Le premier coup part.",e:s=>aramisAmi(s)?['C','sauve']:['D','desarme']},
-      down:{l:'Donner raison à Jussac',r:"« Ils refusent d'obéir à l'édit. Arrêtez-les. »",e:()=>['B','arrest']}}},
+  ch:{right:{l:'Proposer un duel sans sang contre Jussac',r:"Toi contre Jussac, sans verser une goutte de sang. Trois feintes, et son épée vole. Les gardes s'en vont en riant jaune.",e:()=>['A','escrime']},
+      left:{l:'Menacer Jussac de tout raconter au roi',r:"« Le roi saura que ses mousquetaires ont été attaqués à cinq contre trois. » Jussac blêmit, rengaine et se retire avec ses hommes.",e:()=>['A','diplomate']},
+      up:{l:'Te jeter sans arme entre les épées',r:s=>aramisAmi(s)?"Le premier coup part. Une main t'arrache à la mêlée : Aramis. « Je vous devais bien cela. »":"Le premier coup part.",e:s=>aramisAmi(s)?['C','sauve']:['D','desarme']},
+      down:{l:'Donner raison à Jussac : les faire arrêter',r:"« Ils refusent d'obéir à l'édit. Arrêtez-les. »",e:()=>['B','arrest']}}},
  X:{img:'rue',title:'Au coin de la rue',tag:'Rue des Carmes · midi',art:['',''],dark:true,
   text:()=>`<p>Tu t'arrêtes au coin de la rue. Derrière toi, quelqu'un crie de douleur.</p><p>C'est peut-être Athos.</p>`,
-  ch:{right:{l:'Faire demi-tour et charger',r:"Tu arrives tard, mais à temps pour arracher Athos à Cahusac.",e:()=>['A','retard']},
+  ch:{right:{l:'Faire demi-tour et voler à leur secours',r:"Tu arrives tard, mais à temps pour arracher Athos à Cahusac.",e:()=>['A','retard']},
       left:{l:'Courir prévenir M. de Tréville',r:"Tréville arrive quand tout est fini. Il retient ton nom.",e:()=>['C','messager']},
-      up:{l:'Courir chercher des renforts du cardinal',r:"Tu reviens avec dix gardes de plus. Trois mousquetaires sont pris.",e:()=>['B','renforts']},
-      down:{l:'Continuer ta route',r:"L'homme de Meung est loin. Ton rêve aussi.",e:()=>['C','abandon']}}}
+      up:{l:'Aller chercher des renforts pour le cardinal',r:"Tu reviens avec dix gardes de plus. Trois mousquetaires sont pris.",e:()=>['B','renforts']},
+      down:{l:'Continuer ton chemin sans te retourner',r:"L'homme de Meung est loin. Ton rêve aussi.",e:()=>['C','abandon']}}}
 };
 const ROMAN5={k:'Chez Dumas',h:'Un adversaire chevaleresque',ch:'Chapitre V',t:"Avant le duel, d'Artagnan avait proposé à Athos le baume de sa mère pour soigner son épaule, quitte à se battre trois jours plus tard. Pendant le combat, il blesse Jussac, puis vole au secours d'Athos, qui refuse de céder malgré ses blessures."};
 
