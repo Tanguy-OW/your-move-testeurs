@@ -219,6 +219,8 @@ canvas.med.big{width:56px;height:56px}
   <div class="botrow">
     <button class="chip" id="cLeft" data-dir="left"><span class="ar">←</span><span class="lb"></span></button>
     <button class="chip r" id="cRight" data-dir="right"><span class="ar">→</span><span class="lb"></span></button>
+    <button class="chip" id="cBack" type="button" hidden><span class="ar">‹</span><span class="lb">Retour</span></button>
+    <button class="chip r" id="cNext" type="button" hidden><span class="ar">→</span><span class="lb">Continuer</span></button><!--YM-RETOUR-->
   </div>
   <div class="hint" id="hint">Glisse la carte vers un choix</div>
 </div>
@@ -3057,7 +3059,7 @@ function renderFil(){const box=$("fil");if(!box)return;
   S.fil.forEach(x=>x.fresh=0)}
 
 function render(){
-  stage.innerHTML="";let card=deck()[S.idx];while(card&&card.when&&!card.when()){S.idx++;card=deck()[S.idx]}if(!card)return finish();
+  stage.innerHTML="";let card=deck()[S.idx];while(card&&card.when&&!card.when()){S.idx++;card=deck()[S.idx]}if(!card){HIST=[];return finish()}
   const mode=view;
   if(mode==="card"&&!S.shown[card.id]){S.shown[card.id]=1;if(card.onShow)card.onShow();if(card.type==="pres")S.met[card.pres]=1}
   const el=cardEl(card,mode,cur&&cur.reactText);stage.appendChild(el);
@@ -3068,7 +3070,7 @@ function render(){
   const choosing=mode==="card"&&!card.passage;
   ["left","right","up"].forEach(d=>{const ch=chips[d];const c=choosing&&card.choices.find(x=>x.dir===d);ch.hidden=false;ch.classList.remove("hot","dim");
     if(choosing&&c){ch.querySelector(".lb").textContent=val(c.label);ch.disabled=false;ch.style.visibility="visible"}else{ch.style.visibility="hidden";ch.disabled=true}});
-  $("hint").textContent=choosing?(card.hinge?"Prends ton temps. Il n'y aura pas de retour.":"Glisse la carte vers un choix"):"Touche ou glisse pour continuer";
+  $("hint").textContent=choosing?(card.hinge?"Prends ton temps. Il n'y aura pas de retour.":"Glisse la carte vers un choix"):"Glisse la carte sur le côté ou touche Continuer";chips.left.hidden=chips.right.hidden=!choosing;$("cBack").hidden=choosing||!HIST.length;$("cNext").hidden=choosing;
   if(mode==="card"){SND.ambience(val(card.amb));SND.setMood(card.mood);if(card.hinge)SND.heart();if(card.type==="pres")SND.chime&&SND.chime();SND.say(cardText(card))}
   else SND.say(cur.reactText);
   shownAt=performance.now();pendingTap=null;attach(el);save()}
@@ -3087,7 +3089,7 @@ function attach(el){
   el.onpointermove=e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.abs(dx)>6||Math.abs(dy)>6){moved=true;clearTimeout(lpTimer)}
     const d=pick();const p=d?prog(d):0;const ny=Math.min(dy,30);el.style.transform=`translate(${dx}px,${ny}px) rotate(${dx/W()*12}deg)`;
     if(d!==dir&&p>=1)tryVibe(8);if(dir!==d){dir=d}show(d,p)};
-  const end=()=>{if(!down)return;down=false;clearTimeout(lpTimer);if(!moved&&!choosing){commit("right");return}const d=pick();const p=d?prog(d):0;
+  const end=()=>{if(!down)return;down=false;clearTimeout(lpTimer);if(!moved&&!choosing){el.style.transform="";return}const d=pick();const p=d?prog(d):0;
     if(d&&p>=1&&(choosing?card.choices.find(x=>x.dir===d):true)){if(choosing&&pendingTap!==d){el.style.transition="transform .2s";el.style.transform="";chipTap(d)}else commit(d)}else{el.style.transition="transform .3s cubic-bezier(.2,.9,.3,1.3)";el.style.transform="";show(null,0)}};
   el.onpointerup=end;el.onpointercancel=end}
 
@@ -3098,11 +3100,11 @@ function commit(d){
   const vx=d==="left"?-1.4:d==="right"?1.4:0,vy=d==="up"?-1.3:.05;
   el.style.transition="transform .38s cubic-bezier(.5,0,.8,.4),opacity .38s";el.style.transform=`translate(${vx*stage.clientWidth}px,${vy*stage.clientHeight}px) rotate(${vx*18}deg)`;el.style.opacity=".2";
   SND.whoosh();SND.hush();
-  if(view==="card"&&!card.passage){const c=card.choices.find(x=>x.dir===d);const ms=Math.round(performance.now()-shownAt);
+  if(view==="card"&&!card.passage){HIST=[];const c=card.choices.find(x=>x.dir===d);const ms=Math.round(performance.now()-shownAt);
     S.times[card.id]={ms,dir:d,label:val(c.label),hinge:!!card.hinge};(S.dl=S.dl||[]).push({ch:S.ch,when:[val(card.seq),val(card.place)].filter(Boolean).join(" · "),line:val(c.line)||val(c.label)});(val(c.tags)||[]).forEach(t=>{S.f["trait_"+t]=(S.f["trait_"+t]||0)+1});
     c.fx();SND.seal(card.hinge);tryVibe(card.hinge?[20,40,30]:15);const rt=c.react&&c.react();
     setTimeout(()=>{lock=false;if(rt){view="react";cur.reactText=rt}else{S.idx++;view="card"}render()},360)}
-  else{setTimeout(()=>{lock=false;S.idx++;view="card";cur.reactText=null;render()},360)}}
+  else{HIST.push(snapEtat());setTimeout(()=>{lock=false;S.idx++;view="card";cur.reactText=null;render()},360)}}
 
 function chipTap(d){if(lock||view!=="card"||cur.card.passage)return;const el=cur.el;
   if(pendingTap===d){commit(d);return}pendingTap=d;SND.tick();
@@ -3110,6 +3112,11 @@ function chipTap(d){if(lock||view!=="card"||cur.card.passage)return;const el=cur
   Object.entries(chips).forEach(([k,ch])=>{ch.classList.toggle("hot",k===d);ch.classList.toggle("dim",k!==d)});
   el.style.transition="transform .25s";el.style.transform=d==="up"?"translateY(-14px)":`translateX(${d==="left"?-16:16}px) rotate(${d==="left"?-2:2}deg)`}
 Object.entries(chips).forEach(([d,c])=>c.addEventListener("click",()=>chipTap(d)));
+/* Retour (YM-RETOUR) : relire les cartes de récit jusqu'au dernier choix confirmé */
+var HIST=[];const snapEtat=()=>JSON.stringify({S,view,reactText:cur&&cur.reactText});
+function back(){if(!HIST.length||lock)return;const x=JSON.parse(HIST.pop());S=x.S;view=x.view;cur={reactText:x.reactText};render()}
+$("cBack").addEventListener("click",back);$("cNext").addEventListener("click",()=>{if(view!=="card"||cur.card.passage)commit("right")});
+document.addEventListener("keydown",e=>{if(e.key==="Backspace"&&$("start").hidden&&$("end").hidden&&$("sheet").hidden&&(view!=="card"||cur.card.passage)){e.preventDefault();back()}});
 document.addEventListener("keydown",e=>{if(!$("start").hidden||!$("end").hidden||!$("sheet").hidden)return;const m={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up"}[e.key];
   if(m){e.preventDefault();if(view!=="card"||cur.card.passage)commit(m);else chipTap(m)}
   if((e.key===" "||e.key==="Enter")&&(view!=="card"||cur.card.passage)){e.preventDefault();commit("right")}});

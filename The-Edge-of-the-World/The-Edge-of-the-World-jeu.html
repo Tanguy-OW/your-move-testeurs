@@ -169,6 +169,8 @@ td:first-child{color:var(--frost-dim);white-space:nowrap}
   <div class="botrow">
     <button class="chip" id="cLeft" type="button" hidden><span class="ar">←</span><span class="lb"></span></button>
     <button class="chip r" id="cRight" type="button" hidden><span class="ar">→</span><span class="lb"></span></button>
+    <button class="chip" id="cBack" type="button" hidden><span class="ar">‹</span><span class="lb">Retour</span></button>
+    <button class="chip r" id="cNext" type="button" hidden><span class="ar">→</span><span class="lb">Continuer</span></button><!--YM-RETOUR-->
   </div>
   <div class="hint" id="hint"></div>
 </div>
@@ -1465,7 +1467,8 @@ function onShow(){
     if(sc.id==='SANS1'&&S.module!=='perdu')x.clock=Math.max(x.clock,1300);
   }
 }
-function next(){
+function next(){HIST.push(snapEtat());next0();if($('app').hidden||phase==='end')HIST=[]}
+function next0(){
   if(phase==='react'){phase=S.fin?'end':'card';pending=null;if(phase==='card')onShow();return}
   X().qi++;onShow();
 }
@@ -1664,7 +1667,7 @@ function render(){
   requestAnimationFrame(()=>paint(el.querySelector('canvas'),kind,seed));
   const ch=sc.kind==='dec'?sc.opts:null;
   [['cLeft','L'],['cRight','R'],['cUp','U']].forEach(([id,d])=>{const b=$(id);if(ch){b.hidden=false;b.querySelector('.lb').innerHTML=ch[d].lb;b.dataset.line=ch[d].say?SAY(ch[d].say):(ch[d].act||'')}else b.hidden=true});
-  $('hint').textContent=ch?'Glisse ou touche un choix':'Touche ou glisse pour continuer';
+  $('hint').textContent=ch?'Glisse ou touche un choix':'Glisse la carte sur le côté ou touche Continuer';$('cNext').hidden=!!(ch);$('cBack').hidden=!!(ch)||!HIST.length;
   bindDrag(el,ch);
   arme=null;
   const tx=el.querySelector('.txt');const more=()=>el.classList.toggle('more',tx.scrollHeight-tx.scrollTop-tx.clientHeight>6);
@@ -1672,7 +1675,7 @@ function render(){
   save();
 }
 function goNext(){next();render()}
-function choose(dir){const sc=screen();if(sc.kind!=='dec')return;decide(DIRS[dir]);render()}
+function choose(dir){HIST=[];const sc=screen();if(sc.kind!=='dec')return;decide(DIRS[dir]);render()}
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var busy=false;
 function fly(dir,then){
@@ -1693,7 +1696,6 @@ function bindDrag(el,ch){
     dir=Math.abs(dx)<24&&Math.abs(dy)<24?null:(-dy>Math.abs(dx)?'up':dx<0?'left':'right');showBand(dir)});
   const end=()=>{if(!down)return;down=false;const far=Math.hypot(dx,dy)>90;
     if(far&&dir){if(ch){if(arme!==dir){el.style.transition='transform .18s';el.style.transform=''}armer(dir)}else fly(dir,goNext)}
-    else if(Math.hypot(dx,dy)<8&&!ch)goNext();
     else{el.style.transition='transform .18s';el.style.transform='';showBand(null)}};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{if(!down)return;down=false;el.style.transition='transform .18s';el.style.transform='';if(!arme)showBand(null)});
 }
@@ -1712,6 +1714,10 @@ function armer(d){
   const ids={left:'cLeft',right:'cRight',up:'cUp'};['cLeft','cRight','cUp'].forEach(id=>{$(id).classList.toggle('hot',id===ids[d]);$(id).classList.toggle('arme',id===ids[d])});
   $('hint').textContent=`Appuie encore sur ${({left:'←',right:'→',up:'↑'})[d]} ou glisse à nouveau pour confirmer`;
 }
+/* Retour (YM-RETOUR) : relire les cartes de récit jusqu'au dernier choix confirmé */
+var HIST=[];const snapEtat=()=>JSON.stringify({S,phase,pending});
+function back(){if(!HIST.length)return;const x=JSON.parse(HIST.pop());S=x.S;phase=x.phase;pending=x.pending;render()}
+$('cBack').addEventListener('click',back);$('cNext').addEventListener('click',()=>fly('left',goNext));
 document.addEventListener('keydown',e=>{
   if(e.repeat||$('app').hidden||!$('sheet').hidden)return;
   const sc=S&&screen();if(!sc)return;const dec=sc.kind==='dec';
@@ -1719,6 +1725,7 @@ document.addEventListener('keydown',e=>{
   if(dec&&m){e.preventDefault();armer(m)}
   else if(dec&&arme&&(e.key==='Enter'||e.key===' ')){e.preventDefault();armer(arme)}
   else if(dec&&e.key==='Escape'){desarmer()}
+  else if(!dec&&e.key==='Backspace'){e.preventDefault();back()}
   else if(!dec&&(m||e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();fly(m||'left',goNext)}
 });
 

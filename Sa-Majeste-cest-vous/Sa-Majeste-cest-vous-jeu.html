@@ -45,6 +45,7 @@ button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
 .txt .qf{font-style:italic;color:var(--bleu);margin-top:.7em}
 .txt .tp{margin:0 0 .3em;padding-left:1.4em;text-indent:-1.4em;font-size:16px}
 .txt .tp i{font-style:normal;color:var(--or);font-weight:600}
+.carte.lit{touch-action:pan-y}
 .carte.dec .pic{flex-basis:21%}.carte.reac .pic{flex-basis:34%}
 .carte.dec .pic .lg{font-size:13px}.carte.dec .corps{padding-top:10px;gap:6px}
 .carte.dec .txt{font-size:15.5px;line-height:1.45}.carte.dec .txt .tp{font-size:15px}
@@ -56,6 +57,9 @@ button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
 .gestes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gestes button{min-height:52px;border-radius:12px;padding:8px 12px;background:#2a1d12;color:#f5ead0;box-shadow:0 0 0 1.5px var(--or);font-size:15px;line-height:1.25;display:flex;align-items:center;gap:8px;text-align:left}
 .gestes button:hover{background:#3a2717}
+.gestes.avec-retour{grid-template-columns:auto 1fr}
+.gestes.avec-retour .continuer{grid-column:2/3!important}
+.gestes .retour{grid-column:1/2;justify-content:center;padding:8px 16px}
 .gestes button.arme{background:#4a3119;box-shadow:0 0 0 3px var(--or-2)}
 .gestes.choix-arme button:not(.arme){opacity:.45}
 .txt .tp.arme{font-weight:600}
@@ -379,7 +383,7 @@ var FOND={I01:'#7a6a4a',I02:'#1f3a7a',I03:'#3d5a3a',I04:'#5a3d2a',I05:'#8e1f2b',
 var ORDRE=['F1','F2','F3','F4','F5','F6'];
 var cle='majeste-fins',vus;
 try{vus=JSON.parse(localStorage.getItem(cle)||'{}')}catch(e){vus={}}
-var s,file,phase,reac,decN,nDec,neuf;
+var s,file,phase,reac,decN,nDec,neuf,passe=[];
 
 function fr(t){return String(t).replace(/ ([:;!?»])/g,' $1').replace(/« /g,'« ')}
 function pic(id,lieu,type){
@@ -390,15 +394,15 @@ function pic(id,lieu,type){
 function med(k){if(!k)return'';var w=H.WHO[k];return '<div class="qui"><div class="med" style="background:'+COUL[k]+'">'+w.n.replace(/^L’|^L'/,'').charAt(0)+'<img src="img/m_'+k+'.jpg" alt="" onerror="this.remove()"></div><div class="n">'+w.n+'<small>'+w.l+'</small></div></div>'}
 function paras(a){return a.map(function(p){return /^<h1/.test(p)?p:'<p>'+fr(p)+'</p>'}).join('')}
 
-function nouvelle(){EV('nouvelle');s=H.nouvelEtat();decN='D1';nDec=0;file=H.AVANT.D1.slice();phase='carte';rendre()}
+function nouvelle(){EV('nouvelle');passe=[];s=H.nouvelEtat();decN='D1';nDec=0;file=H.AVANT.D1.slice();phase='carte';rendre()}
 function rendre(){
-  var sc=$('scene'),g=$('gestes');g.innerHTML='';arme=null;g.classList.remove('choix-arme');
+  var sc=$('scene'),g=$('gestes');g.innerHTML='';arme=null;g.classList.remove('choix-arme');g.classList.remove('avec-retour');
   if(phase==='fin')return rendreFin();
   var html,id,lab;
   if(phase==='carte'&&file.length){
     id=file[0];var k=H.CARTES[id];
     $('etape').textContent=id==='P1'?'':'';
-    html='<div class="carte" id="c">'+pic(k.img,k.lieu,k.type)+'<div class="corps">'+med(k.who)+'<div class="txt">'+paras(k.t(s))+'</div><div class="suite">Glisse ou touche pour continuer</div></div></div>';
+    html='<div class="carte lit" id="c">'+pic(k.img,k.lieu,k.type)+'<div class="corps">'+med(k.who)+'<div class="txt">'+paras(k.t(s))+'</div><div class="suite">Glisse sur le côté pour continuer</div></div></div>';
     sc.innerHTML=html;bouton('Continuer');lab=id;
   }else if(phase==='carte'){
     var D=H.DEC[decN],o=D.o(s),dd=H.decision(decN,s);
@@ -414,14 +418,19 @@ function rendre(){
     lab=decN;
   }else if(phase==='reac'){
     var D2=H.DEC[reac.id];
-    html='<div class="carte reac" id="c">'+pic(reac.img||D2.img,reac.img==='I13'?'La cour du château':D2.lieu,'réaction')+'<div class="corps"><p class="titreDec">'+{L:'← ',R:'→ ',U:'↑ '}[reac.g]+fr(reac.lb)+'</p>'+med(D2.who)+'<div class="txt">'+paras(reac.r)+'</div><div class="suite">Glisse ou touche pour continuer</div></div></div>';
+    html='<div class="carte reac lit" id="c">'+pic(reac.img||D2.img,reac.img==='I13'?'La cour du château':D2.lieu,'réaction')+'<div class="corps"><p class="titreDec">'+{L:'← ',R:'→ ',U:'↑ '}[reac.g]+fr(reac.lb)+'</p>'+med(D2.who)+'<div class="txt">'+paras(reac.r)+'</div><div class="suite">Glisse sur le côté pour continuer</div></div></div>';
     sc.innerHTML=html;bouton('Continuer');lab=reac.id+' '+reac.g;
   }
   EV('ecran',lab);
   glisse($('c'));
 }
-function bouton(t){var b=document.createElement('button');b.className='continuer';b.innerHTML=t+' <i>→</i>';b.onclick=avancer;$('gestes').appendChild(b)}
+function bouton(t){var g=$('gestes');
+  if(passe.length){var r=document.createElement('button');r.className='retour';r.innerHTML='<i>‹</i> Retour';r.setAttribute('aria-label','Revenir à la carte précédente');r.onclick=retour;g.appendChild(r);g.classList.add('avec-retour')}
+  var b=document.createElement('button');b.className='continuer';b.innerHTML=t+' <i>→</i>';b.onclick=avancer;g.appendChild(b)}
+/* retour : relire les cartes de récit jusqu'au dernier choix confirmé (un choix ne se défait pas) */
+function retour(){if(!passe.length)return;var p=passe.pop();phase=p.phase;file=p.file;rendre()}
 function avancer(){
+  if(phase==='carte'||phase==='reac')passe.push({phase:phase,file:(file||[]).slice()});
   if(phase==='carte'&&file.length){file.shift();return rendre()}
   if(phase==='reac'){
     if(s.fin){phase='fin';neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem(cle,JSON.stringify(vus))}catch(e){}return rendre()}
@@ -445,10 +454,10 @@ function choisir(g){
 }
 function valider(g){
   if(phase!=='carte'||file.length)return;
-  arme=null;EV('choix',decN,g);var oo=H.DEC[decN].o(s)[g],lb=oo.lb,im=oo.img,r=H.jouer(s,decN,g);
+  arme=null;passe=[];EV('choix',decN,g);var oo=H.DEC[decN].o(s)[g],lb=oo.lb,im=oo.img,r=H.jouer(s,decN,g);
   reac={id:decN,lb:lb,r:r,g:g,img:im};nDec++;phase='reac';rendre();
 }
-function rendreFin(){
+function rendreFin(){passe=[];
   var F=H.FINS[s.fin],n=ORDRE.filter(function(k){return vus[k]}).length,fa=H.faits(s);
   $('etape').textContent='Ton destin';
   var col=ORDRE.map(function(k,i){return vus[k]?'<div class="'+(k===s.fin?'ici':'')+'" style="background:'+FOND[k]+'" title="'+H.FINS[k].titre+'">✓</div>':'<div class="vide">?</div>'}).join('');
@@ -462,19 +471,23 @@ function rendreFin(){
 /* glisser : gauche, droite, haut */
 function glisse(el){
   if(!el)return;var x0,y0,on=false;
-  el.onpointerdown=function(e){on=true;x0=e.clientX;y0=e.clientY;el.setPointerCapture(e.pointerId);el.style.transition='none'};
-  el.onpointermove=function(e){if(!on)return;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transform='translate('+dx+'px,'+Math.min(dy,0)+'px) rotate('+dx/25+'deg)'};
+  var lit=el.classList.contains('lit');
+  el.onpointerdown=function(e){on=true;x0=e.clientX;y0=e.clientY;if(!lit)el.setPointerCapture(e.pointerId);el.style.transition='none'};
+  el.onpointermove=function(e){if(!on)return;var dx=e.clientX-x0,dy=e.clientY-y0;
+    if(lit){if(Math.abs(dx)>Math.abs(dy))el.style.transform='translate('+dx+'px,0) rotate('+dx/25+'deg)';return}
+    el.style.transform='translate('+dx+'px,'+Math.min(dy,0)+'px) rotate('+dx/25+'deg)'};
+  el.onpointercancel=function(){on=false;el.style.transition='transform .2s';el.style.transform=''};
   el.onpointerup=function(e){if(!on)return;on=false;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transition='transform .2s';el.style.transform='';
     var dec=phase==='carte'&&!file.length;
-    if(!dec){if(Math.abs(dx)>60||dy<-60||(Math.abs(dx)<6&&Math.abs(dy)<6))avancer();return}
+    if(!dec){if(Math.abs(dx)>70&&Math.abs(dx)>1.5*Math.abs(dy))avancer();return}
     if(dy<-80&&Math.abs(dy)>Math.abs(dx))choisir('U');else if(dx<-80)choisir('L');else if(dx>80)choisir('R');};
 }
 document.addEventListener('keydown',function(e){
   if(phase==='fin')return;var dec=phase==='carte'&&!file.length;
-  if(!dec){if(/Arrow|Enter| /.test(e.key))avancer();return}
+  if(!dec){if(e.key==='Backspace'){e.preventDefault();retour()}else if(/Arrow|Enter| /.test(e.key))avancer();return}
   if(e.key==='ArrowLeft')choisir('L');else if(e.key==='ArrowRight')choisir('R');else if(e.key==='ArrowUp')choisir('U');else if((e.key==='Enter'||e.key===' ')&&arme){e.preventDefault();choisir(arme)}else if(e.key==='Escape'&&arme)armer(null);
 });
-window.__T={get s(){return s},nouvelle:nouvelle,choisir:valider,armer:choisir,avancer:avancer,get phase(){return phase},vus:function(){return vus}};
+window.__T={retour:retour,get s(){return s},nouvelle:nouvelle,choisir:valider,armer:choisir,avancer:avancer,get phase(){return phase},vus:function(){return vus}};
 nouvelle();
 })();
 </script>
