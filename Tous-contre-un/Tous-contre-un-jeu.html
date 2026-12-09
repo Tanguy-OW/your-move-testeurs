@@ -30,6 +30,8 @@ button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 .top h1{font-size:20px}.top small{font-size:14px;opacity:.8}
 .duels{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:30px;padding:10px 16px 0}
 .chip{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;white-space:nowrap}
+.chip.rel{background:var(--silver);color:var(--blue)}
+.chip.rel.neg{background:#0c1430;color:#fff;border:1px solid var(--silver)}
 </style>
 <header class="top"><h1>Tous contre un</h1><small id="step">D'après Dumas</small></header>
 <div class="duels" id="duels" aria-live="polite"></div>
@@ -58,6 +60,13 @@ main{max-width:560px;margin:0 auto;padding:12px 16px 40px}
 .roman h3{font-size:22px;margin:4px 0 6px}
 .react{border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
 .echo{color:var(--soft);font-size:15px;border-left:3px solid var(--line);padding-left:10px}
+.trace{margin:10px 0 0;font-weight:600;color:var(--red)}
+.trace::before{content:'→ '}
+.causes{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:14px}
+.causes h3{font-size:21px;margin:0 0 8px}
+.causes p{margin:0 0 10px;font-size:15px}
+.causes p:last-child{margin:0}
+.causes em{display:block;color:var(--soft);font-style:normal;font-size:14px}
 .help{color:var(--silver);text-align:center;font-size:14px;margin-top:12px;opacity:.85}
 @media(max-width:420px){.body h2{font-size:25px}.art svg{width:120px;height:120px}}
 </style>
@@ -88,9 +97,27 @@ const stage=$('stage'),below=$('below');
 const DIRS=[['left','←'],['right','→'],['up','↑'],['down','↓']];
 let S,busy=false;
 
-function reset(){S={duels:new Set(),ra:0,rp:0,rr:0,fuyard:false,chantage:false,camp:null,issue:null,end:null,picks:[],i:0,comicDone:false}}
+function reset(){S={duels:new Set(),ra:0,rp:0,rr:0,fuyard:false,chantage:false,espion:false,camp:null,issue:null,end:null,picks:[],i:0,comicDone:false,why:{},causes:[]}}
 /* Alliés : conséquences différées des cartes 1 à 3 */
 const athosEstime=s=>s.ra>=1, porthosAmi=s=>s.rp>=1, aramisAmi=s=>s.rr>=2;
+const athosHostile=s=>s.ra<=-1, porthosHostile=s=>s.rp<=-2, aramisHostile=s=>s.rr<=-1;
+const NOM={A:'Athos',P:'Porthos',R:'Aramis'};
+const allies=s=>[athosEstime(s)&&'A',porthosAmi(s)&&'P',aramisAmi(s)&&'R'].filter(Boolean);
+/* ce que chaque geste du matin laisse : la phrase affichée tout de suite, et la raison rappelée à la fin */
+const TRACE={
+ 1:{left:["Athos t'estime.","Tu t'es excusé auprès d'Athos"],
+    right:["Duel à midi. Mais Athos respecte ton audace.","Tu as eu le cran de provoquer Athos en face"],
+    up:["Duel à midi, et Athos te méprise.","Tu t'es moqué de la blessure d'Athos"],
+    down:["Athos te prend pour un lâche.","Tu as fui devant Athos"]},
+ 2:{left:["Duel à 13 h avec Porthos.",""],
+    right:["Porthos te doit un service.","Tu as gardé le secret du baudrier de Porthos"],
+    up:["Duel à 13 h, et Porthos te hait.","Tu as ridiculisé Porthos devant tout le monde"],
+    down:["Porthos t'a pris en amitié.","Tu as complimenté le baudrier de Porthos"]},
+ 3:{up:["Duel à 14 h, et Aramis t'en veut.","Tu as compromis Aramis devant les gardes"],
+    right:["Aramis te doit une faveur.","Tu as discrètement sauvé l'honneur d'Aramis"],
+    left:["Duel à 14 h. Et tu gardes le mouchoir : il pourrait servir.","Tu as fait chanter Aramis"],
+    down:["Aramis ne t'a même pas remarqué.",""]}};
+function cause(s,k,effet){s.causes.push({why:s.why[k]||'',effet})}
 
 /* ---------- emblèmes (remplacés par les illustrations quand elles existent) ---------- */
 function emblem(letter,kind){
@@ -153,11 +180,14 @@ function c4text(s){
   const none=s.duels.size===0;
   return c4open(s)+`<p>Cinq gardes du cardinal ${none?'dégainent à leur tour':'surgissent'}. Leur chef, <b>Jussac</b> : « ${none?"L'épée à la main en pleine rue : c'est un duel.":"Un duel !"} L'édit l'interdit. Rendez vos épées ! »</p>
   <p class="say">Athos : « Des mousquetaires du roi ne rendent pas leur épée aux hommes du cardinal. Plutôt mourir. »</p>
-  <p>Athos est blessé. Trois contre cinq. Jussac, à toi : « Écartez-vous, jeune homme. Ceci ne vous regarde pas. »</p>`;
+  <p>Athos est blessé. Trois contre cinq. Jussac, à toi : « Écartez-vous, jeune homme. Ceci ne vous regarde pas. »</p>${echoes(s)}${s.chantage?'<p class="echo">Dans ta poche, le mouchoir brodé d\'Aramis.</p>':''}`;
 }
+const C4_MOUCHOIR={l:"Livrer le mouchoir d'Aramis à Jussac",say:"Tu sors le mouchoir brodé et le tends à Jussac.",
+ r:"Jussac reconnaît les armes d'une dame de la cour. Son sourire s'élargit : « Le cardinal sera ravi. » Aramis devient blême. Il ne te le pardonnera jamais.",
+ fx:s=>{s.camp='C';s.espion=true;s.rr=-3}};
 C[4]={img:'jussac',name:'Trois contre cinq',tag:'Carmes-Deschaux · midi',title:'Trois contre cinq',art:['J','hat'],red:true,dyn:c4text,
  canon:'right',canonLabel:'Te battre aux côtés des mousquetaires',
- ch:{right:{l:'Te battre aux côtés des mousquetaires',say:"Tu tires l'épée et te places à côté d'Athos : « Nous sommes quatre ! »",r:s=>s.ra<=-1?"Athos te dévisage : « Vous m'insultiez ce matin, et vous vous battez pour moi à midi. Étrange garçon. »":"Athos te tend la main gauche : « Soit. Nous sommes quatre. »",fx:s=>{s.camp='M'}},
+ ch:{right:{l:'Te battre aux côtés des mousquetaires',say:"Tu tires l'épée et te places à côté d'Athos : « Nous sommes quatre ! »",r:s=>s.fuyard?"Athos te dévisage : « Le coureur de ce matin ? Battez-vous si vous voulez. Mais je ne vous devrai rien. »":s.ra<=-1?"Athos te dévisage : « Vous vous moquiez de mon épaule ce matin. Battez-vous si vous voulez. Mais je ne vous devrai rien. »":"Athos te tend la main gauche : « Soit. Nous sommes quatre. »",fx:s=>{s.camp='M'}},
      left:{l:'Te ranger du côté des gardes du cardinal',say:"Tu passes du côté de Jussac. La loi est la loi.",r:"Jussac sourit : « Voilà un garçon raisonnable. » Porthos crache par terre.",fx:s=>{s.camp='C'}},
      up:{l:'T\'interposer pour éviter le combat',say:"Tu t'avances entre les deux groupes, les mains ouvertes.",r:"Jussac hésite. Athos te dévisage.",fx:s=>{s.camp='N'}},
      down:{l:'Partir : ce n\'est pas ton combat',say:"Tu tournes les talons. Ce n'est pas ta guerre.",r:"Derrière toi, le fracas des lames. Quelqu'un lance : « Le Gascon a filé ! »",fx:s=>{s.camp='X'}}},
@@ -178,24 +208,30 @@ function echoes(s){
 const C5={
  M:{img:'combat',title:'Une question de secondes',tag:'Carmes-Deschaux · le combat',art:['A'],
   text:s=>`<p>Tu croises le fer avec Jussac. Tu esquives, tu feintes, tu reviens : ta lame trouve son flanc. Il recule, blessé.</p><p>À quelques pas, Athos, blessé une seconde fois, tient tête à Cahusac, mais il faiblit. Porthos et Aramis ferraillent contre trois gardes.</p>${echoes(s)}`,
-  ch:{right:{l:'Secourir Athos',r:s=>(s.ra<=-1?"Athos accepte ton aide, à contrecœur. ":"")+"Tu désarmes Cahusac, puis tu laisses à Athos l'honneur de finir son combat. Les gardes se rendent.",e:()=>['A','secours']},
+  ch:{right:{l:'Secourir Athos',r:s=>athosHostile(s)?"Athos te repousse de l'épaule : « Je ne veux rien vous devoir. » Tu désarmes Cahusac malgré lui. Les gardes se rendent, mais Athos ne te regarde pas.":"Tu désarmes Cahusac, puis tu laisses à Athos l'honneur de finir son combat. Les gardes se rendent.",
+        e:s=>{if(athosHostile(s)){cause(s,'A',"Athos a refusé de te devoir la vie");return ['A','froid']}if(athosEstime(s))cause(s,'A',"Athos t'a laissé le sauver, et t'a tendu la main");return ['A','secours']}},
       left:{l:'Obliger Jussac à faire rendre les armes',r:"La lame sous sa gorge, Jussac crie : « Rendez-vous ! » Les gardes baissent leurs épées. Athos est sauvé de justesse.",e:()=>['A','gorge']},
-      up:{l:'Te jeter seul contre les trois gardes',r:s=>porthosAmi(s)?"Tu en touches un. Le deuxième lève sa lame… et Porthos l'envoie rouler d'un coup d'épaule : « Pas mon ami ! »":"Tu en touches un. Personne ne couvre ton dos.",e:s=>porthosAmi(s)?['A','porthos']:['D','trois']},
+      up:{l:'Te jeter seul contre les trois gardes',r:s=>{const a=allies(s);return a.includes('P')?"Tu en touches un. Le deuxième lève sa lame… et Porthos l'envoie rouler d'un coup d'épaule : « Pas mon ami ! »":a.includes('R')?"Tu en touches un. Le deuxième lève sa lame… et l'épée d'Aramis la détourne : « Je vous devais une faveur. »":a.includes('A')?"Tu en touches un. Le deuxième lève sa lame… Athos, blessé, se jette devant toi et pare le coup.":"Tu en touches un. Personne ne couvre ton dos."},
+        e:s=>{const a=allies(s);if(!a.length)return ['D','trois'];const k=a.includes('P')?'P':a.includes('R')?'R':'A';cause(s,k,NOM[k]+" t'a sauvé la vie au combat");return ['A','sauve_'+k]}},
       down:{l:'Profiter du chaos pour fuir',r:"Les mousquetaires l'emportent sans toi. Ils ont vu ton dos.",e:()=>['C','fuite']}}},
  C:{img:'athos',title:"L'autre côté des lames",tag:'Carmes-Deschaux · le combat',art:['A'],red:true,
   text:s=>`<p>Les épées sortent. En face de toi se dresse Athos : blessé, et pourtant la plus redoutable lame de la compagnie.</p>${s.duels.has('A')?'<p class="say">« Je vous attendais à midi. Vous êtes à l\'heure, au moins. »</p>':''}${echoes(s)}`,
-  ch:{left:{l:'Aider les gardes à arrêter les mousquetaires',r:"Trois mousquetaires, l'épée brisée, sont emmenés. Jussac te tape sur l'épaule.",e:()=>['B','arrest']},
-      up:{l:'Croiser le fer avec Athos',r:s=>athosEstime(s)?"Il te désarme d'un revers, la pointe sur ta gorge… puis la relève : « Ce matin, vous vous êtes conduit en gentilhomme. Je vous laisse la vie. »":"Vous croisez le fer.",e:s=>athosEstime(s)?['C','epargne']:['D','athos']},
-      right:{l:'Changer de camp : attaquer les gardes',r:"Tu changes de camp en plein combat. Les gardes cèdent. Les mousquetaires ne savent plus quoi penser de toi.",e:()=>['A','retourne']},
+  ch:{left:{l:'Aider les gardes à arrêter les mousquetaires',r:s=>s.espion?"Aramis est le premier qu'on désarme. En passant devant toi, il murmure : « Je n'oublie jamais un visage. »":"Trois mousquetaires, l'épée brisée, sont emmenés. Jussac te tape sur l'épaule.",
+        e:s=>{if(s.espion){cause(s,'R',"Aramis a juré ta perte, et le cardinal t'a remarqué");return ['E','espion']}const a=allies(s);if(a.length)cause(s,a[0],NOM[a[0]]+" ne comprend pas pourquoi tu l'as livré");return ['B','arrest']}},
+      up:{l:'Croiser le fer avec Athos',r:s=>athosEstime(s)?"Il te désarme d'un revers, la pointe sur ta gorge… puis la relève : « Ce matin, vous vous êtes conduit en gentilhomme. Je vous laisse la vie. »":"Vous croisez le fer.",e:s=>{if(athosEstime(s)){cause(s,'A',"Athos t'a laissé la vie");return ['C','epargne']}return ['D','athos']}},
+      right:{l:'Changer de camp : attaquer les gardes',r:s=>{const a=allies(s);return s.espion?"Tu te retournes contre les gardes. Aramis pare ta lame au lieu de la suivre : « Le mouchard change d'avis ? » Personne ne veut de toi.":a.length?`Tu te retournes contre les gardes. ${NOM[a[0]]} crie aux autres : « Il est avec nous ! » Les gardes cèdent.`:"Tu te retournes contre les gardes. Les mousquetaires te tiennent à distance : qui trahit une fois trahira deux fois. Les gardes cèdent, mais personne ne te remercie."},
+        e:s=>{const a=allies(s);if(s.espion){cause(s,'R',"Aramis a refusé ton aide");return ['C','renie']}if(a.length){cause(s,a[0],NOM[a[0]]+" s'est porté garant de toi");return ['A','retourne']}return ['C','suspect']}},
       down:{l:'Laisser discrètement fuir les mousquetaires',r:"Tu baisses ta garde au bon moment. Ils s'échappent. Jussac a tout vu.",e:()=>['C','entre']}}},
  N:{img:'jussac',title:'Ni vaincus, ni humiliés',tag:'Carmes-Deschaux · midi passé',art:['J','hat'],red:true,
   text:s=>`<p class="say">« Messieurs, cinq contre trois, dont un blessé : quelle gloire en tirerez-vous ? Et quelle honte, si le roi l'apprend ? »</p><p>Jussac hésite. Les épées restent à demi sorties. Tout le monde te regarde.</p>${echoes(s)}`,
   ch:{right:{l:'Proposer un duel sans sang contre Jussac',r:"Toi contre Jussac, sans verser une goutte de sang. Trois feintes, et son épée vole. Les gardes s'en vont en riant jaune.",e:()=>['A','escrime']},
-      left:{l:'Menacer Jussac de tout raconter au roi',r:"« Le roi saura que ses mousquetaires ont été attaqués à cinq contre trois. » Jussac blêmit, rengaine et se retire avec ses hommes.",e:()=>['A','diplomate']},
-      up:{l:'Te jeter sans arme entre les épées',r:s=>aramisAmi(s)?"Le premier coup part. Une main t'arrache à la mêlée : Aramis. « Je vous devais bien cela. »":"Le premier coup part.",e:s=>aramisAmi(s)?['C','sauve']:['D','desarme']},
+      left:{l:'Menacer Jussac de tout raconter au roi',r:s=>{const a=allies(s);return a.length?`« Le roi saura que ses mousquetaires ont été attaqués à cinq contre trois. » ${NOM[a[0]]} s'avance à côté de toi : « Et j'en témoignerai. » Jussac blêmit, rengaine et se retire avec ses hommes.`:"« Le roi saura que ses mousquetaires ont été attaqués à cinq contre trois. » Jussac ricane : « Le roi croira un Gascon sans nom ? » Aucun des trois mousquetaires ne te soutient. Les épées sortent, et on t'écarte d'une bourrade."},
+        e:s=>{const a=allies(s);if(a.length){cause(s,a[0],NOM[a[0]]+" a appuyé ta parole devant Jussac");return ['A','diplomate']}return ['C','ignore']}},
+      up:{l:'Te jeter sans arme entre les épées',r:s=>aramisAmi(s)?"Le premier coup part. Une main t'arrache à la mêlée : Aramis. « Je vous devais bien cela. »":porthosAmi(s)?"Le premier coup part. Porthos t'attrape par le col et te jette derrière lui comme un sac de farine.":"Le premier coup part.",
+        e:s=>{if(aramisAmi(s)){cause(s,'R',"Aramis t'a arraché à la mêlée");return ['C','sauve']}if(porthosAmi(s)){cause(s,'P',"Porthos t'a tiré de la mêlée");return ['C','sauveP']}return ['D','desarme']}},
       down:{l:'Donner raison à Jussac : les faire arrêter',r:"« Ils refusent d'obéir à l'édit. Arrêtez-les. »",e:()=>['B','arrest']}}},
  X:{img:'rue',title:'Au coin de la rue',tag:'Rue des Carmes · midi',art:['',''],dark:true,
-  text:()=>`<p>Tu t'arrêtes au coin de la rue. Derrière toi, quelqu'un crie de douleur.</p><p>C'est peut-être Athos.</p>`,
+  text:s=>`<p>Tu t'arrêtes au coin de la rue. Derrière toi, quelqu'un crie de douleur.</p><p>C'est peut-être Athos.</p>${allies(s).length?`<p class="echo">${allies(s).map(k=>({A:"Athos, qui t'estimait",P:"Porthos, qui t'avait pris en amitié",R:"Aramis, qui te devait une faveur"})[k]).join(', ')} : tu ${allies(s).length>1?'les':'le'} laisses à cinq contre trois.</p>`:''}`,
   ch:{right:{l:'Faire demi-tour et voler à leur secours',r:"Tu arrives tard, mais à temps pour arracher Athos à Cahusac.",e:()=>['A','retard']},
       left:{l:'Courir prévenir M. de Tréville',r:"Tréville arrive quand tout est fini. Il retient ton nom.",e:()=>['C','messager']},
       up:{l:'Aller chercher des renforts pour le cardinal',r:"Tu reviens avec dix gardes de plus. Trois mousquetaires sont pris.",e:()=>['B','renforts']},
@@ -206,13 +242,17 @@ const ROMAN5={k:'Chez Dumas',h:'Un adversaire chevaleresque',ch:'Chapitre V',t:"
 /* ---------- rendu ---------- */
 function chips(){
   const m={A:'Athos · midi',P:'Porthos · 13 h',R:'Aramis · 14 h'};
-  $('duels').innerHTML=['A','P','R'].filter(k=>S.duels.has(k)).map(k=>`<span class="chip">⚔ ${m[k]}</span>`).join('');
+  const rel=[athosEstime(S)?['Athos t\'estime',0]:athosHostile(S)?[S.fuyard?'Athos te croit lâche':'Athos te méprise',1]:null,
+    porthosAmi(S)?['Porthos est ton ami',0]:porthosHostile(S)?['Porthos te hait',1]:null,
+    aramisAmi(S)?['Aramis te doit une faveur',0]:aramisHostile(S)?['Aramis t\'en veut',1]:null].filter(Boolean);
+  $('duels').innerHTML=['A','P','R'].filter(k=>S.duels.has(k)).map(k=>`<span class="chip">⚔ ${m[k]}</span>`).join('')+rel.map(([t,n])=>`<span class="chip rel${n?' neg':''}">${t}</span>`).join('');
 }
 function artHTML(c){const cls=c.red?'red':c.dark?'dark':'';return `<div class="art ${cls}"><span class="tag">${c.tag}</span>${emblem(c.art[0],c.art[1])}${c.img?`<img src="img/${c.img}.jpg" alt="">`:''}</div>`}
 function imgs(){document.querySelectorAll('.art img').forEach(i=>{const k=()=>i.remove();if(i.complete&&!i.naturalWidth)k();else i.addEventListener('error',k)})}
 const val=(v,s)=>typeof v==='function'?v(s):v;
 
 function current(){
+  if(S.i===4&&S.chantage)return {...C[4],ch:{...C[4].ch,left:C4_MOUCHOIR}};
   if(S.i<=4)return C[S.i];
   const c=C5[S.camp];
   return {...c,name:'Le combat',text:c.text(S),canon:S.camp==='M'?'right':null,canonLabel:'Secourir Athos',roman:ROMAN5,five:true};
@@ -253,8 +293,8 @@ function choose(d){
   const c=current(),o=c.ch[d];
   S.picks.push({name:c.name,mine:o.l,canon:c.canonLabel,same:d===c.canon});
   let react;
-  if(c.five){react=val(o.r,S);[S.end,S.issue]=o.e(S)}
-  else{o.fx(S);react=val(o.r,S)}
+  if(c.five){react=val(o.r,S);[S.end,S.issue]=o.e(S);if(S.espion&&S.end==='C'){S.end='E';if(S.issue==='entre')S.issue='entre_espion'}}
+  else{o.fx(S);react=val(o.r,S);const tr=TRACE[S.i]&&TRACE[S.i][d];if(tr){if(tr[1])S.why[{1:'A',2:'P',3:'R'}[S.i]]=tr[1];react+=`</p><p class="trace">${tr[0]}`}}
   chips();
   const btn=below.querySelector(`.ch[data-d=${d}]`);if(btn)btn.classList.add('arme','on');
   const card=$('card');const tx={left:'-120%,0',right:'120%,0',up:'0,-120%',down:'0,120%'}[d];
@@ -273,12 +313,15 @@ const ENDS={
  A:{img:'fin-a',t:'Un pour tous',art:['','cross'],p:"Le soir, Athos, Porthos et Aramis t'entourent : « Vous vous êtes battu comme l'un des nôtres. » M. de Tréville a entendu parler de toi. Il promet de présenter au roi le jeune Gascon des Carmes-Deschaux. La casaque n'a jamais été si proche.",s:"Tu gagnes l'amitié des trois mousquetaires et l'attention de leur capitaine."},
  B:{img:'fin-b',t:"L'homme du cardinal",art:['','hat'],red:true,p:"Un homme en noir t'attend à la sortie : le cardinal de Richelieu t'offre une place dans ses gardes. Tu as choisi ton camp. Les trois hommes qui auraient pu devenir tes amis savent désormais qui tu es.",s:"Tu entres au service de Richelieu, face aux mousquetaires."},
  C:{img:'fin-c',t:'Un Gascon dans Paris',art:['',''],dark:true,p:"Tu es vivant, mais aucun des deux camps ne t'a tendu la main. Ton rêve attendra.",s:"Ni le roi ni le cardinal ne te remarquent. Pour l'instant."},
+ E:{img:'fin-b',t:"L'espion du cardinal",art:['','hat'],red:true,p:"Le soir même, le mouchoir brodé est sur la table de Richelieu. Le cardinal te fait asseoir : un jeune homme qui sait ce qu'il faut garder, et à qui le donner, lui sera utile. Dans l'antichambre, un homme te salue avec un sourire : celui qui t'a volé ta lettre en route vers Paris. Vous voilà dans le même camp.",s:"Tu deviens l'espion de Richelieu, et Aramis a juré ta perte."},
  D:{img:'fin-d',t:"Le quatrième mousquetaire n'existera jamais",art:['',''],dark:true,p:"D'Artagnan meurt à Paris le jour même de sa première aventure. Les trois mousquetaires vivront leur histoire sans lui.",s:"D'Artagnan ne survit pas à sa première journée."}
 };
 /* Ligne d'issue : toujours affichée en premier */
 const ISSUE={secours:"Tu as désarmé Cahusac et laissé à Athos l'honneur de finir. Il ne l'oubliera pas.",gorge:"Jussac n'oubliera pas ta lame sous sa gorge.",porthos:"Sans l'épaule de Porthos, tu serais mort. Il te l'a rendu au centuple, ce secret gardé.",retourne:"Ils t'ont accepté. Ils te surveilleront encore un peu.",escrime:"Une passe d'armes sans une goutte de sang : tout Paris en rit déjà.",diplomate:"Athos : « Vous avez gagné sans tirer l'épée. C'est plus rare que vous ne croyez. »",retard:"Tu es arrivé en retard. Mais tu es arrivé.",
  arrest:"Jussac te présente déjà comme « notre Gascon ».",renforts:"Au palais du cardinal, ton nom circule déjà.",
  fuite:"Ils ont vu ton dos.",entre:"Jussac a tout vu. Le cardinal ne pardonne pas.",epargne:"Athos t'a laissé la vie. Tu lui dois tout, et vous le savez tous les deux.",sauve:"Aramis t'a tiré de la mêlée. Le combat a eu lieu sans toi.",messager:"Tréville a retenu ton nom. Il y aura une autre chance.",abandon:"L'homme de Meung court toujours.",
+ froid:"Tu as sauvé Athos, mais il ne te doit rien : il en a décidé ainsi.",sauve_P:"Porthos t'a couvert. Tu avais protégé son secret, il a protégé ta vie.",sauve_R:"Aramis t'a couvert. Une faveur pour une faveur.",sauve_A:"Athos s'est jeté devant toi, blessé. Il ne l'explique pas.",
+ espion:"Aramis n'oubliera ni ton visage ni ton nom.",entre_espion:"Jussac a tout vu. Le cardinal garde le mouchoir, et un œil sur toi.",renie:"Les mousquetaires ne veulent pas d'un homme qui a livré l'un des leurs.",suspect:"Tu as changé de camp. Les deux camps s'en souviendront.",ignore:"Sans personne pour appuyer ta parole, tu n'as été qu'un témoin.",sauveP:"Porthos t'a tiré de là. Le combat a eu lieu sans toi.",
  trois:"Tu as touché un garde. Le deuxième ne t'a pas manqué.",athos:"Athos n'avait qu'un bras valide. Il n'a pas eu besoin de l'autre.",desarme:"Le premier coup est parti. Personne n'a vu qui l'avait donné."};
 /* Ligne de relation : une seule, la première applicable dans cet ordre */
 function relLine(){
@@ -295,7 +338,20 @@ const ANEC=[
  {k:'Chez Dumas',ch:'Chapitre VI',h:'Pas encore mousquetaire !',t:"Après ce combat, Louis XIII reçoit d'Artagnan et lui offre quarante pistoles. Mais il ne lui donne pas la casaque : il le place dans la compagnie des gardes de M. des Essarts. Il devra faire ses preuves."},
  {k:'Historiquement',ch:'Le vrai d\'Artagnan',h:'Un mousquetaire bien réel',t:"Charles de Batz de Castelmore, dit d'Artagnan, a servi Louis XIV comme officier des mousquetaires. Dumas s'est inspiré des Mémoires de M. d'Artagnan, de faux mémoires écrits par Gatien de Courtilz de Sandras et publiés en 1700."}];
 
+/* chaque relation nouée le matin a une suite nommée dans la fin */
+const SUITE={A:[k=>`${k} te compte désormais parmi ses amis`,k=>`${k} ne t'a pas encore pardonné`],
+ B:[k=>`${k} ne comprend pas pourquoi tu as choisi le cardinal`,k=>`${k} n'est pas surpris que tu aies choisi le cardinal`],
+ E:[k=>`${k} ne comprend pas pourquoi tu as choisi le cardinal`,k=>`${k} n'est pas surpris que tu aies choisi le cardinal`],
+ C:[k=>`${k} a demandé ton nom à M. de Tréville`,k=>`${k} raconte partout ce que tu as fait ce matin`],
+ D:[k=>`${k} a fermé tes yeux`,k=>`${k} n'est pas venu à ton enterrement`]};
+function suites(){
+  const deja=new Set(S.causes.map(c=>c.why));
+  [['A',athosEstime,athosHostile],['P',porthosAmi,porthosHostile],['R',aramisAmi,aramisHostile]].forEach(([k,ami,host])=>{
+    const w=S.why[k];if(!w||deja.has(w))return;
+    if(ami(S))cause(S,k,SUITE[S.end][0](NOM[k]));else if(host(S))cause(S,k,SUITE[S.end][1](NOM[k]));});
+}
 function ending(){
+  suites();
   const E=ENDS[S.end],lines=[ISSUE[S.issue]],r=relLine();if(r)lines.push(r);
   const same=S.picks.filter(p=>p.same).length;
   $('step').textContent='Fin';$('duels').innerHTML='';
@@ -303,6 +359,7 @@ function ending(){
   <div class="cols"><div class="col"><small>Chez Dumas</small><h3>Un pour tous</h3><p>D'Artagnan se bat aux côtés des trois mousquetaires. Ils deviennent ses compagnons d'aventure.</p></div>
   <div class="col"><small>Ton histoire</small><h3>${E.t}</h3><p>${E.s}</p></div></div>
   <div class="list">${S.picks.map(p=>`<div class="row"><div><b>${p.name}</b> : ${p.mine}${p.same?'':`<em>Chez Dumas : ${p.canon}</em>`}</div><span class="badge ${p.same?'':'div'}">${p.same?'comme dans le roman':'ta divergence'}</span></div>`).join('')}</div>
+  <div class="causes"><h3>Ce que tes choix ont changé</h3>${S.causes.length?S.causes.map(c=>`<p>${c.effet}.${c.why?`<em>Parce que ce matin : ${c.why.charAt(0).toLowerCase()+c.why.slice(1)}.</em>`:''}</p>`).join(''):"<p>Personne ne t'a aidé, personne ne t'a trahi : ce matin, tu n'as lié ton sort à aucun des trois mousquetaires.</p>"}</div>
   <p class="count">${same} décision${same>1?'s':''} comme Dumas · ${5-same} divergence${5-same>1?'s':''}</p>
   ${ANEC.map(a=>`<div class="roman"><small>${a.k} · ${a.ch}</small><h3>${a.h}</h3><p style="margin:0">${a.t}</p></div>`).join('')}`;
   imgs();below.innerHTML=`<button class="next" id="go">Rejouer : et si tu avais choisi l'autre camp ?</button>`;
