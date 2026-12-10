@@ -198,7 +198,7 @@ let S=null;
 
 /* ---------- personnages ---------- */
 const WHO={
-  maren:{n:'Maren Sorel',l:'ta mère',c:'#8fae7a',d:'Cultivatrice aux Serres. De la terre sous les ongles. Elle ne croit qu’à ce qui pousse.'},
+  maren:{n:'Maren Sorel',l:'ta mère',c:'#8fae7a',d:'Cultivatrice aux Serres. De la terre sous les ongles. Elle se méfie des grands discours : elle ne croit qu’à ce qu’elle voit pousser.'},
   ilan:{n:'Ilan Sorel',l:'ton père',c:'#c9a46b',d:'Horloger du Pont Sorel. Il siffle des chants d’oiseaux que personne n’a jamais entendus.'},
   lio:{n:'Lio Sorel',l:'ton petit frère',c:'#a9c4d8',d:()=>S&&S.ch===4?'Cinquante-trois ans, aux Serres. De la craie sur les doigts, toujours.':S&&S.ch===3?'Trente-sept ans, aux Serres. '+(S.prom.ciel==='tenue'?'Il a vu le ciel sans vitre, une fois, avec toi.':S.prom.ciel==='brisée'?'Sa craie dort au fond d’un tiroir.':(S.prom.ciel!=='ouverte'&&(S.f.lioDesabuse||S.c2.lioConsole))?'Il ne dessine plus de ciel, seulement les rangs des Serres.':'Il dessine encore, quand personne ne le regarde.'):S&&S.ch===2?'Vingt-deux ans, aux Serres avec ta mère. De la craie encore sur les doigts.':'Onze ans. Il dessine des cartes du ciel à la craie et n’a jamais su attendre qu’on lui dise oui.'},
   selene:{n:'Sélène Sorel',l:'ta grand-mère',c:'#c79a8a',d:'Elle a travaillé toute sa vie au Registre. Un ruban de cuivre au poignet. Elle chante à Lio une berceuse dont personne ne comprend les mots.'},
@@ -274,7 +274,7 @@ const CARDS=[
 {id:'1.1',seq:1,type:'pass',place:'pont',where:'Pont Sorel · An 163',fil:()=>['L’Affectation dans deux jours'],
  text:()=>`An 163 du voyage. Depuis cent soixante-trois ans, l’Aube, un vaisseau grand comme une ville, emporte six mille personnes vers Éden, une planète que personne à bord n’a jamais vue. Tu y es ${G('né','née')}, comme tes parents, comme les parents de tes parents.\n\nDans deux jours, le Registre lira ton nom devant tout le vaisseau et te dira où tu travailleras toute ta vie. Ce soir, dans le couloir du Pont Sorel, le linge mouillé goutte sur les tuyaux chauds, et l’odeur de la soupe d’algues passe sous toutes les portes.`},
 {id:'1.2',seq:1,type:'pres',who:'maren',place:'pont',where:'Pont Sorel · le soir',
- text:()=>`La porte grince. Ta mère, Maren, rentre des Serres, les jardins du vaisseau, avec de la terre sous les ongles, comme tous les soirs. Elle pose son panier, se lave les mains dans la bassine sans réussir à les nettoyer, et s’assoit en face de toi. Elle ne croit qu’à ce qui pousse.\n\n« Demande les Serres. Aux Serres, on mange toujours. »`},
+ text:()=>`La porte grince. Ta mère, Maren, rentre des Serres, les jardins du vaisseau, avec de la terre sous les ongles, comme tous les soirs. Elle pose son panier, se lave les mains dans la bassine sans réussir à les nettoyer, et s’assoit en face de toi. Elle se méfie des grands discours : elle ne croit qu’à ce qu’elle voit pousser.\n\n« Demande les Serres. Aux Serres, on mange toujours. »`},
 {id:'1.3',seq:1,type:'dec',who:'maren',place:'pont',where:'Pont Sorel · le soir',
  text:()=>`Ta mère tient le couteau levé au-dessus du pain d’algue, et elle ne coupe pas. Après-demain, au Registre, on t’annoncera ta place. Si tu en veux une autre, tu pourras la demander à voix haute, devant tout le monde ; on s’en souviendra. Elle veut savoir ce que tu demanderas.`,
  tp:()=>[`Tu peux lui promettre de demander les Serres, comme elle.`,`Tu peux lui dire que tu demanderas la Passerelle, le poste de pilotage, au risque de la blesser.`,`Tu peux répondre que tu prendras ce qu’on te donnera.`],

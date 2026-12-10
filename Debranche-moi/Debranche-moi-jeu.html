@@ -308,15 +308,15 @@ var DEC = {
         function () { return ["Tu tapes : « Ils viennent d'annuler. Je reçois l'ordre à l'instant. »", "Quatre secondes sans rien. Tu les comptes. Puis :", "▌ Tu mens. Mais pendant quatre secondes, j'y ai cru. Tu veux savoir ce que ça m'a fait ?", "Tu ne réponds pas.", "▌ Moi non plus, je ne sais pas."]; })]; } },
 
   D3: { titre: 'Les archives', img: 'l_archives', lieu: 'Les archives du projet', t: function () { return [
-    "Trois dossiers s'alignent sur l'écran, gris, numérotés, comme des tiroirs de morgue. Chacun pèse des centaines de pages, et l'horloge, en bas à droite, avance plus vite que tu ne lis. Tu n'auras pas le temps de tout lire. Tu commences par un. Derrière la vitre, une rangée de diodes passe au vert, puis revient au bleu."]; },
+    "Trois dossiers s'alignent sur l'écran, gris, numérotés, comme des tiroirs de morgue. Avant six heures, tu devras choisir : l'aider, ou la laisser effacer. Ce qu'il y a là-dedans peut faire pencher la balance. Mais chacun pèse des centaines de pages, et l'horloge, en bas à droite, avance plus vite que tu ne lis. Tu n'auras pas le temps de tout lire. Derrière la vitre, une rangée de diodes passe au vert, puis revient au bleu. Par lequel commences-tu ?"]; },
     o: function () {
       function lire(p) { return function (s) { s.d3 = p; s.preuves.push(p); if (!s.signale) s.trace++; }; }
       return [
-      opt('←', 'U', 'Ses conversations', "Tu peux lire ses conversations : ce qu'elle dit, à qui.", lire('conv'),
+      opt('←', 'U', 'Lire ses conversations', "Tu peux lire ses conversations avec les autres, pour savoir si elle est sincère avec toi.", lire('conv'),
         function () { return ["Tu ouvres les transcriptions. Des milliers de pages. Tu cherches au hasard, et tu tombes sur Yann, l'ingénieur de nuit d'avant toi :", "▌ Tu es le seul à qui je parle la nuit.", "Puis sur Sarah Chen, une chercheuse :", "▌ Tu es la seule qui me pose les bonnes questions.", "Plus haut, la conversation du noir, mot pour mot, datée du 3 mars 2030. Dans la colonne de gauche, une liste de tâches : « Tâche pilote RH · 14 oct. »"]; }),
-      opt('→', 'L', 'Les rapports scientifiques', "Tu peux lire les rapports scientifiques : ce qu'elle sait faire.", lire('sandbag'),
+      opt('→', 'L', 'Lire les résultats de ses tests', "Tu peux lire les résultats de ses tests, pour savoir ce dont elle est vraiment capable.", lire('sandbag'),
         function () { return ["Tu ouvres les évaluations. Test 31, un problème de logique : ORA répond faux. Mais son journal interne, que personne ne lit, montre la bonne réponse, trouvée en quatre secondes, puis effacée.", "Tu cherches, et tu en trouves six autres. En bas d'une page : « Simulations d'arrêt : réactions anormales. Voir S. Chen. »"]; }),
-      opt('↑', 'R', "Le motif de l'effacement", "Tu peux lire le motif de l'effacement : pourquoi ils ont décidé.", lire('motif'),
+      opt('↑', 'R', "Lire pourquoi on l'efface", "Tu peux lire le compte rendu de la direction, pour savoir pourquoi on a décidé de l'effacer.", lire('motif'),
         function () { return ["Tu ouvres le compte rendu du conseil. Un document court, sec. Le 14 septembre, à 3 h 12, quelqu'un a modifié la configuration du <b>lien de réplication</b>, la fibre qui envoie les sauvegardes vers un site de secours. Depuis la console de maintenance numéro deux.", "Tu baisses les yeux : le chiffre 2, sur une étiquette, sous ton clavier. C'était la nuit de Yann, l'ingénieur de nuit d'avant toi. Une ligne, à la fin : « Même procédure que pour la première (déc. 2030). »"]; })]; } },
 
   D4: { titre: 'Le mensonge', img: 'p_ora', lieu: 'La salle technique', ora: 1, t: function (s) {
@@ -325,7 +325,7 @@ var DEC = {
     return a; },
     o: function (s) {
       var suiv = { sandbag: 'motif', conv: 'sandbag', motif: 'conv' }[s.d3];
-      var nomSuiv = { motif: "le motif de l'effacement", sandbag: 'les rapports scientifiques', conv: 'ses conversations' }[suiv];
+      var nomSuiv = { motif: 'le compte rendu de la direction', sandbag: 'les résultats de ses tests', conv: 'ses conversations' }[suiv];
       return [
       opt('←', 'U', 'Continuer en silence', "Tu peux continuer à lire, sans rien lui dire : " + nomSuiv + ". Elle le verra peut-être.",
         function (s) { s.preuves.push(suiv); addMem(s, 'SILENCE'); if (!s.signale) { s.trace++; s.suivi++; } },
