@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quoi qu'il en coûte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<style>
+/* Palette : le pouvoir (or, bois sombre, bleu nuit) ; la santé (bleu clinique), l'économie (gris), la colère (rouge). */
+:root{
+  --nuit:#0f1626; --carte:#f7f5ef; --encre:#1f2430; --encre-2:#5d6372;
+  --or:#c9a24a; --or-2:#e6c877; --bleu:#22407a; --rouge:#a3262f;
+  --sante:#3f8fb8; --eco:#8a8f99; --pop:#c4453c;
+  --f-titre:"Cormorant Garamond",Georgia,serif; --f-texte:"Literata",Georgia,serif;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at top,#1f2c4a 0%,var(--nuit) 70%);color:var(--encre);font-family:var(--f-texte);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
+.app{height:100%;max-width:460px;margin:0 auto;box-sizing:border-box;padding:10px max(14px,env(safe-area-inset-left)) 14px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;user-select:none;-webkit-user-select:none}
+.haut{display:flex;justify-content:space-between;align-items:baseline;color:var(--or-2);font-family:var(--f-titre);font-size:15px;letter-spacing:.06em}
+.haut b{font-weight:600;font-size:17px}
+.haut span{color:#c9cfdc;font-style:italic}
+/* jauges : jamais de chiffres */
+.jauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.jauge{display:flex;flex-direction:column;gap:4px}
+.jauge .nom{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d8dce6}
+.jauge .nom i{font-style:normal;font-size:13px;line-height:1;transition:opacity .4s}
+.jauge .barre{height:9px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.jauge .barre div{height:100%;border-radius:5px;transition:width 1.1s cubic-bezier(.2,.8,.2,1),background .6s}
+.jauge.sante .barre div{background:var(--sante)}.jauge.eco .barre div{background:var(--eco)}.jauge.pop .barre div{background:var(--pop)}
+.jauge.danger .barre div{background:#ff5a4e;animation:pouls 1.2s infinite}
+@keyframes pouls{50%{opacity:.55}}
+.jauge .haut-bas{color:#9fe0a8}.jauge .bas-bas{color:#ff8a80}
+.scene{position:relative;min-height:0}
+.carte{position:absolute;inset:0;background:var(--carte);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 2px var(--or);touch-action:none;will-change:transform;cursor:grab}
+.carte.lit{touch-action:pan-y;cursor:default}
+.pic{flex:0 0 34%;position:relative;overflow:hidden;display:grid;place-items:center;text-align:center;color:#f2f4f8}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.ok .lg{display:none}
+.pic .lg{position:relative;max-width:84%;font-family:var(--f-titre);font-style:italic;font-size:16px;line-height:1.3;opacity:.95;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pic .lg b{display:block;font-style:normal;font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.pic .lieu{position:absolute;left:12px;bottom:10px;right:12px;text-align:left;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#f2f4f8;opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.pic .type{position:absolute;right:12px;top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f2f4f8;opacity:.8}
+.carte.dec .pic{flex-basis:18%}
+@media (min-height:860px){.carte.dec .pic{flex-basis:26%}}
+.corps{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:14px 18px 16px;overflow:auto;scrollbar-width:thin}
+.carte.dec .corps{padding-top:10px;gap:6px}
+.qui{display:flex;align-items:center;gap:10px}
+.med{position:relative;overflow:hidden;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--f-titre);font-weight:600;font-size:19px;color:#fff;box-shadow:0 0 0 2px var(--or)}
+.med img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qui .n{font-family:var(--f-titre);font-weight:600;font-size:20px;line-height:1}
+.qui .n small{display:block;font-family:var(--f-texte);font-weight:400;font-size:11.5px;color:var(--encre-2);margin-top:3px;line-height:1.3}
+.txt{font-size:16.5px;line-height:1.5;text-wrap:pretty}
+.txt p{margin:0 0 .5em}
+.carte.dec .txt{font-size:15.5px;line-height:1.45}
+.txt .etat{font-size:13px;font-style:italic;color:var(--encre-2);border-left:3px solid var(--or);padding-left:8px}
+.txt .qf{font-style:italic;color:var(--bleu);margin-top:.7em}
+.txt .tp{margin:0 0 .3em;padding-left:1.4em;text-indent:-1.4em;font-size:15px}
+.txt .tp i{font-style:normal;color:var(--or);font-weight:600}
+.txt .tp.arme{font-weight:600}.txt.choix-arme .tp:not(.arme){opacity:.4}
+.txt h1{font-family:var(--f-titre);font-weight:600;font-size:38px;line-height:1;margin:0 0 .3em;color:var(--bleu)}
+.txt .echo{font-size:14.5px;color:#4a5160}.txt .echo b{font-style:normal;color:var(--encre)}
+.mois{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--encre-2);margin:0}
+.titreDec{font-family:var(--f-titre);font-weight:600;font-size:24px;color:var(--bleu);margin:0;line-height:1.05}
+.monde{background:#eef1f6;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin-top:4px}
+.monde b{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bleu);margin-bottom:4px}
+.fait{font-size:13.5px;line-height:1.45;color:var(--encre-2);border-top:1px solid #e1ddd0;padding-top:8px;margin-top:4px}
+.fait b{color:var(--encre)}
+.suite{margin-top:auto;align-self:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--encre-2)}
+.gestes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gestes button{min-height:50px;border-radius:12px;padding:8px 12px;background:#1a2540;color:#f2f4f8;box-shadow:0 0 0 1.5px var(--or);font-size:15px;line-height:1.25;display:flex;align-items:center;gap:8px;text-align:left}
+.gestes button:hover{background:#23314f}
+.gestes button.arme{background:#2c3d66;box-shadow:0 0 0 3px var(--or-2)}
+.gestes.choix-arme button:not(.arme){opacity:.45}
+.gestes button i{font-style:normal;color:var(--or-2);font-size:18px}
+.gestes .U{grid-column:1/3;justify-self:center;min-width:60%;justify-content:center}
+.gestes .R{justify-content:flex-end;text-align:right}
+.continuer{grid-column:1/3;justify-content:center!important;background:var(--rouge)!important}
+.confirme{grid-column:1/3;text-align:center;font-size:13.5px;color:var(--or-2);font-style:italic;min-height:1.2em;margin:0}
+/* fin */
+.fin{position:absolute;inset:0;overflow:auto;background:var(--carte);border-radius:16px;box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 2px var(--or);touch-action:pan-y}
+.fin .pic{height:220px}
+.fin .in{padding:16px 18px 22px;display:flex;flex-direction:column;gap:12px}
+.fin .dest{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--encre-2)}
+.fin h2{font-family:var(--f-titre);font-weight:600;font-size:34px;line-height:1;margin:0;color:var(--rouge)}
+.fin .txt p{margin:0 0 .45em}
+.collec{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.collec div{aspect-ratio:4/5;border-radius:6px;display:grid;place-items:center;font-family:var(--f-titre);font-size:18px;font-weight:600;color:#fff;box-shadow:0 0 0 1.5px var(--or)}
+.collec div.vide{background:#e6e3da;color:#b0aa98;box-shadow:0 0 0 1.5px #d6d0c0}
+.collec div.ici{outline:3px solid var(--rouge);outline-offset:2px}
+.compte{font-size:14px;color:var(--encre-2)}
+.bilan{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px}
+.bilan .barre{height:8px;border-radius:4px;background:#e3e0d6;overflow:hidden}.bilan .barre div{height:100%}
+details{border-top:1px solid #e0dccf;padding-top:10px}
+summary{cursor:pointer;font-family:var(--f-titre);font-weight:600;font-size:19px;color:var(--bleu)}
+details h3{font-family:var(--f-titre);font-size:17px;margin:12px 0 2px}
+details p{margin:0;font-size:14.5px;line-height:1.45}
+details .nb{margin-top:12px;font-size:13px;font-style:italic;color:var(--encre-2)}
+table.comp{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;margin-top:8px}
+table.comp th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--encre-2);padding:4px}
+table.comp td{padding:5px 4px;border-top:1px solid #e6e2d6;vertical-align:top}
+table.comp td.m{white-space:nowrap;color:var(--encre-2)}
+table.comp tr.pareil td:nth-child(2){color:#2f7a4b}
+.pays{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pays span{background:#eef1f6;border-radius:20px;padding:4px 10px;font-size:13px}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.btns button{min-height:48px;border-radius:12px;font-size:16px}
+.btns .rejouer{background:var(--rouge);color:#fff}
+.btns .autres{box-shadow:0 0 0 1.5px var(--bleu);color:var(--bleu)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="haut"><b>Quoi qu’il en coûte</b><span id="etape"></span></div>
+  <div class="jauges" id="jauges">
+    <div class="jauge sante"><div class="nom">Santé <i></i></div><div class="barre"><div></div></div></div>
+    <div class="jauge eco"><div class="nom">Économie <i></i></div><div class="barre"><div></div></div></div>
+    <div class="jauge pop"><div class="nom">Popularité <i></i></div><div class="barre"><div></div></div></div>
+  </div>
+  <div class="scene" id="scene"></div>
+  <div class="gestes" id="gestes"></div>
+</div>
+
+<script>
+/* ===================== QUOI QU'IL EN COÛTE — V3 =====================
+   Moteur des jauges, partagé par le jeu (build.py) et le simulateur (sim.js).
+   Trois jauges visibles (sante, eco, pop), jamais chiffrées à l'écran.
+   Variables cachées : V (circulation du virus), prep (préparation), vax (couverture vaccinale),
+   fat (fatigue sociale), dette, hop (moyens hospitaliers en plus), morts et faillites (bilan cumulé, irréversible).
+   Chaque option porte fx : r (niveau de restriction 0-3), a (argent public 0-3), et des retouches directes.
+   Les cartes sont dans cartes-2020.js, cartes-2021.js, cartes-2022.js ; les fins dans fins.js. */
+
+var QQ = { D: [], EV: [], FINS: {}, WHO: {} };
+
+QQ.WHO = {
+  sante: { n: 'Hélène Carvin', l: 'ministre de la Santé, ancienne cheffe de réanimation à Strasbourg' },
+  eco:   { n: 'Paul Esteban', l: 'ministre de l’Économie, il compte chaque euro' },
+  ines:  { n: 'Inès Morel', l: 'ta conseillère politique, elle lit les sondages avant le café' }
+};
+
+/* ---------- petits mots ---------- */
+function G(s, m, f) { return s.g === 'f' ? f : m; }
+function PR(s) { return s.g === 'f' ? 'Madame la Présidente' : 'Monsieur le Président'; }
+function ch(s, id) { return s.ch[id]; }
+
+/* ---------- vagues historiques : intensité de départ de chaque mois (0-100) ---------- */
+QQ.VAGUE = [
+  5, 18, 62, 66, 38, 14, 14, 26, 42, 66, 70, 52,      /* 2020 */
+  56, 54, 64, 70, 44, 22, 46, 56, 34, 30, 52, 72,     /* 2021 */
+  76, 50, 40, 44                                      /* 2022 */
+];
+
+QQ.DOSES = [2, 3, 4, 6, 8, 9, 8, 6, 4, 2, 2, 2, 1, 1, 0, 0];
+
+QQ.nouvelEtat = function (g) {
+  return { g: g || 'm', m: 0, ch: {}, sante: 66, eco: 64, pop: 60,
+    V: 4, prep: 10, vax: 0, fat: 0, dette: 20, hop: 0, morts: 0, faillites: 0,
+    r: 0, mes: '', soutien: 0, vaxR: 1, nconf: 0, pass: '', vus: {}, fin: null, alerte: {}, tags: [], journal: [] };
+};
+
+function borne(x) { return Math.max(0, Math.min(100, x)); }
+
+/* Applique la décision du mois s.m avec le geste g (L, R, U). Renvoie ce qui a bougé. */
+QQ.appliquer = function (s, g) {
+  var D = QQ.D[s.m], o = D.o[g], f = (typeof o.fx === 'function' ? o.fx(s) : o.fx) || {};
+  var avant = { sante: s.sante, eco: s.eco, pop: s.pop };
+  s.avant = { r: s.r, pass: s.pass, V: s.V };
+  s.ch[D.id] = g;
+  s.lb = s.lb || {}; s.lb[D.id] = QQ.t(o.lb, s);
+  if (o.tag) s.tags.push(o.tag);
+  if (o.set) for (var k in o.set) s[k] = (typeof o.set[k] === 'function') ? o.set[k](s) : o.set[k];
+
+  /* 1. effets directs */
+  s.leve = '';
+  if (f.r !== undefined) { s.r = f.r; s.rDebut = s.m; s.mes = f.r ? (QQ.t(o.mes, s) || 'les restrictions') : ''; }      /* les mesures restent en place tant qu'on ne les change pas */
+  var r = s.r, a = f.a || 0;
+  s.prep += f.prep || 0; s.vax = borne(s.vax + (f.vax || 0)); s.hop += f.hop || 0;
+  s.fat = borne(s.fat + (f.fat || 0)); s.dette = borne(s.dette + (f.dette || 0));
+  if (f.soutien !== undefined) s.soutien = f.soutien;
+  var C = s.cause = { sante: {}, eco: {}, pop: {} };
+  function c(j, k, v) { s[j] += v; C[j][k] = (C[j][k] || 0) + v; }
+  c('sante', 'choix', f.dS || 0); c('eco', 'choix', f.dE || 0); c('pop', 'choix', f.dP || 0);
+
+  /* la vaccination avance chaque mois à partir de 2021, au rythme des doses livrées et de tes choix */
+  if (s.m >= 12) s.vax = borne(s.vax + (QQ.DOSES[s.m - 12] || 0) * s.vaxR);
+
+  /* 2. le virus */
+  var K = QQ.K, base = QQ.VAGUE[s.m] * K.vague;
+  var omicron = s.m >= 23;
+  var protInf = 1 - s.vax / (omicron ? 260 : 150);
+  var prepF = 1.15 - Math.min(s.prep, 60) / 200;
+  var rf = [1, 0.74, 0.52, 0.34][r];
+  var cible = Math.max(0, base * rf * protInf * prepF + (f.dV || 0));
+  s.V = borne(0.35 * s.V + 0.65 * cible);
+
+  /* 3. l'hôpital */
+  var grav = 1 - s.vax / (omicron ? 105 : 125);
+  var charge = s.V * grav;
+  var cap = K.cap + Math.min(s.prep, 40) * 0.25 + s.hop;
+  s.morts += charge * 0.08;
+  if (charge > cap) { c('sante', 'hopital', -(charge - cap) * K.degat); s.morts += (charge - cap) * 0.6; }
+  else c('sante', 'repos', Math.min(K.repos, (cap - charge) * 0.1));
+  s.surcharge = charge > cap;
+
+  /* 4. l'économie */
+  var cout = K.coutE[r] * (1 - 0.1 * s.soutien);
+  c('eco', 'mesures', -cout);
+  s.faillites += cout * (1 - 0.2 * s.soutien);
+  c('eco', 'virus', -Math.max(0, s.V - K.seuilE) * K.virusE);
+  if (r <= 1 && s.V < K.seuilE) c('eco', 'reprise', K.repriseE * (s.vax > 50 ? 2 : 1));
+  var efficace = s.dette > K.detteMax - 10 ? 0.5 : 1;
+  c('eco', 'aides', a * K.aideE * efficace);
+  s.dette = borne(s.dette + a * K.aideDette);
+  if (s.dette > K.detteMax) c('eco', 'dette', -(s.dette - K.detteMax) * 0.08);
+
+  /* 5. la popularité */
+  s.fat = borne(s.fat + K.fat[r]);
+  c('pop', 'mesures', -K.coutP[r] * (1 + s.fat / K.fatDiv));
+  if (charge > cap) c('pop', 'colere', -(charge - cap) * K.colere);
+  c('pop', 'aides', a * K.aideP);
+  c('pop', 'usure', -K.usure);
+  if (r <= 1 && s.V < K.seuilE && !s.surcharge) c('pop', 'regain', K.regainP);
+
+  /* 6. les spirales : une jauge au bord du gouffre entraîne les deux autres */
+  ['sante', 'eco', 'pop'].forEach(function (k) {
+    if (s[k] < 20) ['sante', 'eco', 'pop'].forEach(function (j) { if (j !== k) c(j, 'spirale', -1.5); });
+  });
+  ['sante', 'eco', 'pop'].forEach(function (k) { s[k] = Math.min(100, s[k]); });
+
+  s.m++;
+  /* un confinement ou une fermeture ne dure pas plus de deux mois sans être renouvelé : annoncé au mois suivant */
+  s.mesCout = s.mes;   /* ce qui a coûté ce mois-ci, avant une éventuelle levée */
+  if (s.r >= 2 && s.m - s.rDebut >= 2) { s.leve = s.mes; s.r = 1; s.rDebut = s.m; s.mes = 'les règles de distance et les jauges'; }
+  QQ.chute(s);
+  if (!s.fin && s.m >= QQ.D.length) s.fin = QQ.verdict(s).fin;
+  return { avant: avant, apres: { sante: s.sante, eco: s.eco, pop: s.pop } };
+};
+
+/* ---------- l'écho : pourquoi les jauges ont bougé, en mots (la cause la plus forte de chaque mouvement) ---------- */
+QQ.CAUSES = {
+  sante: { '-': { hopital: ['Les réanimations débordent : on transfère des malades d’une région à l’autre.', 'Dans les hôpitaux, on déprogramme des opérations pour faire de la place aux malades du Covid.', 'Hélène Carvin t’envoie chaque soir le nombre de morts du jour, sans commentaire.'],
+      choix: ['Ta décision se paie dans les hôpitaux.'], spirale: ['La crise économique et la colère finissent par user les hôpitaux.'] },
+    '+': { repos: ['Dans les hôpitaux, on souffle un peu : des lits se libèrent.', 'Les soignants prennent enfin quelques jours de repos.'], choix: ['Ta décision protège les plus fragiles.'] } },
+  eco: { '-': { mesures: ['Ce que coûte {m}, mois après mois : rideaux baissés, commandes annulées.', 'Chaque mois sous {m} se paie en faillites, te rappelle Paul Esteban.'],
+      virus: ['Même sans fermeture, le virus vide les magasins et cloue les salariés malades au lit.', 'Malades et cas contacts désertent les ateliers et les bureaux : l’activité ralentit.'],
+      dette: ['La dette pèse : chaque euro emprunté coûte désormais plus cher.'], choix: ['Ta décision coûte à l’économie.'], spirale: ['La santé et la colère du pays freinent l’activité.'] },
+    '+': { aides: ['L’argent public tient les entreprises à flot.', 'Les aides arrivent : à Bercy, on parle d’« activité qui tient ».'], reprise: ['L’activité repart doucement.', 'Les commandes reprennent, les embauches aussi.', 'Les chiffres de l’emploi s’améliorent, mois après mois.', 'À Bercy, on parle de rebond.'], choix: ['Ta décision fait repartir l’activité.'] } },
+  pop: { '-': { mesures: ['Les Français supportent de moins en moins {m}.', 'La lassitude gagne : chaque mois sous {m} use la confiance.'],
+      colere: ['Les morts des hôpitaux débordés pèsent sur ta popularité.', '« Ils ont laissé mourir nos anciens » : le slogan circule sur les réseaux.'],
+      usure: ['L’usure du pouvoir, mois après mois.'], choix: ['Ta décision passe mal.'], spirale: ['Les hôpitaux à bout et l’économie en berne nourrissent la colère.'] },
+    '+': { regain: ['Le pays respire, et ta cote remonte.'], aides: ['Les aides te valent un peu de reconnaissance.'], choix: ['Ta décision est bien accueillie.'] } }
+};
+QQ.NOMS = { sante: 'Santé', eco: 'Économie', pop: 'Popularité' };
+QQ.echo = function (s, d) {
+  var l = [], l2fort = false;
+  ['sante', 'eco', 'pop'].map(function (k) { return [k, d.apres[k] - d.avant[k]]; })
+    .filter(function (x) { return Math.abs(x[1]) >= 1.5; })
+    .sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); })
+    .filter(function (x, i) { if (i === 1) l2fort = Math.abs(x[1]) >= 4; return true; })
+    .forEach(function (x) {
+      var k = x[0], sg = x[1] < 0 ? '-' : '+', C = (s.cause || {})[k] || {}, best = null;
+      Object.keys(C).forEach(function (c) { if ((sg === '-' ? C[c] < 0 : C[c] > 0) && QQ.CAUSES[k][sg][c] && (!best || Math.abs(C[c]) > Math.abs(C[best]))) best = c; });
+      if (!best) return;
+      s.dits = s.dits || {}; var cle = k + sg + best, n = s.dits[cle] || 0; s.dits[cle] = n + 1;
+      var pool = QQ.CAUSES[k][sg][best];
+      l.push('<b>' + QQ.NOMS[k] + ' ' + (sg === '-' ? '▼' : '▲') + '</b> ' + pool[n % pool.length].replace('{m}', s.mesCout || s.mes || 'les restrictions'));
+    });
+  return l.slice(0, 1).concat(l.length > 1 && l2fort ? [l[1]] : []);
+};
+
+/* un intitulé ou une ligne « Tu peux » peut dépendre de la partie */
+QQ.t = function (x, s) { return typeof x === 'function' ? x(s) : x; };
+
+/* ---------- la ligne d'état en tête de chaque décision ---------- */
+QQ.etat = function (s) {
+  /* la pression du mois qui commence : ce qui reste du mois dernier et la vague qui arrive */
+  var p = 0.4 * s.V + 0.6 * QQ.VAGUE[s.m] * QQ.K.vague * (1 - s.vax / 150);
+  var h = s.m < 2 ? 'Le virus est encore loin, croit-on.' : p > 60 ? 'Le virus flambe.' : p > 40 ? 'Le virus circule vite.' : p > 20 ? 'Le virus circule.' : (p < s.V ? 'Le virus recule.' : 'Le virus circule peu.');
+  if (s.sante < 30) h += ' Les soignants sont à bout.';
+  var e = s.eco < 30 ? ' Les faillites se comptent par milliers.' : '';
+  var q = s.pop < 30 ? ' La rue gronde.' : '';
+  var m = s.r && s.mes ? ' En vigueur : ' + s.mes + '.' : ' Aucune restriction en vigueur.';
+  if (s.leve) m = ' ' + s.leve.charAt(0).toUpperCase() + s.leve.slice(1) + ' a pris fin au bout de deux mois. En vigueur : ' + s.mes + '.';
+  return h + e + q + (s.m < 2 ? '' : m);
+};
+
+/* ---------- l'élection : 24 avril 2022 ---------- */
+QQ.verdict = function (s) {
+  var camp = s.ch.D28;
+  var score = 0.5 * s.pop + 0.22 * s.sante + 0.22 * s.eco - s.morts / 32 - s.faillites / 30;
+  var max = Math.max(s.sante, s.eco, s.pop);
+  if (camp === 'L') score += s.sante === max ? 7 : (s.sante < 40 ? -6 : 1);
+  if (camp === 'R') score += s.eco === max ? 7 : (s.eco < 40 ? -6 : 1);
+  if (camp === 'U') score += s.fat > 45 ? 6 : 0;
+  var reelu = score >= QQ.SEUIL && s.pop >= QQ.PLANCHER;
+  var fin;
+  if (!reelu) fin = 'F4';
+  else if (s.sante >= QQ.F8[0] && s.eco >= QQ.F8[1] && s.pop >= QQ.F8[2] && s.morts < 100) fin = 'F8';
+  else {
+    /* la dimension où ce mandat dépasse le plus la moyenne des réélus, avec un plancher absolu (le texte de fin doit rester vrai) */
+    var c = [['F5', s.sante - QQ.MOY.sante, s.sante >= 50 && s.morts < 120], ['F6', s.eco - QQ.MOY.eco, s.eco >= 40 && s.faillites < 60], ['F7', s.pop - QQ.MOY.pop, s.pop >= 40]]
+      .filter(function (x) { return x[2]; }).sort(function (x, y) { return y[1] - x[1]; });
+    fin = c.length ? c[0][0] : 'F7';
+  }
+  return { score: score, reelu: reelu, fin: fin };
+};
+/* Place de chaque option à l'écran : pour chaque décision, l'option affichée à gauche, à droite, en haut.
+   Mélangé pour que le choix de la France ne soit jamais du même côté (9 à gauche, 9 à droite, 9 en haut). */
+QQ.PLACE = {D01: 'RUL', D02: 'RUL', D03: 'RLU', D04: 'RLU', D05: 'RUL', D06: 'URL', D07: 'LRU', D08: 'RUL', D09: 'URL', D10: 'LRU', D11: 'LRU', D12: 'URL', D13: 'LUR', D14: 'RLU', D15: 'LRU', D16: 'URL', D17: 'RLU', D18: 'URL', D19: 'ULR', D20: 'LRU', D21: 'LUR', D22: 'URL', D23: 'LUR', D24: 'RLU', D25: 'LUR', D26: 'RLU', D27: 'ULR', D28: 'URL'};
+/* À chaque nouvelle partie, les options sont remélangées (s.place) : aucune suite de gestes apprise par cœur ne gagne.
+   QQ.PLACE ne sert plus qu'aux documents (scénario, parties de test), pour qu'ils soient reproductibles. */
+QQ.melanger = function (hasard) {
+  var P = ['LRU', 'LUR', 'RLU', 'RUL', 'ULR', 'URL'], o = {};
+  QQ.D.forEach(function (D) { o[D.id] = P[Math.floor(hasard() * 6)]; });
+  return o;
+};
+QQ.cle = function (D, g, s) { var p = (s && s.place && s.place[D.id]) || QQ.PLACE[D.id] || 'LRU'; return p.charAt('LRU'.indexOf(g)); };
+QQ.SEUIL = 32;
+QQ.PLANCHER = 25;   /* popularité minimale pour être réélu */
+QQ.MOY = { sante: 58, eco: 47, pop: 46 };   /* jauges moyennes des réélus, mesurées par sim.py gagnants */
+QQ.F8 = [67,56,55];
+
+/* réglages d'équilibrage (voir sim.py) */
+QQ.K = { vague: 1.32, cap: 37, degat: 0.7, repos: 0.8,
+  coutE: [0, 1.5, 6.5, 11], seuilE: 35, virusE: 0.15, repriseE: 2, aideE: 1.8, aideDette: 4,
+  fat: [-4, 0, 4, 8], coutP: [0, 0.2, 2.2, 4], fatDiv: 45, colere: 0.3, aideP: 0.8, usure: 0.4, regainP: 1, detteMax: 80 };
+
+/* ---------- événements différés : cartes sans décision, insérées avant la décision du mois m ---------- */
+QQ.evenements = function (s) {
+  return QQ.EV.filter(function (e) { return !s.vus[e.id] && e.m === s.m && e.si(s); });
+};
+/* Une jauge à zéro arrête la partie, mais jamais sans que le conseiller ait d'abord sonné l'alerte :
+   sans alerte préalable, la jauge reste au bord du gouffre (5) et l'alerte tombe juste après. */
+QQ.chute = function (s) {
+  ['sante', 'eco', 'pop'].forEach(function (k) {
+    if (s.fin || s[k] > 0) return;
+    if (!s.alerte[k]) { s[k] = 5; return; }
+    s[k] = 0; s.fin = { sante: 'F1', eco: 'F2', pop: 'F3' }[k];
+  });
+  if (s.fin && 'F1F2F3'.indexOf(s.fin) >= 0) s.chutes = ['sante', 'eco', 'pop'].filter(function (k) { return s[k] <= 0; });
+};
+QQ.alertes = function (s) {
+  var a = [];
+  ['sante', 'eco', 'pop'].forEach(function (k) {
+    if (s[k] < 24 && !s.alerte[k]) a.push(k);
+  });
+  return a;
+};
+
+/* ===================== ACTE I — 2020 : SURVIVRE À L'INCONNU =====================
+   Chaque décision : id, mois, titre, img, lieu, who (médaillon), t(s) (situation), hist (geste de la France réelle),
+   france (ce que la France a fait), o.L/R/U : lb (bouton), tp (« Tu peux… »), fx (effets cachés), r(s) (réaction),
+   pays (qui l'a fait dans le monde), tag (pays de référence pour le profil final). fait : « Le saviez-vous ? » */
+
+QQ.D.push({ id: 'D01', mois: 'Janvier 2020', titre: 'Un virus à Wuhan', img: 'I01', lieu: 'L’Élysée, ton bureau', who: 'sante',
+  t: function (s) { return [
+    'Presque minuit. Une note sur ton bureau : une pneumonie inconnue à Wuhan, en Chine, onze millions d’habitants bouclés.',
+    'Hélène Carvin, ta ministre de la Santé, a gardé son manteau. « Trois cas ce soir, à Paris et à Bordeaux. Les premiers d’Europe. On ne sait pas encore combien il tue. »',
+    'Paul Esteban, à l’Économie, secoue la tête : « Si l’Élysée panique, les marchés paniqueront. »']; },
+  hist: 'U', france: 'Veille renforcée, rapatriement des Français de Wuhan, message rassurant.',
+  o: {
+    L: { lb: 'Faire des stocks', tp: 'Tu peux commander cette nuit des millions de masques, au risque de passer pour alarmiste.',
+      fx: { prep: 26, dette: 3, dE: -1, dP: -2 }, tag: 'TW',
+      pays: '🇹🇼 Taïwan réquisitionne ses usines de masques fin janvier 2020 et en interdit l’exportation.',
+      r: function () { return [
+        'À une heure du matin, tu signes les bons de commande. « Masques, respirateurs, réactifs. Tout ce que vous trouvez. »',
+        'Un éditorialiste raille « un Élysée en combinaison de cosmonaute ». Hélène Carvin te remercie d’un signe de tête.']; } },
+    R: { lb: 'Contrôler les arrivées', tp: 'Tu peux suspendre les vols de Chine, mais le virus voyage peut-être déjà ailleurs.',
+      fx: { prep: 6, dE: -2, dP: 2 }, tag: 'US',
+      pays: '🇺🇸 Le 31 janvier 2020, les États-Unis interdisent leur territoire aux étrangers ayant séjourné en Chine dans les deux semaines précédentes.',
+      r: function () { return [
+        'À Roissy, des agents masqués pointent un thermomètre sur chaque passager d’un vol de Shanghai.',
+        'Les Français sont rassurés. Pas Hélène Carvin : « Le virus peut passer par Milan. »']; } },
+    U: { lb: 'Surveiller sans alarmer', tp: 'Tu peux suivre l’Organisation mondiale de la santé : rapatrier, surveiller, ne pas affoler.',
+      fx: { prep: 4, dP: 1 }, tag: 'FR',
+      pays: '🇫🇷 La France et la plupart des pays européens font ce choix en janvier 2020.',
+      r: function () { return [
+        'Un avion militaire ramène deux cents Français de Wuhan, en quarantaine à Carry-le-Rouet, face à la mer.',
+        '« Le risque de propagation est faible », répète ton gouvernement, comme presque tous les experts. Pour l’instant.']; } }
+  },
+  fait: '24 janvier 2020 : la France confirme ses trois premiers cas de Covid-19, les premiers d’Europe.' });
+
+QQ.D.push({ id: 'D02', mois: 'Février 2020', titre: 'Les premiers foyers', img: 'I02', lieu: 'Cellule de crise, ministère de la Santé', who: 'sante',
+  t: function (s) { return [
+    (s.ch.D01 === 'L' ? 'Tes masques s’empilent dans un entrepôt de l’armée. ' : '') + 'Dans l’Oise, un enseignant de Crépy-en-Valois meurt du virus attrapé on ne sait où : il circule déjà, sans bruit.',
+    'À Mulhouse, deux mille fidèles évangéliques ont prié ensemble une semaine. Plusieurs toussent.',
+    'Hélène Carvin pose sur la table une carte de France piquée d’épingles rouges. « Il faut agir avant qu’elles ne se rejoignent. »']; },
+  hist: 'L', france: 'Interdiction des rassemblements de plus de 5 000 personnes en lieu clos, le 29 février.',
+  o: {
+    L: { lb: 'Interdire les rassemblements', tp: 'Tu peux interdire salons, matchs et concerts. Les organisateurs perdront des millions.',
+      fx: { dV: -6, dE: -1 }, tag: 'FR',
+      pays: '🇫🇷 La France interdit les rassemblements de plus de 5 000 personnes en lieu clos le 29 février 2020.',
+      r: function () { return [
+        'Le Salon de l’agriculture ferme un jour plus tôt. Sous la pluie, les éleveurs rembarquent leurs vaches.',
+        '« Ça ne suffira pas », te glisse Hélène Carvin, « mais c’est un début. »']; } },
+    R: { lb: 'Tester et tracer', tp: 'Tu peux tester et tracer autour des foyers, s’il y a assez de tests et d’enquêteurs.',
+      fx: function (s) { return { prep: 12, dV: s.prep >= 25 ? -10 : -3, dette: 2, dE: -1 }; }, tag: 'KR',
+      pays: '🇰🇷 Au même moment, face à un foyer à Daegu, la Corée du Sud teste plus de 10 000 personnes par jour.',
+      r: function (s) { return s.ch.D01 === 'L' ? [
+        'Grâce aux réactifs de janvier, des tentes de dépistage poussent devant les mairies de l’Oise et du Haut-Rhin.',
+        '« Pour une fois, on a une longueur d’avance », dit Hélène Carvin.'] : [
+        'Tu ordonnes de tester à tour de bras, mais les réactifs manquent : quatre jours pour un résultat.',
+        'Les enquêteurs ont une semaine de retard. Hélène Carvin soupire : « On court derrière le virus. »']; } },
+    U: { lb: 'Laisser le pays vivre', tp: 'Tu peux ne rien fermer, en pariant comme beaucoup d’experts sur une grosse grippe.',
+      fx: { dV: 7, dE: 1, dP: 1 }, tag: 'GB',
+      pays: '🇬🇧 Le Royaume-Uni maintient les grands événements jusqu’à la mi-mars 2020, dont les courses de Cheltenham.',
+      r: function () { return [
+        'Tu vas au théâtre pour montrer que la vie continue. La salle applaudit.',
+        'Dans le Haut-Rhin, les médecins de garde voient arriver des patients à bout de souffle.']; } }
+  },
+  fait: 'Mulhouse, 17-24 février 2020 : un rassemblement évangélique devient l’un des grands foyers de la première vague.' });
+
+QQ.D.push({ id: 'D03', mois: 'Mars 2020', titre: 'Le pays à l’arrêt ?', img: 'I03', lieu: 'L’Élysée, salle du conseil de défense', who: 'sante',
+  t: function (s) { return [
+    'L’Italie vient de confiner soixante millions de personnes. Chez nous, les réanimations de Mulhouse et de Colmar sont pleines.',
+    'Hélène Carvin, la voix cassée par trois nuits blanches : « Dans dix jours, nous serons l’Italie. » Paul Esteban : « Un mois d’arrêt, c’est la pire récession depuis la guerre. »',
+    'Dimanche, on vote pour les municipales. Tu parleras au pays au lendemain du scrutin.']; },
+  hist: 'L', france: 'Confinement national du 17 mars au 11 mai 2020.',
+  o: {
+    L: { lb: 'Confiner toute la France', tp: 'Tu peux enfermer soixante-sept millions de personnes, sauf pour travailler, se soigner et faire les courses.',
+      mes: 'le confinement national', fx: { r: 3, dP: 8, fat: -6 }, set: { nconf: function (s) { return s.nconf + 1; } }, tag: 'FR',
+      pays: '🇮🇹 L’Italie confine tout son territoire le 9 mars 2020, 🇪🇸 l’Espagne le 14, 🇫🇷 la France le 17.',
+      r: function (s) { return [
+        '« Nous sommes en guerre. » Tu le répètes six fois devant trente-cinq millions de Français.',
+        'Le lendemain, un renard traverse le boulevard Saint-Germain désert. À vingt heures, les fenêtres applaudissent les soignants.']; } },
+    R: { lb: 'Faire confiance aux citoyens', tp: 'Tu peux garder le pays ouvert et miser sur chacun : télétravail, distances, maisons de retraite fermées.',
+      mes: 'les consignes de distance et le télétravail', fx: { r: 1, dE: 1, dP: -1 }, tag: 'SE',
+      pays: '🇸🇪 La Suède ne confine pas : elle ferme lycées et universités et limite les rassemblements à 50 personnes.',
+      r: function () { return [
+        '« Je fais confiance aux Français. » Les terrasses restent ouvertes au soleil de mars.',
+        'Hélène Carvin sort sans te serrer la main. Le soir, un médecin de Colmar raconte qu’il choisit qui aura un respirateur.']; } },
+    U: { lb: 'Dépister et isoler', tp: 'Tu peux tout miser sur les tests et l’isolement des malades, si tu as de quoi tester.',
+      mes: 'l’isolement des malades et les consignes de distance', fx: function (s) { return { r: 1, dV: s.prep >= 30 ? -24 : -3 }; }, tag: 'KR',
+      pays: '🇰🇷 La Corée du Sud contient sa première vague sans confinement, par le dépistage, le traçage et l’isolement.',
+      r: function (s) { return s.prep >= 30 ? [
+        'Les stocks de janvier font la différence : drive de dépistage sur les parkings, malades isolés dans des hôtels vides.',
+        'Hélène Carvin n’en revient pas : « On le suit à la trace. »'] : [
+        'Ni réactifs, ni écouvillons : on ne teste que les cas graves.',
+        'Sans tests, le traçage est une fiction. Le virus file devant toi.']; } }
+  },
+  fait: 'Le premier tour des municipales a été maintenu le 15 mars 2020, deux jours avant le confinement.' });
+
+QQ.D.push({ id: 'D04', mois: 'Avril 2020', titre: 'Sauver les emplois', img: 'I04', lieu: 'Bercy, bureau du ministre', who: 'eco',
+  t: function (s) { return [
+    (s.nconf ? 'Trois semaines de confinement. ' : 'Même sans confinement, les clients ont déserté. ') + 'Restaurants, coiffeurs, usines : un tiers de l’économie tourne au ralenti. Les patrons parlent de licencier dès lundi.',
+    'Paul Esteban, manches retroussées, a noirci un tableau blanc. « Payer les salaires, prêter aux entreprises ou donner aux familles : tout coûte une fortune. Ne rien faire coûte plus cher. »']; },
+  hist: 'L', france: 'Chômage partiel massif : plus de huit millions de salariés pris en charge en avril 2020.',
+  o: {
+    L: { lb: 'Payer les salaires', tp: 'Tu peux faire payer par l’État les salaires des employés à l’arrêt, pour éviter les licenciements.',
+      fx: { a: 3, soutien: 3, dP: 2 }, tag: 'DE',
+      pays: '🇩🇪 L’Allemagne étend son chômage partiel ; 🇫🇷 la France y place plus de huit millions de salariés en avril 2020.',
+      r: function () { return [
+        'Tu l’annonces dans une usine Renault à l’arrêt. « Personne ne perdra son emploi à cause du virus. »',
+        'Paul Esteban calcule en grimaçant. « Quoi qu’il en coûte, donc. »']; } },
+    R: { lb: 'Prêter aux entreprises', tp: 'Tu peux prêter aux entreprises, dette effacée si elles gardent leurs salariés. Les fragiles risquent de tomber.',
+      fx: { a: 2, soutien: 2 }, tag: 'US',
+      pays: '🇺🇸 En avril 2020, les États-Unis prêtent aux petites entreprises, prêt effacé si elles gardent leurs employés.',
+      r: function () { return [
+        'Cent mille dossiers le premier jour : les sites des banques tombent en panne.',
+        'Un boulanger de Lille a eu son prêt en six jours. Un restaurateur de Nice l’attend toujours.']; } },
+    U: { lb: 'Un chèque pour chaque foyer', tp: 'Tu peux verser une somme à chaque foyer, vite, sans garantie que cela sauve les emplois.',
+      fx: { a: 2, soutien: 1, dP: 4 }, tag: 'JP',
+      pays: '🇺🇸 Les États-Unis envoient en avril 2020 jusqu’à 1 200 dollars par adulte, sous conditions de revenus ; 🇯🇵 le Japon, 100 000 yens par habitant.',
+      r: function () { return [
+        'À Roubaix, une mère montre son virement à la caméra, en pleurant de soulagement.',
+        'Paul Esteban, lui, voit tomber les licenciements chez les sous-traitants de l’aéronautique.']; } }
+  },
+  fait: 'En avril 2020, l’Insee estime que l’activité économique tourne environ un tiers sous la normale.' });
+
+QQ.D.push({ id: 'D05', mois: 'Mai 2020', titre: 'Sortir ?', img: 'I05', lieu: 'L’Élysée, le parc', who: 'ines',
+  t: function (s) { return [
+    s.nconf ? 'Huit semaines enfermés. On a appris à faire du pain. Les contaminations baissent, les nerfs lâchent.'
+      : (s.ch.D03 === 'U' && s.prep >= 30 ? 'Le pays n’a jamais fermé, et les tests ont tenu le virus en respect. Mais les voisins rouvrent, et les Français en veulent plus.'
+      : 'Le pays n’a jamais fermé, mais les hôpitaux restent sous pression, et la peur a vidé les rues.'),
+    'Inès Morel marche avec toi dans le parc de l’Élysée, téléphone en main. « Les gens veulent retrouver leur vie, les maires leurs plages. Et les médecins veulent qu’on attende. »']; },
+  hist: 'L', france: 'Déconfinement progressif à partir du 11 mai 2020, par départements verts et rouges.',
+  o: {
+    L: { lb: function (s) { return s.nconf ? 'Rouvrir par étapes' : 'Garder des règles légères'; },
+      tp: function (s) { return s.nconf ? 'Tu peux rouvrir département par département, avec masques, distances et limite de cent kilomètres.' : 'Tu peux tout laisser ouvert, en gardant distances, télétravail et rassemblements limités pour l’été.'; },
+      mes: 'les règles de distance et les jauges', fx: { r: 1, dP: 3 }, tag: 'FR',
+      pays: '🇫🇷 La France déconfine le 11 mai 2020, par départements verts et rouges.',
+      r: function (s) { return s.nconf ? [
+        'Le 11 mai, à sept heures, une coiffeuse de Toulouse ouvre son rideau. Quarante clients attendent sur le trottoir.',
+        'Le pays respire, prudemment.'] : [
+        'Rien ne change vraiment : bureaux à moitié vides, terrasses à moitié pleines.',
+        'Le pays avance à petits pas, un œil sur les chiffres du soir.']; } },
+    R: { lb: function (s) { return s.nconf ? 'Tout rouvrir' : 'Lever toutes les consignes'; },
+      tp: function (s) { return s.nconf ? 'Tu peux tout rouvrir d’un coup, bars et salles compris, en pariant que le virus recule.' : 'Tu peux lever toutes les consignes avant l’été, au risque d’un rebond.'; },
+      fx: { r: 0, dE: 3, dP: 4, dV: 6 }, tag: 'US',
+      pays: '🇺🇸 Fin avril 2020, la Géorgie rouvre restaurants et salles de sport ; le Texas suit en mai.',
+      r: function () { return [
+        'Les terrasses débordent. Sur les quais de Seine, on danse épaule contre épaule.',
+        'Hélène Carvin t’envoie un seul message : « Rendez-vous en septembre. »']; } },
+    U: { lb: function (s) { return s.nconf ? 'Tenir jusqu’au bout' : 'Confiner enfin'; },
+      tp: function (s) { return s.nconf ? 'Tu peux tenir jusqu’à ce que le virus ait presque disparu, quitte à épuiser la patience.' : 'Tu peux confiner maintenant, plus tard que tes voisins, jusqu’à presque faire disparaître le virus.'; },
+      mes: 'le confinement', fx: { r: 3, dV: -5, dP: -2 }, set: { confTardif: function (s) { return !s.nconf; }, nconf: function (s) { return s.nconf || 1; } }, tag: 'NZ',
+      pays: '🇳🇿 La Nouvelle-Zélande vise l’élimination : confinement strict, frontières fermées, plus aucun cas actif le 8 juin 2020.',
+      r: function (s) { return !s.confTardif ? [
+        '« Encore quatre semaines. » En Seine-Saint-Denis, des familles de six vivent dans trois pièces depuis deux mois.',
+        'Les courbes tombent presque à zéro. La patience aussi.'] : [
+        '« Nous confinons, maintenant, et jusqu’au bout. » Les Français, qui ont vu leurs voisins fermer en mars, ne comprennent pas.',
+        'Les courbes tombent. La confiance aussi.']; } }
+  },
+  fait: 'Après le 11 mai 2020, les déplacements restent limités à 100 kilomètres du domicile.' });
+
+QQ.D.push({ id: 'D06', mois: 'Juin 2020', titre: 'Les entreprises au bord du vide', img: 'I06', lieu: 'Bercy', who: 'eco',
+  t: function (s) { return [
+    'À Roissy, les avions sont cloués au sol, alignés comme des jouets. La Côte d’Azur annule sa saison ; l’automobile parle de fermer des usines.',
+    'Paul Esteban a perdu le sommeil. « Les aides du printemps ont tenu le choc. Mais jusqu’où va-t-on ? La dette dépasse ce que le pays produit en un an. »']; },
+  hist: 'L', france: 'Plans de soutien par secteur : tourisme, automobile, aéronautique.',
+  o: {
+    L: { lb: 'Sauver secteur par secteur', tp: 'Tu peux lancer un plan par industrie menacée : tourisme, voitures, avions. Les autres crieront à l’injustice.',
+      fx: { a: 2, dE: 1 }, tag: 'FR',
+      pays: '🇫🇷 En mai et juin 2020, la France annonce 18 milliards pour le tourisme, 8 pour l’automobile, 15 pour l’aéronautique.',
+      r: function () { return [
+        'À Toulouse, les ouvriers d’Airbus écoutent ton annonce sur un écran géant. Certains applaudissent.',
+        'Le soir, les restaurateurs de Lyon se demandent pourquoi ils ne figurent sur aucune liste.']; } },
+    R: { lb: 'Baisser la TVA', tp: 'Tu peux baisser la TVA six mois pour relancer la consommation. L’effet est incertain.',
+      fx: { a: 2, dE: 2, dP: 1 }, tag: 'DE',
+      pays: '🇩🇪 L’Allemagne baisse sa TVA de 19 à 16 % du 1er juillet au 31 décembre 2020.',
+      r: function () { return [
+        'À Nantes, un vendeur de vélos écoule son stock en trois semaines.',
+        'À la radio, les économistes se disputent : les commerçants ont-ils gardé la différence ?']; } },
+    U: { lb: 'Refermer le robinet', tp: 'Tu peux réduire les aides pour préserver les finances et garder des munitions. Des entreprises tomberont.',
+      fx: { a: 0, dette: -6, dE: -3, dP: -2 }, set: { soutien: function (s) { return Math.max(0, s.soutien - 1); } }, tag: 'NL',
+      pays: '🇳🇱 Fin août 2020, les Pays-Bas annoncent qu’ils réduiront leurs aides aux entreprises pas à pas à partir d’octobre.',
+      r: function () { return [
+        'Paul Esteban respire. Les agences de notation saluent « une gestion responsable ».',
+        'Dans les Vosges, une fabrique de meubles ferme après quatre-vingt-dix ans. Le patron pose la clé sur le comptoir de la mairie.']; } }
+  },
+  fait: 'En 2020, la dette publique française passe d’environ 98 % à 115 % du produit intérieur brut.' });
+
+QQ.D.push({ id: 'D07', mois: 'Juillet 2020', titre: 'Le masque', img: 'I07', lieu: 'Un supermarché de Mayenne', who: 'sante',
+  t: function (s) { return [
+    (s.ch.D01 === 'L' ? 'Grâce aux stocks de janvier, chacun a eu ses masques. ' : 'Au printemps, faute de stock, on disait les masques inutiles. Ils arrivent enfin par millions. ') + 'Avec Hélène Carvin, tu visites un supermarché de Mayenne, près d’un abattoir où un foyer vient d’éclater.',
+    'Elle te tend un masque bleu, le visage marqué par l’élastique. « Le virus passe par l’air, surtout dans les lieux fermés. Faut-il l’imposer ? »']; },
+  hist: 'L', france: 'Masque obligatoire dans les lieux publics clos à partir du 20 juillet 2020.',
+  o: {
+    L: { lb: 'L’imposer dans les lieux clos', tp: 'Tu peux imposer le masque dans les lieux publics fermés, amende à la clé.',
+      fx: { dV: -7, dP: -1 }, tag: 'FR',
+      pays: '🇫🇷 La France rend le masque obligatoire dans les lieux publics clos le 20 juillet 2020.',
+      r: function () { return [
+        'Sur un parking, un homme arrache son masque devant trente téléphones.',
+        'Mais la plupart s’y plient, et la courbe de juillet reste plate.']; } },
+    R: { lb: 'Le recommander', tp: 'Tu peux recommander le masque sans l’imposer. Moins de colère, moins de protection.',
+      fx: { dV: 1, dP: 2 }, tag: 'SE',
+      pays: '🇸🇪 La Suède ne recommande le masque qu’en janvier 2021, dans les transports aux heures de pointe.',
+      r: function () { return [
+        '« Le masque est un geste de responsabilité, pas une obligation. » Certains ne le portent plus du tout.',
+        'Dans le métro de Lyon, à dix-huit heures, les masques se comptent sur les doigts d’une main.']; } },
+    U: { lb: 'Seulement là où ça circule', tp: 'Tu peux laisser chaque préfet décider, au risque d’un pays à la carte.',
+      fx: { dV: -4 }, tag: 'US',
+      pays: '🇺🇸 Aux États-Unis, chaque État décide : la Californie impose le masque en juin 2020, d’autres jamais.',
+      r: function () { return [
+        'Masque obligatoire sur la Grand-Place de Lille, pas dans la rue d’à côté.',
+        'Un humoriste en tire un sketch vu dix millions de fois. Le virus, lui, ne lit pas les arrêtés.']; } }
+  },
+  faitDoublon: true,   /* dit la même chose que l'encadré de la France : masqué si le joueur a fait ce choix */
+  fait: 'Le 20 juillet 2020, le masque devient obligatoire dans les lieux publics clos en France.' });
+
+QQ.D.push({ id: 'D08', mois: 'Août 2020', titre: 'Les vacances', img: 'I08', lieu: 'Gare de Lyon, un vendredi de départs', who: 'ines',
+  t: function (s) { return [
+    'Gare de Lyon, un vendredi d’août, tu raccompagnes Inès Morel à son train. Sur les quais, des familles avec glacières et bouées : les Français veulent oublier le printemps.',
+    'À Barcelone, les contaminations repartent. Inès pose sa valise. « Si tu gâches les vacances, ils ne te le pardonneront pas. Si la rentrée est ratée non plus. »']; },
+  hist: 'L', france: 'Tests gratuits et sans ordonnance pour tous, à partir du 25 juillet 2020.',
+  o: {
+    L: { lb: 'Tester tout le monde', tp: 'Tu peux rendre les tests gratuits pour tous, au risque de déborder les laboratoires.',
+      fx: { dV: -5, prep: 5, dette: 2 }, tag: 'FR',
+      pays: '🇫🇷 La France rend les tests gratuits et sans ordonnance le 25 juillet 2020.',
+      r: function () { return [
+        'Sous le soleil, deux heures de file devant les laboratoires du Vieux-Port. Les résultats arrivent en cinq jours.',
+        'Trop tard pour isoler, disent les épidémiologistes. Mais on voit enfin où circule le virus.']; } },
+    R: { lb: 'Quarantaine au retour', tp: 'Tu peux isoler quatorze jours ceux qui rentrent des pays à risque. Les vacanciers d’Espagne seront furieux.',
+      fx: { dV: -5, dE: -2, dP: -2 }, tag: 'GB',
+      pays: '🇬🇧 Le 26 juillet 2020, le Royaume-Uni impose quatorze jours de quarantaine au retour d’Espagne.',
+      r: function () { return [
+        'À l’aéroport de Barcelone, des familles françaises apprennent la nouvelle. Certaines rentrent en voiture par la Jonquera.',
+        'Le virus ralentit, un peu. Les agences de voyages comptent les annulations.']; } },
+    U: { lb: 'Fermer les frontières', tp: 'Tu peux fermer les frontières aux loisirs : vacances en France pour tous, quitte à fâcher l’Europe.',
+      fx: { dV: -8, dE: -4, dP: -3 }, tag: 'NZ',
+      pays: '🇳🇿 Depuis le 19 mars 2020, la Nouvelle-Zélande reste fermée à presque tous les étrangers.',
+      r: function () { return [
+        'Les campings de Bretagne affichent complet. Les hôtels de Barcelone t’accusent de trahir l’Europe.',
+        'Bruxelles te rappelle, poliment, que la libre circulation est un principe fondateur.']; } }
+  } });
+
+QQ.D.push({ id: 'D09', mois: 'Septembre 2020', titre: 'Relancer', img: 'I09', lieu: 'Le conseil des ministres', who: 'eco',
+  t: function (s) { return [
+    'Rentrée. Les cartables reviennent, le chômage aussi : sept cent mille emplois perdus depuis mars.',
+    'Paul Esteban pose un épais dossier bleu sur la table. Hélène Carvin, en face, a le sien. « Les soignants se sont sacrifiés au printemps. Ils ne le referont pas sans moyens. »',
+    'Il y a de l’argent pour une priorité, pas pour deux.']; },
+  hist: 'L', france: 'Plan France Relance de 100 milliards d’euros, présenté le 3 septembre 2020.',
+  o: {
+    L: { lb: 'Un plan de relance massif', tp: 'Tu peux lancer cent milliards pour l’industrie, l’écologie et l’emploi des jeunes. La dette grimpera encore.',
+      fx: { a: 3, dE: 3, dette: 4 }, tag: 'FR',
+      pays: '🇫🇷 Le 3 septembre 2020, la France présente France Relance, un plan de 100 milliards d’euros.',
+      r: function () { return [
+        'Partout s’ouvrent des chantiers de rénovation thermique. À Saint-Étienne, un jeune signe son premier contrat d’apprenti.',
+        'Bruxelles te félicite. Berlin note la facture.']; } },
+    R: { lb: 'Garder des réserves', tp: 'Tu peux garder des marges pour la prochaine vague, au risque de laisser couler des entreprises.',
+      fx: { a: 0, dette: -4, dE: -1 }, tag: 'CH',
+      pays: '🇨🇭 En 2020, la Suisse mise sur le chômage partiel et des prêts garantis, sans grand plan de relance.',
+      r: function () { return [
+        'Paul Esteban défend ta décision devant des patrons déçus : « On garde la poudre au sec. »',
+        'Dans le Nord, des affiches « À vendre » fleurissent sur les grilles des usines.']; } },
+    U: { lb: 'L’hôpital d’abord', tp: 'Tu peux mettre l’argent dans l’hôpital : salaires, lits de réanimation, embauches. L’économie attendra.',
+      fx: { a: 1, hop: 9, dS: 4, dette: 3, dP: 2 }, tag: 'DE',
+      pays: '🇩🇪 À l’automne 2020, l’Allemagne vote trois milliards d’euros pour moderniser ses hôpitaux.',
+      r: function () { return [
+        'À Créteil, entre deux gardes, une infirmière lit l’annonce de sa hausse de salaire. Elle n’y croit qu’à moitié.',
+        'Les lits sont commandés ; former les soignants prendra des mois.']; } }
+  },
+  fait: 'Sur les 100 milliards de France Relance, présenté en septembre 2020, environ 40 venaient de l’Union européenne.' });
+
+QQ.D.push({ id: 'D10', mois: 'Octobre 2020', titre: 'La deuxième vague', img: 'I10', lieu: 'L’Élysée, conseil de défense', who: 'sante',
+  t: function (s) { return [
+    'Les contaminations doublent chaque semaine. À Marseille, les réanimations sont pleines à 90 %. L’hiver arrive.',
+    'Hélène Carvin ne s’assoit pas. « Si nous attendons quinze jours, nous aurons plus de malades qu’en avril. » Paul Esteban répond sans la regarder : « ' + (s.nconf ? 'Un deuxième confinement achèvera les commerces.' : 'Un confinement maintenant achèvera les commerces.') + ' »']; },
+  hist: 'L', france: 'Couvre-feu le 17 octobre dans neuf métropoles, puis deuxième confinement le 30 octobre, écoles ouvertes.',
+  o: {
+    L: { lb: function (s) { return s.nconf ? 'Reconfiner, écoles ouvertes' : 'Confiner, écoles ouvertes'; }, tp: function (s) { return s.nconf ? 'Tu peux reconfiner en gardant écoles, usines et chantiers ouverts. Le pays tiendra-t-il une deuxième fois ?' : 'Tu peux confiner pour la première fois, en gardant écoles, usines et chantiers ouverts. Le pays l’acceptera-t-il, si tard ?'; },
+      mes: 'le confinement avec écoles ouvertes', fx: { r: 2 }, set: { nconf: function (s) { return s.nconf + 1; } }, tag: 'FR',
+      pays: '🇫🇷 La France reconfine le 30 octobre 2020, en laissant les écoles ouvertes.',
+      r: function (s) { return [
+        s.nconf >= 2 ? '« Je sais la lassitude. » Personne n’applaudit plus aux fenêtres.' : '« Je sais que je vous demande beaucoup. » Personne n’applaudit aux fenêtres, cette fois.',
+        'Les écoliers marchent dans des rues vides vers des classes ouvertes. Le pays tourne à moitié.']; } },
+    R: { lb: 'Fermer bars et restaurants', tp: 'Tu peux ne fermer que bars, restaurants et salles de sport : leurs patrons paieront pour tous.',
+      mes: 'la fermeture des bars et des restaurants', fx: { r: 1, dE: -1 }, tag: 'DE',
+      pays: '🇩🇪 Le 2 novembre 2020, l’Allemagne choisit un « confinement léger » : bars et restaurants fermés, commerces et écoles ouverts.',
+      r: function () { return [
+        'Les restaurateurs de Lyon défilent en tablier, en tapant sur des casseroles. Les autres continuent de travailler.',
+        'Hélène Carvin regarde la courbe. Elle ralentit. Elle ne descend pas.']; } },
+    U: { lb: 'Protéger les fragiles', tp: 'Tu peux ne rien fermer et protéger les seuls fragiles, pari de certains scientifiques.',
+      fx: { r: 0, dS: -2, dP: 1 }, tag: 'SE',
+      pays: '🇸🇪 La Suède ne confine pas et s’en remet aux recommandations. En octobre 2020, des chercheurs signent la « déclaration de Great Barrington » : ne protéger que les fragiles.',
+      r: function () { return [
+        'Les cafés restent pleins. Les maisons de retraite se ferment comme des forteresses : ni visites, ni sorties.',
+        'Une femme de quatre-vingt-dix ans parle à sa fille par la fenêtre, téléphone à la main.']; } }
+  },
+  fait: 'Octobre 2020 : couvre-feu à 21 heures dans neuf métropoles, puis reconfinement le 30.' });
+
+QQ.D.push({ id: 'D11', mois: 'Novembre 2020', titre: 'Noël en jeu', img: 'I11', lieu: 'Une rue commerçante de Dijon, rideaux baissés', who: 'ines',
+  t: function (s) { return [
+    s.ch.D10 === 'U' ? 'Les commerces sont ouverts, mais les clients n’osent plus sortir.' : 'À Dijon, rue de la Liberté, les rideaux de fer sont baissés. Sur l’un, à la bombe : « Libraires = essentiels ».',
+    'Inès Morel étale sur ton bureau des lettres de petits commerçants, comme des cartes. « Ils veulent faire Noël. Les familles aussi. »',
+    'Hélène Carvin, au téléphone, est moins sentimentale : « Chaque Noël en famille, ce sont des grands-parents en réanimation en janvier. »']; },
+  hist: 'L', france: 'Réouverture des commerces le 28 novembre 2020, avec un protocole strict ; bars et restaurants fermés.',
+  o: {
+    L: { lb: function (s) { return s.ch.D10 === 'U' ? 'Un protocole strict' : 'Rouvrir les commerces'; },
+      tp: function (s) { return s.ch.D10 === 'U' ? 'Tu peux garder les commerces ouverts avec jauges et masques, mais fermer bars et restaurants.' : 'Tu peux rouvrir les commerces sous protocole strict, mais garder bars et restaurants fermés.'; },
+      mes: 'la fermeture des bars et des restaurants', fx: { r: 1, dE: 2, dP: 2 }, tag: 'FR',
+      pays: '🇫🇷 La France rouvre ses commerces le 28 novembre 2020 ; bars et restaurants restent fermés jusqu’en mai 2021.',
+      r: function (s) { return s.ch.D10 === 'U' ? [
+        'Devant les magasins, les files s’allongent. Bars et restaurants baissent le rideau.',
+        'Les restaurateurs regardent la vitrine d’en face, éclairée pour Noël.'] : [
+        'À Dijon, un libraire remonte son rideau en pleurant devant une file qui fait le tour du pâté de maisons.',
+        'Les restaurateurs, eux, regardent la vitrine d’en face s’éclairer.']; } },
+    R: { lb: 'Tout fermé jusqu’en janvier', tp: 'Tu peux tout garder fermé pour éviter une troisième vague. Noël se fera à distance.',
+      mes: 'la fermeture des commerces', fx: { r: 2, dP: -3 }, tag: 'DE',
+      pays: '🇩🇪 Le 16 décembre 2020, l’Allemagne ferme ses commerces non essentiels pour les fêtes.',
+      r: function () { return [
+        'À Brest, un grand-père souffle les bougies de ses petits-enfants à travers une vitre.',
+        'Les commerçants perdent leur meilleur mois. Mais janvier commencera plus calme.']; } },
+    U: { lb: 'Sauver Noël', tp: function (s) { return s.ch.D10 === 'U' ? 'Tu peux tout laisser ouvert, sans contrainte, et encourager les grands repas de famille.' : 'Tu peux tout rouvrir, restaurants compris, et autoriser les grands repas de famille.'; },
+      fx: { r: 0, dE: 3, dP: 4, dV: 8 }, tag: 'GB',
+      pays: '🇬🇧 Fin novembre 2020, le Royaume-Uni promet des « bulles de Noël », annulées le 19 décembre à Londres et dans le Sud-Est, réduites à un seul jour ailleurs en Angleterre.',
+      r: function () { return [
+        'Dans le Cantal, toute une famille entoure la grand-mère, pour la première fois depuis un an.',
+        'Hélène Carvin regarde le calendrier de janvier et ne dit rien.']; } }
+  } });
+
+QQ.D.push({ id: 'D12', mois: 'Décembre 2020', titre: 'Les vaccins', img: 'I12', lieu: 'Une maison de retraite de Sevran', who: 'sante',
+  t: function (s) { return [
+    'En moins d’un an, le miracle : des vaccins. Les premières doses, gardées à moins quatre-vingts degrés, quittent la Belgique en camions sous escorte.',
+    'Mais les doses sont rares, et un Français sur deux refuse de se faire vacciner. Hélène Carvin a les yeux brillants. « Ce que nous faisons maintenant décidera de 2021. »']; },
+  hist: 'L', france: 'Vaccination lancée le 27 décembre 2020, d’abord dans les maisons de retraite, avec consentement préalable.',
+  o: {
+    L: { lb: 'Les plus fragiles d’abord', tp: 'Tu peux commencer par les maisons de retraite, avec consentement, pour rassurer. Ce sera lent.',
+      fx: { vax: 1, dS: 2 }, set: { vaxR: 0.85 }, tag: 'FR',
+      pays: '🇫🇷 La France commence le 27 décembre 2020 par les maisons de retraite ; une semaine après, à peine cinq cents vaccinés.',
+      r: function () { return [
+        'Le 27 décembre, à Sevran, Mauricette, soixante-dix-huit ans, est la première Française vaccinée. Elle rit sous son masque.',
+        'Une semaine plus tard : quelques centaines de vaccinés. L’Allemagne en est à deux cent mille.']; } },
+    R: { lb: 'Une dose pour le plus grand nombre', tp: 'Tu peux espacer les doses de trois mois pour en vacciner plus, sans preuve que ça marche.',
+      fx: { vax: 3, dP: -1 }, set: { vaxR: 1.1 }, tag: 'GB',
+      pays: '🇬🇧 Premier pays occidental à vacciner, le 8 décembre 2020, le Royaume-Uni espace ensuite les doses jusqu’à douze semaines.',
+      r: function () { return [
+        'À la télévision, les médecins se divisent. Le fabricant n’a pas testé cet écart.',
+        'Mais en quinze jours, un million de Français ont reçu une dose.']; } },
+    U: { lb: 'Vacciner à toute vitesse', tp: 'Tu peux vacciner jour et nuit, doses payées au prix fort, contre des données sur les vaccinés.',
+      fx: { vax: 4, dette: 3, dP: -1 }, set: { vaxR: 1.25 }, tag: 'IL',
+      pays: '🇮🇱 Dès le 20 décembre 2020, Israël vaccine à un rythme record, payant ses doses plus cher et partageant ses données.',
+      r: function () { return [
+        'Le Stade de France vaccine jour et nuit. Les files s’étirent sous la neige fondue.',
+        'Une association dénonce « un pacte avec un laboratoire privé ». La vaccination, elle, avance.']; } }
+  },
+  fait: 'Le 27 décembre 2020, à Sevran, Mauricette, 78 ans, est la première vaccinée contre le Covid-19 en France.' });
+
+/* ===================== ACTE II — 2021 : GOUVERNER UN PAYS DIVISÉ ===================== */
+
+QQ.D.push({ id: 'D13', mois: 'Janvier 2021', titre: 'Le variant anglais', img: 'I13', lieu: 'L’Élysée, visioconférence européenne', who: 'sante',
+  t: function (s) { return [
+    'Un variant anglais, bien plus contagieux, fait déjà un test positif sur dix. À Londres, des lits s’alignent dans les couloirs des hôpitaux.',
+    'Les doses européennes tardent. Sur ton écran, le Premier ministre hongrois annonce qu’il achète russe et chinois. Hélène Carvin se penche : « Il faut gagner du temps. »']; },
+  hist: 'L', france: 'Couvre-feu national à 18 heures à partir du 16 janvier 2021, sans reconfinement.',
+  o: {
+    L: { lb: 'Couvre-feu à 18 heures', tp: 'Tu peux imposer un couvre-feu à dix-huit heures partout, sans fermer écoles ni commerces.',
+      mes: 'le couvre-feu à 18 heures', fx: { r: 1, dP: -1 }, tag: 'FR',
+      pays: '🇫🇷 La France impose un couvre-feu national à 18 heures le 16 janvier 2021.',
+      r: function () { return [
+        'À dix-sept heures cinquante, les rideaux de fer claquent à Lille ; les caissières courent au métro.',
+        'Le virus ralentit sans reculer. Le pays vit à l’heure des poules.']; } },
+    R: { lb: 'Reconfiner tout de suite', tp: 'Tu peux reconfiner sans attendre, écoles fermées, avant que le variant déborde les hôpitaux.',
+      mes: 'le confinement', fx: { r: 3 }, set: { nconf: function (s) { return s.nconf + 1; } }, tag: 'GB',
+      pays: '🏴 L’Angleterre entre dans son troisième confinement le 6 janvier 2021, écoles fermées.',
+      r: function (s) { return [
+        s.nconf >= 3 ? '« Encore ? » titrent tous les journaux. C’est ton troisième confinement.' : '« Encore ? » titrent tous les journaux.',
+        'Les parents jonglent entre cours en ligne et télétravail. Les hôpitaux respirent.']; } },
+    U: { lb: 'Acheter des vaccins ailleurs', tp: 'Tu peux acheter seul des vaccins russes et chinois non validés. Des doses, et l’Europe furieuse.',
+      fx: { vax: 3, dP: -2, dette: 2 }, set: { vaxR: function (s) { return s.vaxR + 0.15; } }, tag: 'HU',
+      pays: '🇭🇺 La Hongrie autorise en janvier 2021, première dans l’Union, le russe Spoutnik V puis le chinois Sinopharm.',
+      r: function () { return [
+        'Un cargo dépose à Roissy deux millions de doses russes. La Commission européenne appelle, glaciale.',
+        'Une partie du pays refuse ce vaccin « pas comme les autres ». L’autre fait la queue.']; } }
+  },
+  fait: 'Le variant Alpha, identifié en Angleterre à l’automne 2020, était environ 50 % plus contagieux.' });
+
+QQ.D.push({ id: 'D14', mois: 'Février 2021', titre: 'Les écoles', img: 'I14', lieu: 'Une école primaire de Roubaix', who: 'ines',
+  t: function (s) { return [
+    s.ch.D13 === 'R' ? 'Les écoles sont fermées depuis janvier. Dans une classe vide de Roubaix, la maîtresse te dit que trois de ses élèves n’ont pas d’ordinateur.'
+      : 'Dans une école de Roubaix, les enfants portent des masques trop grands. Une maîtresse te dit que trois de ses élèves n’ont pas d’ordinateur à la maison.',
+    'Inès Morel te montre son téléphone : l’Allemagne a fermé ses écoles en décembre. « Les parents te supplient de ne pas l’imiter. Les enseignants, de les protéger. »']; },
+  hist: 'L', france: 'Écoles maintenues ouvertes ; la France est l’un des pays d’Europe où elles ont été le moins fermées.',
+  o: {
+    L: { lb: function (s) { return s.ch.D13 === 'R' ? 'Rouvrir les écoles' : 'Garder les écoles ouvertes'; },
+      tp: function (s) { return s.ch.D13 === 'R' ? 'Tu peux rouvrir les écoles dès lundi, puis fermer seulement les classes touchées.' : 'Tu peux garder les écoles ouvertes coûte que coûte, en fermant les classes touchées.'; },
+      fx: { dV: 3, dP: 1, dE: 1 }, tag: 'FR',
+      pays: '🇫🇷 Selon l’UNESCO, la France est l’un des pays d’Europe qui ont le moins fermé leurs écoles.',
+      r: function () { return [
+        'Chaque jour, des dizaines de classes ferment une semaine, puis rouvrent.',
+        'Une maman de Roubaix t’écrit : « Merci pour mon fils. Il apprend à lire. »']; } },
+    R: { lb: function (s) { return s.ch.D13 === 'R' ? 'Les garder fermées' : 'Fermer les écoles'; },
+      tp: function (s) { return s.ch.D13 === 'R' ? 'Tu peux garder les écoles fermées, même si les enfants pauvres décrochent des cours à distance.' : 'Tu peux fermer les écoles et passer à distance, quitte à voir décrocher les plus pauvres.'; },
+      fx: { dV: -6, dE: -2, dP: -3, fat: 4 }, tag: 'DE',
+      pays: '🇩🇪 L’Allemagne ferme la plupart de ses écoles de mi-décembre 2020 à fin février 2021.',
+      r: function () { return [
+        'Les plateformes en ligne s’effondrent dès le premier matin. À Roubaix, trois enfants suivent la classe sur un seul téléphone.',
+        'Le virus baisse un peu. Le décrochage, personne ne le mesure.']; } },
+    U: { lb: 'Des autotests à l’école', tp: 'Tu peux ouvrir les écoles en testant les élèves deux fois par semaine. Des millions de tests.',
+      fx: { dV: -3, dette: 2 }, tag: 'AT',
+      pays: '🇦🇹 L’Autriche rouvre ses écoles en février 2021 avec des autotests obligatoires deux fois par semaine.',
+      r: function () { return [
+        'Le lundi matin, des enfants de huit ans s’enfoncent un coton-tige dans le nez en grimaçant.',
+        'Certains parents refusent, la plupart jouent le jeu. Les classes restent ouvertes.']; } }
+  } });
+
+QQ.D.push({ id: 'D15', mois: 'Mars 2021', titre: 'AstraZeneca', img: 'I15', lieu: 'L’Élysée, tard le soir', who: 'sante',
+  t: function (s) { return [
+    'Des vaccinés d’AstraZeneca ont fait des caillots rares, parfois mortels. Le Danemark suspend ce vaccin ; l’Allemagne et l’Italie hésitent.',
+    'Hélène Carvin, les traits tirés : « Un cas sur cent mille. Le virus, lui, tue un malade âgé sur dix. Mais si les gens ont peur, ils ne viendront plus. »',
+    'Un million de doses dorment dans les frigos.']; },
+  hist: 'L', france: 'Suspension le 15 mars 2021, reprise le 19 mars pour les plus de 55 ans, après l’avis de l’agence européenne.',
+  o: {
+    L: { lb: 'Suspendre quelques jours', tp: 'Tu peux suspendre ce vaccin le temps que l’Europe tranche, au risque d’affoler tout le monde.',
+      fx: { dP: -1 }, set: { vaxR: function (s) { return s.vaxR - 0.08; } }, tag: 'FR',
+      pays: '🇫🇷 La France, 🇩🇪 l’Allemagne et 🇮🇹 l’Italie suspendent AstraZeneca le 15 mars 2021 ; la France reprend le 19.',
+      r: function () { return [
+        'Quatre jours plus tard, l’agence européenne juge le vaccin sûr. Tu le reprends, après cinquante-cinq ans.',
+        'Le mal est fait : dans les centres, on demande « autre chose qu’AstraZeneca ».']; } },
+    R: { lb: 'Continuer', tp: 'Tu peux continuer : le virus tue bien plus que le vaccin. Au moindre drame, on t’accusera.',
+      fx: { dP: -2, vax: 2 }, set: { vaxR: function (s) { return s.vaxR + 0.05; } }, tag: 'GB',
+      pays: '🇬🇧 Le Royaume-Uni continue AstraZeneca, puis recommande un autre vaccin aux moins de trente ans en avril 2021.',
+      r: function () { return [
+        'Tu te fais vacciner à AstraZeneca en direct, manche relevée. Les centres restent pleins.',
+        'Une semaine après, une jeune Nantaise meurt d’une thrombose. Sa famille t’accuse à la télévision.']; } },
+    U: { lb: 'L’abandonner', tp: 'Tu peux retirer AstraZeneca et attendre d’autres vaccins. Tu rassures, mais tu perds des semaines.',
+      fx: { dP: 2 }, set: { vaxR: function (s) { return s.vaxR - 0.18; } }, tag: 'DK',
+      pays: '🇩🇰 Le Danemark suspend AstraZeneca le 11 mars 2021, puis l’abandonne le 14 avril.',
+      r: function () { return [
+        'Les doses d’AstraZeneca partent vers d’autres pays. Les sceptiques saluent ta prudence.',
+        'Hélène Carvin calcule à voix haute les semaines perdues, puis se tait.']; } }
+  },
+  fait: 'Le 18 mars 2021, l’agence européenne a jugé que les bénéfices d’AstraZeneca l’emportaient sur ses risques.' });
+
+QQ.D.push({ id: 'D16', mois: 'Avril 2021', titre: 'La troisième vague', img: 'I16', lieu: 'Hôpital Bichat, Paris, service de réanimation', who: 'sante',
+  t: function (s) { return [
+    'En blouse et charlotte, tu traverses la réanimation. Des intubés sur le ventre, quarante, cinquante ans : plus jeunes qu’en 2020. Le chef de service, sans lever les yeux : « On va devoir trier. »',
+    (s.nconf >= 2 ? 'Le pays a déjà connu ' + s.nconf + ' confinements. ' : '') + 'Message de Paul Esteban : « Les terrasses doivent rouvrir en mai, sinon nous perdons la saison. »']; },
+  hist: 'L', france: 'Troisième confinement national à partir du 3 avril 2021 ; écoles rouvertes le 26 avril, collèges et lycées le 3 mai.',
+  o: {
+    L: { lb: 'Confiner le pays', tp: 'Tu peux confiner tout le pays un mois, écoles comprises, pour casser la vague.',
+      mes: 'le confinement', fx: { r: 3 }, set: { nconf: function (s) { return s.nconf + 1; } }, tag: 'FR',
+      pays: '🇫🇷 La France se reconfine le 3 avril 2021 ; les écoles rouvrent le 26 avril, collèges et lycées le 3 mai.',
+      r: function (s) { return [
+        s.nconf >= 4 ? 'C’est ton ' + s.nconf + 'e confinement. « Jamais deux sans quatre », lit-on en ligne. Personne ne rit.' : 'Tu l’annonces un mercredi soir, la voix grave. Le pays encaisse, trop fatigué pour la colère.',
+        'Trois semaines plus tard, les admissions en réanimation baissent.']; } },
+    R: { lb: 'Un frein automatique', tp: 'Tu peux fermer d’office chaque département au-delà d’un seuil d’alerte, et laisser les autres ouverts.',
+      mes: 'le frein d’urgence par département', fx: { r: 2, dP: -1 }, tag: 'DE',
+      pays: '🇩🇪 L’Allemagne adopte le 23 avril 2021 un « frein d’urgence » : fermetures automatiques au-delà d’un seuil.',
+      r: function () { return [
+        'Chaque vendredi tombe une liste de départements. L’Aisne ferme, la Marne non, à dix kilomètres.',
+        'Les maires dénoncent une loterie. La vague s’essouffle lentement.']; } },
+    U: { lb: 'Vacciner, ne rien fermer', tp: 'Tu peux ne rien fermer et vacciner tous les adultes, en pariant sur la vitesse des doses.',
+      fx: { r: 0, vax: 3, dP: 2 }, set: { vaxR: function (s) { return s.vaxR + 0.1; } }, tag: 'US',
+      pays: '🇺🇸 Les États-Unis ouvrent la vaccination à tous les adultes le 19 avril 2021, sans confinement national.',
+      r: function (s) { return s.vax > 22 ? [
+        'Les vaccinodromes tournent jour et nuit. Les anciens, protégés, ne remplissent plus les réanimations.',
+        'Le chef de service de Bichat t’écrit : « Ça tient. De justesse. »'] : [
+        'Les doses manquent. Les réanimations se remplissent de quinquagénaires non vaccinés.',
+        'Le chef de service de Bichat ne répond plus à tes messages.']; } }
+  } });
+
+QQ.D.push({ id: 'D17', mois: 'Mai 2021', titre: 'Les terrasses', img: 'I17', lieu: 'Une terrasse de Bordeaux, un matin de mai', who: 'ines',
+  t: function (s) { return [
+    'Le printemps est là ; un adulte sur quatre a reçu une dose. À Bordeaux, les tables attendent sur les trottoirs, chaises empilées, ton feu vert.',
+    'Tu bois un café debout au comptoir d’un bistrot fermé. En sortant, Inès Morel lance : « Et si on rouvrait d’abord aux vaccinés ou testés ? »']; },
+  hist: 'L', france: 'Réouverture des terrasses le 19 mai 2021, puis levée du couvre-feu le 20 juin.',
+  o: {
+    L: { lb: 'Rouvrir par étapes', tp: 'Tu peux rouvrir par étapes : terrasses en mai, salles en juin, couvre-feu levé ensuite.',
+      mes: 'les jauges et le couvre-feu repoussé', fx: { r: 1, dP: 4, dE: 2 }, tag: 'FR',
+      pays: '🇫🇷 La France rouvre les terrasses le 19 mai 2021, les salles le 9 juin ; couvre-feu levé le 20.',
+      r: function () { return [
+        'Le 19 mai, à Bordeaux, un patron sert le premier café en terrasse depuis sept mois. Il pleut. Personne ne rentre.',
+        'Le pays sourit, prudemment, entre deux averses.']; } },
+    R: { lb: 'Tout rouvrir d’un coup', tp: 'Tu peux tout rouvrir le même jour, couvre-feu et jauges compris. Fête totale, risque total.',
+      fx: { r: 0, dP: 5, dE: 3, dV: 5 }, tag: 'US',
+      pays: '🇺🇸 Le 10 mars 2021, le Texas lève l’obligation du masque et laisse tous les commerces ouvrir à pleine capacité.',
+      r: function () { return [
+        'Bordeaux déborde jusqu’à deux heures du matin. Des inconnus s’embrassent sur les quais.',
+        'Hélène Carvin t’envoie, sans un mot, la carte des variants qui montent en Inde.']; } },
+    U: { lb: 'Rouvrir pour les vaccinés', tp: 'Tu peux rouvrir aux seuls vaccinés ou testés. Certains crieront à la discrimination.',
+      mes: 'les jauges et le pass', fx: { r: 1, dP: -2, dE: 2, vax: 2 }, set: { pass: 'sanitaire', vaxR: function (s) { return s.vaxR + 0.1; } }, tag: 'IL',
+      pays: '🇮🇱 Israël crée un « pass vert » en février 2021, 🇩🇰 le Danemark son « coronapas » en avril.',
+      r: function () { return [
+        'Un code QR suffit pour dîner. Deux millions de rendez-vous de vaccination en une semaine.',
+        'Samedi, des milliers de manifestants défilent à Paris : « Liberté ».']; } }
+  } });
+
+QQ.D.push({ id: 'D18', mois: 'Juin 2021', titre: 'Les adolescents', img: 'I18', lieu: 'Un lycée de Clermont-Ferrand, cour de récréation', who: 'sante',
+  t: function (s) { return [
+    'Les adultes se vaccinent en masse. Restent les adolescents, rarement malades mais contagieux, à la maison comme en classe.',
+    'Hélène Carvin hésite, ce qui ne lui ressemble pas. « Pour eux, le bénéfice est faible. Pour les autres, il est réel. » Au G7, on te presse de donner des doses aux pays pauvres, où même les soignants attendent leur dose.']; },
+  hist: 'L', france: 'Vaccination ouverte aux 12-17 ans le 15 juin 2021.',
+  o: {
+    L: { lb: 'Vacciner dès 12 ans', tp: 'Tu peux vacciner tous les adolescents dès douze ans, avec l’accord des parents.',
+      fx: { vax: 3, dV: -2 }, tag: 'FR',
+      pays: '🇫🇷 La France ouvre la vaccination aux 12-17 ans le 15 juin 2021.',
+      r: function () { return [
+        'Une adolescente filme sa piqûre pour ses abonnés. Sa sœur pleure de peur, agrippée à leur mère.',
+        'À la radio, un médecin rappelle que les enfants ne sont pas des boucliers.']; } },
+    R: { lb: 'Seulement les ados fragiles', tp: 'Tu peux réserver le vaccin aux adolescents fragiles ; les autres attendront l’automne.',
+      fx: { vax: 1 }, tag: 'DE',
+      pays: '🇩🇪 L’Allemagne recommande d’abord, le 10 juin 2021, de vacciner seulement les adolescents à risque.',
+      r: function () { return [
+        'Les pédiatres approuvent. Les lycéens regardent leurs cousins vaccinés partir en voyage.',
+        'Le virus circule, discret, dans les cours de récréation.']; } },
+    U: { lb: 'Donner des doses au monde', tp: 'Tu peux donner des millions de doses aux pays pauvres avant tes adolescents. Beaucoup ne comprendront pas.',
+      fx: { dP: -1, dS: 1 }, tag: 'GB',
+      pays: '🇬🇧 Au G7 de juin 2021, le Royaume-Uni promet cent millions de doses ; ses 12-15 ans en bonne santé attendront septembre.',
+      r: function () { return [
+        'À Dakar, une infirmière sénégalaise est vaccinée devant les caméras du monde.',
+        'Chez nous, un éditorialiste demande si tu es « Président des Français ou du monde ».']; } }
+  },
+  fait: 'Le couvre-feu, instauré en octobre 2020, a été levé en France le 20 juin 2021.' });
+
+QQ.D.push({ id: 'D19', mois: 'Juillet 2021', titre: 'Le variant Delta', img: 'I19', lieu: 'L’Élysée, enregistrement d’une allocution', who: 'sante',
+  t: function (s) { return [
+    'Delta, venu d’Inde, double les contaminations en une semaine. ' + (s.vax >= 45 ? 'Quatre Français sur dix' : s.vax >= 30 ? 'Plus de la moitié des Français' : 'Sept Français sur dix') + ' n’ont reçu aucune dose.',
+    s.pass ? 'Hélène Carvin veut étendre ton pass aux trains, aux hôpitaux, aux centres commerciaux. « Et obliger les soignants à se vacciner. »'
+      : 'Hélène Carvin propose un pass sanitaire pour les cafés, les trains, les hôpitaux. « Et obliger les soignants à se vacciner. »',
+    'Inès Morel prévient : « Fais ça, et tu auras la rue tous les samedis de l’été. »']; },
+  hist: 'L', france: 'Annonce le 12 juillet 2021 de l’extension du pass sanitaire et de l’obligation vaccinale des soignants.',
+  o: {
+    L: { lb: function (s) { return s.pass ? 'Étendre le pass sanitaire' : 'Créer un pass sanitaire'; }, tp: function (s) { return (s.pass ? 'Tu peux exiger le pass partout' : 'Tu peux créer un pass sanitaire, exigé partout') + ' : cafés, trains, hôpitaux. Et imposer le vaccin aux soignants.'; },
+      fx: { vax: 7, dP: -3, dV: -4, dE: 1 }, set: { pass: 'sanitaire', vaxR: function (s) { return s.vaxR + 0.2; } }, tag: 'FR',
+      pays: '🇫🇷 La France annonce le 12 juillet 2021 l’extension du pass sanitaire et la vaccination obligatoire des soignants.',
+      r: function () { return [
+        'Dans la soirée qui suit ton allocution, près d’un million de Français prennent rendez-vous. Le site tombe en panne.',
+        'Le samedi suivant, cent mille manifestants défilent contre le pass.']; } },
+    R: { lb: 'Lever toutes les restrictions', tp: 'Tu peux lever toutes les règles et compter sur les vaccinés. C’est un pari.',
+      fx: { r: 0, dP: 4, dE: 2, dV: 7 }, set: { pass: '' }, tag: 'GB',
+      pays: '🏴 L’Angleterre lève presque toutes ses restrictions légales le 19 juillet 2021, le « Freedom Day ».',
+      r: function () { return [
+        'Plus de masque ni de pass. À minuit, la file des discothèques fait le tour du pâté de maisons.',
+        'Hélène Carvin a réglé une alerte : les admissions à l’hôpital, chaque matin à sept heures.']; } },
+    U: { lb: 'Convaincre sans contraindre', tp: 'Tu peux tout miser sur la persuasion : bus dans les villages, vaccination à domicile, loterie.',
+      fx: { vax: 3, dP: 1, dette: 1 }, set: { vaxR: function (s) { return s.vaxR + 0.05; } }, tag: 'US',
+      pays: '🇺🇸 L’Ohio lance en mai 2021 « Vax-a-Million », une loterie à un million de dollars pour les vaccinés.',
+      r: function () { return [
+        'Dans la Creuse, un agriculteur de soixante-dix ans se fait piquer dans un bus, pour gagner un voyage.',
+        'Les rendez-vous augmentent un peu. Les sceptiques rient de la loterie.']; } }
+  },
+  fait: 'Le soir du 12 juillet 2021, plus de 900 000 Français ont pris rendez-vous pour un vaccin.' });
+
+QQ.D.push({ id: 'D20', mois: 'Août 2021', titre: 'Les Antilles', img: 'I20', lieu: 'Fort-de-France, CHU de Martinique', who: 'sante',
+  t: function (s) { return [
+    'Delta frappe la Martinique et la Guadeloupe, vaccinées à moins de vingt pour cent. Le CHU de Fort-de-France dresse des tentes sur son parking ; des soignants épuisés refusent le vaccin.',
+    'Leur méfiance envers l’État a une histoire : pendant vingt ans, le chlordécone a empoisonné les sols avec l’accord des autorités.',
+    'Hélène Carvin rentre, les traits creusés : « Ils ont besoin de bras. Et de respect. »']; },
+  hist: 'L', france: 'Confinement de la Martinique le 31 juillet 2021, puis de la Guadeloupe en août, et envoi de renforts soignants.',
+  o: {
+    L: { lb: 'Renforts et confinement', tp: 'Tu peux envoyer des centaines de soignants et confiner les deux îles quelques semaines.',
+      fx: { dS: 2, dP: -1, hop: 1 }, tag: 'FR',
+      pays: '🇫🇷 La France confine la Martinique le 31 juillet 2021, puis la Guadeloupe en août, et y envoie des centaines de soignants.',
+      r: function () { return [
+        'Un avion militaire emporte deux cents infirmiers volontaires. Une réanimatrice de Lyon soigne les grands-parents d’un collègue.',
+        'Plages fermées, rues vides. En septembre, la vague recule.']; } },
+    R: { lb: 'Un délai pour les soignants', tp: 'Tu peux envoyer des renforts et accorder un délai aux soignants non vaccinés, quitte à faire une exception.',
+      fx: { dS: 1, dP: 1 }, set: { delaiAntilles: true }, tag: 'FR',
+      pays: '🇫🇷 La France accordera aux Antilles, en décembre 2021, un report de l’obligation vaccinale des soignants.',
+      r: function () { return [
+        'Les syndicats antillais saluent un geste « enfin respectueux ». Dans l’Hexagone, des soignants crient à l’injustice.',
+        'Sur les îles, la colère retombe d’un cran.']; } },
+    U: { lb: 'La même règle pour tous', tp: 'Tu peux imposer le vaccin aux soignants partout, sans exception. Les îles risquent de s’embraser.',
+      fx: { dS: 1, dP: -1 }, set: { obligAntilles: true }, tag: 'FR',
+      pays: '🇫🇷 La France suspend en septembre 2021 ses soignants non vaccinés, Antilles comprises ; la Guadeloupe s’embrase en novembre.',
+      r: function () { return [
+        '« La République est une et indivisible. » Ta phrase est applaudie à Paris.',
+        'À Pointe-à-Pitre, des soignants suspendus lèvent le poing devant le CHU. « Ça va exploser », prévient un syndicaliste.']; } }
+  },
+  fait: 'Le chlordécone, pesticide des bananeraies jusqu’en 1993, a contaminé durablement les sols : plus de 90 % des adultes antillais en portent des traces.' });
+
+QQ.D.push({ id: 'D21', mois: 'Septembre 2021', titre: 'La rentrée', img: 'I21', lieu: 'Un centre de vaccination de Rennes', who: 'sante',
+  t: function (s) { return [
+    'Rentrée. Israël l’a montré : la protection du vaccin s’use après six mois, surtout chez les âgés. Une troisième dose la relance.',
+    'Hélène Carvin a trois projets et un seul budget. « Les rappels pour les anciens, des purificateurs dans les classes, ou des tests à l’école chaque semaine. Je ne pourrai pas tout faire bien. »']; },
+  hist: 'L', france: 'Rappel ouvert aux plus de 65 ans et aux fragiles à partir du 1er septembre 2021.',
+  o: {
+    L: { lb: 'Rappel pour les anciens', tp: 'Tu peux lancer la troisième dose pour les plus de soixante-cinq ans et les malades.',
+      fx: { vax: 3, dS: 2 }, tag: 'IL',
+      pays: '🇮🇱 Israël ouvre le rappel aux plus de 60 ans le 30 juillet 2021, parmi les tout premiers ; 🇫🇷 la France suit le 1er septembre.',
+      r: function () { return [
+        'Les retraités reviennent en habitués, carnet de vaccination à la main.',
+        'En maison de retraite, les infirmières font la tournée des chambres avec un petit chariot.']; } },
+    R: { lb: 'Aérer les classes', tp: 'Tu peux équiper les écoles de capteurs de CO₂ et de purificateurs. Durable, cher et lent.',
+      fx: { dV: -4, dette: 2, hop: 0 }, tag: 'DE',
+      pays: '🇩🇪 L’Allemagne consacre 500 millions d’euros à la ventilation des bâtiments publics, écoles comprises, en 2020-2021.',
+      r: function () { return [
+        'À Rennes, un boîtier passe au rouge après vingt minutes. La maîtresse ouvre ; les enfants enfilent leur blouson.',
+        'Les livraisons prendront des mois. L’air des écoles s’améliore.']; } },
+    U: { lb: 'Tester à l’école', tp: 'Tu peux tester chaque semaine les élèves volontaires pour repérer les foyers tôt.',
+      fx: { dV: -3, dette: 2, dP: -1 }, tag: 'AT',
+      pays: '🇦🇹 L’Autriche teste ses élèves plusieurs fois par semaine toute l’année scolaire 2021-2022.',
+      r: function () { return [
+        'Chaque lundi, des tables pliantes envahissent les préaux. Des parents refusent, d’autres veulent tester aussi les enseignants.',
+        'Des foyers sont repérés à temps. Trop d’enfants échappent au dépistage.']; } }
+  } });
+
+QQ.D.push({ id: 'D22', mois: 'Octobre 2021', titre: 'Qui paie les tests ?', img: 'I22', lieu: 'Une pharmacie de Toulouse', who: 'eco',
+  t: function (s) { return [
+    'Devant une pharmacie de Toulouse, la queue déborde sur le trottoir. ' + (s.pass ? 'Des non-vaccinés se font tester tous les deux jours pour garder leur pass, aux frais de l’État.' : 'On se fait tester avant chaque dîner, chaque voyage, aux frais de l’État.'),
+    'Paul Esteban a fait ses comptes : « Plus d’un milliard par mois. On paie pour que certains évitent le vaccin. » Inès Morel : « Si on fait payer, on punit les pauvres. »']; },
+  hist: 'L', france: 'Fin de la gratuité des tests « de confort » pour les adultes non vaccinés, le 15 octobre 2021.',
+  o: {
+    L: { lb: 'Faire payer les tests de confort', tp: 'Tu peux faire payer les tests de confort aux non-vaccinés ; malades et contacts restent gratuits.',
+      fx: { dE: 2, dette: -2, vax: 2, dP: -2 }, tag: 'FR',
+      pays: '🇫🇷 La France rend payants les tests de confort des adultes non vaccinés le 15 octobre 2021.',
+      r: function () { return [
+        'Le 15 octobre, les files fondent devant les pharmacies et s’allongent devant les centres de vaccination.',
+        'Une étudiante calcule : cent vingt euros de tests par mois. Elle prend rendez-vous.']; } },
+    R: { lb: 'Garder la gratuité', tp: 'Tu peux garder les tests gratuits pour tous : cher, mais chacun se teste sans y penser.',
+      fx: { dette: 3, dP: 1, dV: -2 }, tag: 'GB',
+      pays: '🏴 L’Angleterre distribue des autotests gratuits à tous jusqu’au 1er avril 2022.',
+      r: function () { return [
+        'Les pharmacies testent à la chaîne. On repère les foyers tôt.',
+        'Paul Esteban t’envoie, pour rire, une facture imaginaire. Pas tout à fait imaginaire.']; } },
+    U: { lb: 'Le pass au travail', tp: 'Tu peux exiger le pass sanitaire pour aller travailler. Une contrainte jamais vue en Europe.',
+      fx: { vax: 5, dP: -4, dE: -1 }, set: { pass: 'sanitaire' }, tag: 'IT',
+      pays: '🇮🇹 L’Italie exige le pass de tous les travailleurs dès le 15 octobre 2021, une première en Europe.',
+      r: function () { return [
+        'Le 15 octobre, les dockers du Havre bloquent le port, des routiers barrent les routes.',
+        'Mais en trois semaines, un demi-million d’hésitants se font vacciner.']; } }
+  } });
+
+QQ.D.push({ id: 'D23', mois: 'Novembre 2021', titre: 'La cinquième vague', img: 'I23', lieu: 'L’Élysée, conseil de défense', who: 'sante',
+  t: function (s) { return [
+    'Une cinquième vague monte, portée par le froid et l’usure des vaccins. Les non-vaccinés remplissent les réanimations.',
+    'L’Autriche vient de les confiner : ils ne sortent plus que pour travailler ou faire leurs courses. L’Allemagne leur ferme les restaurants. Hélène Carvin pose deux journaux devant toi. « Et nous ? »']; },
+  hist: 'L', france: 'Rappel annoncé le 25 novembre 2021 et ouvert à tous les adultes le 27 ; il devient peu à peu nécessaire pour garder son pass.',
+  o: {
+    L: { lb: 'Le rappel pour tous', tp: function (s) { return s.pass ? 'Tu peux ouvrir le rappel à tous les adultes ; sans lui, le pass expire.' : 'Tu peux ouvrir le rappel à tous les adultes, et faire campagne pour qu’ils le fassent.'; },
+      fx: { vax: 4, dP: -2 }, tag: 'FR',
+      pays: '🇫🇷 La France ouvre le rappel à tous les adultes le 27 novembre 2021 ; il devient peu à peu nécessaire pour garder son pass.',
+      r: function () { return [
+        'Les centres de vaccination rouvrent dans les salles des fêtes. On y râle, mais on revient.',
+        'Six millions de rappels en un mois. La vague ralentit.']; } },
+    R: { lb: 'Confiner les non-vaccinés', tp: 'Tu peux confiner les seuls non-vaccinés. Une partie du pays le vivra comme une persécution.',
+      fx: { vax: 5, dV: -4, dP: -6, fat: 5 }, tag: 'AT',
+      pays: '🇦🇹 L’Autriche confine ses non-vaccinés le 15 novembre 2021, puis tout le pays le 22.',
+      r: function (s) { return [
+        s.pass ? 'Des policiers contrôlent les pass à la sortie des métros. Une infirmière filme son contrôle et crie à l’apartheid : des millions de vues.' : 'Des centres de vaccination rouvrent dans les gymnases. Les files s’allongent sous la pluie de novembre.',
+        'Les rendez-vous de vaccination doublent.' + (s.pass ? ' Les manifestations aussi.' : '')]; } },
+    U: { lb: 'Réserver aux vaccinés', tp: 'Tu peux réserver bars, restaurants et spectacles aux vaccinés et guéris. Fini, le test négatif.',
+      fx: { vax: 3, dV: -2, dP: -3, dE: -1 }, tag: 'DE',
+      pays: '🇩🇪 L’Allemagne réserve dès le 2 décembre 2021 restaurants, loisirs et commerces non essentiels aux vaccinés et guéris.',
+      r: function () { return [
+        'Les restaurants perdent un tiers de leurs clients. Les patrons t’en veulent ; les vaccinés dînent tranquilles.',
+        'Hélène Carvin regarde les rendez-vous grimper : « C’est brutal. On verra si ça suffit. »']; } }
+  } });
+
+QQ.D.push({ id: 'D24', mois: 'Décembre 2021', titre: 'Omicron', img: 'I24', lieu: 'L’Élysée, le sapin dans le hall', who: 'sante',
+  t: function (s) { return [
+    'Omicron, venu d’Afrique australe, se transmet comme aucun variant avant lui. Les vaccins protègent mal de l’infection, mieux des formes graves. Trois cent mille contaminations par jour.',
+    'Le sapin de l’Élysée scintille dans le hall. « Deuxième Noël gâché », soupire Inès Morel. Hélène Carvin : « En janvier, la moitié des soignants seront malades. »']; },
+  hist: 'L', france: 'Annoncé le 27 décembre 2021 : pas de couvre-feu au réveillon, jauges pour les grands rassemblements, et dès le 3 janvier trois jours de télétravail par semaine quand c’est possible.',
+  o: {
+    L: { lb: 'Laisser fêter, avec des jauges', tp: 'Tu peux laisser fêter Noël, mais limiter les grands rassemblements et imposer le télétravail.',
+      mes: 'les jauges et le télétravail', fx: { r: 1, dP: 1 }, tag: 'FR',
+      pays: '🇫🇷 La France maintient les fêtes, avec des jauges et trois jours de télétravail par semaine.',
+      r: function () { return [
+        'Les familles se retrouvent, autotest sur la table. Le 31, pas de feux d’artifice, mais les dîners ont lieu.',
+        'En janvier, les classes se vident : élèves et enseignants positifs, par milliers.']; } },
+    R: { lb: 'Confiner pour les fêtes', tp: 'Tu peux confiner pendant les fêtes pour sauver les hôpitaux, au risque d’une colère immense.',
+      mes: 'le confinement des fêtes', fx: { r: 3, dP: -3 }, set: { nconf: function (s) { return s.nconf + 1; } }, tag: 'NL',
+      pays: '🇳🇱 Les Pays-Bas se confinent le 19 décembre 2021, pour toutes les fêtes.',
+      r: function (s) { return [
+        'Les sapins restent dans les vitrines fermées. Dans les villages, on fête Noël rideaux tirés.',
+        s.nconf >= 4 ? 'Inès Morel n’ose pas te montrer les sondages. C’est ton ' + s.nconf + 'e confinement.' : 'Inès Morel n’ose pas te montrer les sondages.']; } },
+    U: { lb: 'Ne rien imposer', tp: 'Tu peux parier sur un Omicron moins grave et t’en tenir aux conseils.',
+      fx: { r: 0, dP: 3, dE: 1 }, tag: 'GB',
+      pays: '🏴 L’Angleterre, déjà passée au « plan B » le 8 décembre (masque, pass, télétravail), n’ajoute rien avant le Nouvel An et compte sur les rappels.',
+      r: function () { return [
+        'Les fêtes ont lieu comme avant. Les discothèques sont pleines le 31.',
+        'Début janvier, les hôpitaux tiennent de justesse. Un salarié sur dix est à l’isolement.']; } }
+  },
+  fait: 'Fin décembre 2021, la France dépasse pour la première fois 200 000 cas en un jour.' });
+
+/* ===================== ACTE III — 2022 : RENDRE DES COMPTES ===================== */
+
+QQ.D.push({ id: 'D25', mois: 'Janvier 2022', titre: 'Le pass vaccinal', img: 'I25', lieu: 'L’Assemblée nationale, la nuit', who: 'sante',
+  t: function (s) { return [
+    'Omicron déferle : un Français sur dix est positif ou cas contact. Les non-vaccinés, ' + (s.vax >= 68 ? 'quatre millions d’adultes' : s.vax >= 55 ? 'près de huit millions d’adultes' : 'plus de douze millions d’adultes') + ', occupent la majorité des lits de réanimation.',
+    (s.pass ? 'Ton pass sanitaire s’obtient encore avec un simple test. ' : 'Le pays n’a jamais eu de pass. ') + (s.pass === 'obligation' ? 'Hélène Carvin trouve que l’obligation ne suffit pas. ' : s.pass ? 'Hélène Carvin veut aller plus loin. ' : 'Hélène Carvin veut enfin un outil. ') + 'Inès Morel compte : l’élection est dans trois mois. « Chaque contrainte coûte des voix. Chaque mort aussi. »']; },
+  hist: 'L', france: 'Pass vaccinal en vigueur le 24 janvier 2022 : un test négatif ne suffit plus.',
+  o: {
+    L: { lb: 'Le pass vaccinal', tp: 'Tu peux exiger le vaccin au restaurant, au cinéma, dans le train. Un test ne suffira plus.',
+      fx: { vax: 3, dP: -3, dV: -3 }, set: { pass: 'vaccinal' }, tag: 'FR',
+      pays: '🇫🇷 La France instaure le pass vaccinal le 24 janvier 2022 : un test négatif ne suffit plus.',
+      r: function () { return [
+        'Trois nuits de débats à l’Assemblée. Des députés reçoivent des menaces de mort.',
+        'Le pass entre en vigueur un lundi. Des centaines de milliers d’hésitants se décident.']; } },
+    R: { lb: 'L’obligation vaccinale', tp: 'Tu peux rendre le vaccin obligatoire pour tous les adultes, avec une amende pour les réfractaires.',
+      fx: { vax: 5, dP: -7, fat: 4 }, set: { pass: 'obligation' }, tag: 'AT',
+      pays: '🇦🇹 L’Autriche rend le vaccin obligatoire pour les adultes le 5 février 2022, puis suspend la mesure en mars.',
+      r: function () { return [
+        'Six cents euros d’amende pour les réfractaires. Des centaines de milliers de manifestants dans toute la France.',
+        'Le Conseil constitutionnel l’acceptera-t-il ? Les sondages, eux, ont déjà répondu.']; } },
+    U: { lb: 'Laisser passer la vague', tp: 'Tu peux parier sur un Omicron moins grave et tout lever, pour que la vague passe vite.',
+      fx: { r: 0, dP: 3, dE: 2, dV: 4 }, set: { pass: '' }, tag: 'DK',
+      pays: '🇩🇰 Le Danemark lève ses restrictions intérieures le 1er février 2022 : le Covid n’est plus « une maladie critique ».',
+      r: function () { return [
+        'Plus de pass ni de jauges. Les Français se contaminent en masse, souvent sans le savoir.',
+        'Les malades affluent, moins graves qu’en 2020. Hélène Carvin compte les lits, le souffle court.']; } }
+  },
+  faitDoublon: true,   /* dit la même chose que l'encadré de la France : masqué si le joueur a fait ce choix */
+  fait: 'Le pass vaccinal est entré en vigueur en France le 24 janvier 2022.' });
+
+QQ.D.push({ id: 'D26', mois: 'Février 2022', titre: 'La guerre', img: 'I26', lieu: 'L’Élysée, salle de crise', who: 'eco',
+  t: function (s) { return [
+    'Le 24 février, à l’aube, les chars russes entrent en Ukraine. Tu passes la journée au téléphone avec Kiev, Washington, Berlin. La pandémie quitte les écrans.',
+    'Le soir, Paul Esteban te montre le prix du gaz : triplé depuis l’été. Depuis l’automne, l’État gèle déjà les tarifs. « Avec la guerre, ça va coûter des dizaines de milliards. Et nous sortons de deux ans de dépenses. »']; },
+  hist: 'L', france: 'Bouclier tarifaire prolongé : gaz gelé depuis octobre 2021, hausse de l’électricité limitée à 4 % depuis février 2022.',
+  o: {
+    L: { lb: 'Prolonger le gel des prix', tp: 'Tu peux garder les prix du gaz et de l’électricité gelés, aussi longtemps qu’il le faudra. Une facture énorme pour l’État.',
+      fx: { a: 2, dP: 3, dette: 4 }, tag: 'FR',
+      pays: '🇫🇷 La France gèle le gaz depuis octobre 2021 et limite à 4 % la hausse de l’électricité en février 2022 : le « bouclier tarifaire », prolongé avec la guerre.',
+      r: function () { return [
+        'Les factures restent stables. Les Français respirent, sans toujours savoir pourquoi.',
+        'Paul Esteban ajoute une ligne à son tableau : vingt milliards de plus. Il souligne deux fois.']; } },
+    R: { lb: 'Aider les plus modestes', tp: 'Tu peux remplacer le gel par un chèque énergie aux seuls ménages modestes ; les autres paieront plein tarif.',
+      fx: { a: 1, dP: -1 }, tag: 'DE',
+      pays: '🇩🇪 L’Allemagne vote en mars 2022 des aides ciblées, dont une prime énergie de 300 euros.',
+      r: function () { return [
+        'Les familles modestes reçoivent leur chèque. Les classes moyennes découvrent leurs factures et écrivent aux députés.',
+        'La dette grimpe moins vite.']; } },
+    U: { lb: 'Économiser l’énergie', tp: 'Tu peux lever le gel, laisser les prix monter et prêcher la sobriété : chauffage baissé, vitrines éteintes la nuit.',
+      fx: { dE: -2, dette: -2, dP: -3 }, tag: 'SE',
+      pays: '🇸🇪 La Suède laisse le prix de l’électricité suivre le marché, puis rembourse une partie des factures d’hiver aux ménages, au printemps 2022.',
+      r: function () { return [
+        'Les vitrines des Champs-Élysées s’éteignent à minuit. Dans les bureaux, on garde son pull.',
+        'Les économistes saluent ta rigueur. Les retraités chauffés au gaz, beaucoup moins.']; } }
+  } });
+
+QQ.D.push({ id: 'D27', mois: 'Mars 2022', titre: 'Tourner la page ?', img: 'I27', lieu: 'Un meeting de campagne à Lille', who: 'ines',
+  t: function (s) { return [
+    'Omicron reflue. Premier tour dans six semaines. Ta salle de Lille est pleine ; la moitié du public reste masquée.',
+    QQ.libre(s) ? 'En coulisses, Inès Morel te tend de l’eau : « Tes adversaires t’accusent d’avoir tout lâché trop tôt. » Hélène Carvin, au téléphone : « Un sous-variant arrive. Remets au moins le masque dans les transports. »'
+      : 'En coulisses, Inès Morel te tend de l’eau : « Tes adversaires promettent de tout lever. » Hélène Carvin, au téléphone : « Un sous-variant arrive. Si on lâche tout, avril sera dur. »',
+    s.pass ? 'Ton ' + ({ sanitaire: 'pass sanitaire', vaccinal: 'pass vaccinal', obligation: 'obligation vaccinale' })[s.pass] + ' est toujours en vigueur.' : QQ.libre(s) ? 'Dans la salle, ceux qui portent un masque le font par choix.' : 'Il reste ' + (s.mes || 'le masque dans les lieux fermés') + '.']; },
+  hist: 'L', france: 'Suspension du pass vaccinal et fin du masque dans la plupart des lieux clos le 14 mars 2022.',
+  o: {
+    L: { lb: function (s) { return QQ.libre(s) ? 'Le masque dans les transports' : 'Lever par étapes'; }, tp: function (s) { return QQ.libre(s) ? 'Tu peux remettre le masque obligatoire dans les transports, et rien d’autre. On grognera.' : 'Tu peux lever pass et masque en intérieur mi-mars, mais garder le masque dans les transports.'; },
+      mes: 'le masque dans les transports', fx: function (s) { return QQ.libre(s) ? { r: 1, dP: -1, dV: -2 } : { r: 0, dP: 3, dE: 1, dV: 2 }; }, set: { pass: '' }, tag: 'FR',
+      pays: '🇫🇷 La France lève pass vaccinal et masque en intérieur le 14 mars 2022, sauf dans les transports.',
+      r: function (s) { return [
+        !s.avant.r && !s.avant.pass ? 'Dans le métro de Lille, les masques réapparaissent. Quelques voyageurs soupirent ; la plupart s’en accommodent.' : 'Le 14 mars, à La Défense, des collègues se voient sans masque pour la première fois en deux ans. Les derniers embauchés découvrent enfin le visage de leurs collègues.',
+        s.V > s.avant.V + 2 ? 'Fin mars, les contaminations remontent. Doucement.' : 'Fin mars, les contaminations remontent chez nos voisins, pas chez nous.']; } },
+    R: { lb: function (s) { return QQ.libre(s) ? 'Rétablir le pass' : 'Tout garder jusqu’à l’élection'; }, tp: function (s) { return QQ.libre(s) ? 'Tu peux rétablir pass et masque jusqu’après l’élection, quitte à sembler prolonger la crise.' : 'Tu peux tout garder jusqu’après l’élection, quitte à sembler prolonger la crise.'; },
+      mes: 'le pass et le masque', fx: { r: 1, dP: -4, dV: -3 }, set: { pass: function (s) { return s.pass || 'sanitaire'; } }, tag: 'SCO',
+      pays: '🏴 L’Écosse garde le masque en intérieur jusqu’au 18 avril 2022, plus tard que le reste du Royaume-Uni.',
+      r: function () { return [
+        'Tes adversaires affichent ton visage masqué : « Il ne vous rendra jamais votre liberté ».',
+        'Les hôpitaux passent mars sans encombre.']; } },
+    U: { lb: 'Déclarer la crise finie', tp: function (s) { return QQ.libre(s) ? 'Tu peux ne rien rétablir et proclamer la fin de la crise sanitaire.' : 'Tu peux tout lever demain, transports compris, et proclamer la fin de la crise sanitaire.'; },
+      fx: { r: 0, dP: 5, dE: 2, dV: 5 }, set: { pass: '' }, tag: 'DK',
+      pays: '🇩🇰 Le Danemark est, le 1er février 2022, le premier pays de l’Union à lever ses restrictions intérieures.',
+      r: function () { return [
+        '« La crise sanitaire est derrière nous. » La salle de Lille se lève. Des masques volent comme des confettis.',
+        'Hélène Carvin, au fond, garde le sien.']; } }
+  } });
+
+QQ.D.push({ id: 'D28', mois: 'Avril 2022', titre: 'La campagne', img: 'I28', lieu: 'Le dernier meeting, Paris', who: 'ines',
+  t: function (s) { return [
+    'Dernière semaine de campagne. Tu entres dans la salle sous les projecteurs, dix mille personnes et autant de téléphones levés. Derrière la porte, Inès Morel te retient par le bras.',
+    '« Ce soir, tu ne peux parler que d’une chose. Choisis bien. Ils se souviendront de tout le reste de toute façon. »',
+    'Tu repenses aux deux années : ' + bilanCourt(s)]; },
+  hist: null, france: 'Le président sortant est réélu le 24 avril 2022.',
+  o: {
+    L: { lb: 'Défendre ton bilan sanitaire', tp: 'Tu peux parler des vies sauvées, des hôpitaux qui ont tenu, des vaccins.',
+      fx: {}, tag: null,
+      r: function (s) { return [
+        '« Nous avons protégé les plus fragiles. » ' + (s.sante >= 45 && s.morts < 110 ? 'La salle applaudit longuement : chacun connaît quelqu’un qui a été sauvé.' : 'Un silence gêné parcourt la salle : chacun connaît quelqu’un qui n’a pas été sauvé.')]; } },
+    R: { lb: 'Parler d’économie', tp: 'Tu peux parler des emplois sauvés, des entreprises debout, du pouvoir d’achat.',
+      fx: {}, tag: null,
+      r: function (s) { return [
+        '« Nous avons sauvé vos emplois. » ' + (s.eco >= 45 && s.faillites < 60 ? 'Des ouvriers d’Airbus, au premier rang, se lèvent.' : 'Au fond, quelqu’un crie le nom d’une usine qui a fermé.')]; } },
+    U: { lb: 'Promettre de tourner la page', tp: 'Tu peux promettre la fin des contraintes et le retour à la vie d’avant.',
+      fx: {}, tag: null,
+      r: function (s) { return [
+        '« La vie reprend. » ' + (s.fat > 45 ? 'La salle explose : c’est exactement ce qu’elle voulait entendre.' : 'On applaudit poliment. Les gens avaient déjà repris leur vie.')]; } }
+  } });
+
+QQ.libre = function (s) { return !s.r && !s.pass; };
+function bilanCourt(s) {
+  var l = [];
+  l.push(s.morts > 110 ? 'les hôpitaux débordés, les morts qu’on comptait chaque soir' : s.morts > 70 ? 'des vagues meurtrières, des hôpitaux qui ont tenu de justesse' : 'des hôpitaux qui ont tenu');
+  l.push(s.faillites > 90 ? 'des usines fermées' : s.faillites > 55 ? 'des commerces sauvés, d’autres perdus' : 'une économie qui a résisté');
+  l.push(s.nconf >= 4 ? s.nconf + ' confinements' : s.nconf ? (s.nconf === 1 ? 'un confinement' : s.nconf + ' confinements') : 'pas un seul confinement');
+  return l.join(', ') + '.';
+}
+
+/* ===================== ÉVÉNEMENTS DIFFÉRÉS (cartes sans décision) ===================== */
+QQ.EV.push({ id: 'masques', m: 3, si: function (s) { return true; }, img: 'E01', lieu: 'Un hôpital de Mulhouse', who: null,
+  t: function (s) { return s.ch.D01 === 'L' ? [
+    '<b>Avril 2020.</b> L’Europe s’arrache les masques sur les tarmacs chinois. Les tiens sont là : tes commandes de janvier.',
+    'Hélène Carvin t’envoie la photo d’une infirmière au masque neuf. « Merci de ne pas avoir écouté les moqueurs. »'] : [
+    '<b>Avril 2020.</b> Les masques manquent. À Mulhouse, des infirmières taillent des blouses dans des sacs-poubelle. Les stocks fondaient depuis dix ans ; personne n’a commandé en janvier.',
+    'L’Assemblée réclame une commission d’enquête. « Pénurie » fait la une des semaines durant.']; },
+  fx: function (s) { if (s.ch.D01 !== 'L') { s.pop -= 4; s.sante -= 2; } else { s.pop += 2; } } });
+
+QQ.EV.push({ id: 'ehpad', m: 4, si: function (s) { return s.ch.D03 === 'R' && s.V > 40; }, img: 'E02', lieu: 'Une maison de retraite des Vosges', who: null,
+  t: function () { return [
+    '<b>Mai 2020.</b> Dans une maison de retraite des Vosges, un aide-soignant sans symptôme a fait entrer le virus. En trois semaines, vingt-deux résidents sur quatre-vingts meurent.',
+    'Privées d’adieux, les familles portent plainte. Ta stratégie de confiance a désormais leur visage.']; },
+  fx: function (s) { s.pop -= 4; s.sante -= 3; } });
+
+QQ.EV.push({ id: 'guadeloupe', m: 22, si: function (s) { return !!s.obligAntilles; }, img: 'E03', lieu: 'Pointe-à-Pitre', who: 'ines',
+  t: function () { return [
+    '<b>Novembre 2021.</b> La Guadeloupe s’embrase : pneus en feu, pillages, couvre-feu. Les soignants suspendus incarnent une colère bien plus ancienne.',
+    'Tu envoies le GIGN. Inès Morel coupe la télévision : « Ce n’était pas qu’une question de vaccin. »']; },
+  fx: function (s) { s.pop -= 6; } });
+
+QQ.EV.push({ id: 'manifs', m: 20, si: function (s) { return s.nconf >= 4; }, img: 'E04', lieu: 'Place de la République, Paris', who: 'ines',
+  t: function (s) { return [
+    '<b>Septembre 2021.</b> Chaque samedi, des dizaines de milliers de restaurateurs, d’étudiants, de parents emplissent la place de la République. Sur une banderole : « ' + s.nconf + ' confinements, zéro excuse ».',
+    'Inès Morel ne te montre plus les sondages. Elle te montre les photos.']; },
+  fx: function (s) { s.pop -= 3; } });
+
+QQ.EV.push({ id: 'dette', m: 18, si: function (s) { return s.dette > 72; }, img: 'E05', lieu: 'Bercy', who: 'eco',
+  t: function () { return [
+    '<b>Juillet 2021.</b> Une agence de notation dégrade la France. Les taux montent d’un cran : emprunter coûte plus cher.',
+    'Paul Esteban, debout : « Chaque aide nous rapportera moitié moins. Nous avons dépensé nos munitions. »']; },
+  fx: function (s) { s.eco -= 3; } });
+
+/* ===================== ALERTES (une fois par jauge, quand elle passe sous le seuil) ===================== */
+QQ.ALERTE = {
+  sante: { who: 'sante', t: [
+    '<b>Alerte.</b> Hélène Carvin entre sans frapper. Elle n’a pas dormi.',
+    '« Les hôpitaux sont au bord de la rupture. Une décision de plus qui laisse filer le virus, et nous ne pourrons plus soigner tout le monde. Je ne resterai pas pour voir ça. »'] },
+  eco: { who: 'eco', t: [
+    '<b>Alerte.</b> Paul Esteban pose sur ton bureau une liste de grandes entreprises au bord de la faillite.',
+    '« Encore un coup comme ça, et le pays décroche. Les marchés commencent à parler de la France comme de la Grèce en 2010. »'] },
+  pop: { who: 'ines', t: [
+    '<b>Alerte.</b> Inès Morel ferme la porte derrière elle.',
+    '« Ta majorité se fissure. Des députés parlent de voter contre toi. Encore une décision impopulaire, et tu ne pourras plus gouverner. »'] }
+};
+
+/* ===================== LES HUIT FINS ===================== */
+
+QQ.FINS = {
+  F1: { titre: 'L’hôpital s’effondre', type: 'Défaite sanitaire', img: 'F1', fond: '#3d6f8f',
+    t: function (s) { return [
+      'Un matin, le chef de la réanimation de Bichat annonce à la télévision qu’il ne peut plus admettre personne. Le soir même, Hélène Carvin démissionne, en direct.',
+      'Une commission d’enquête est ouverte. Ta majorité te lâche. Tu annonces que tu ne te représenteras pas : ' + G(s, 'le premier président', 'la première présidente') + ' de la Ve République à renoncer à cause d’une épidémie.',
+      'Dans les livres d’histoire, ton nom sera associé aux images des couloirs pleins de brancards.']; } },
+  F2: { titre: 'La France à genoux', type: 'Défaite économique', img: 'F2', fond: '#5c5c5c',
+    t: function (s) { return [
+      'Les faillites se comptent par dizaines de milliers. Le chômage dépasse les quinze pour cent. Les taux d’intérêt s’envolent : les marchés ne prêtent plus à la France qu’à prix d’or.',
+      'Paul Esteban démissionne le premier. Ton gouvernement se délite en une semaine. Sous la pression, tu annonces que tu ne te représenteras pas.',
+      'Le virus, lui, est parti depuis longtemps quand on compte encore les usines fermées.']; } },
+  F3: { titre: 'Le peuple se soulève', type: 'Défaite politique', img: 'F3', fond: '#8e1f2b',
+    t: function (s) { return [
+      'Les manifestations paralysent le pays depuis des semaines. Les routes sont bloquées, les préfectures assiégées. Ta majorité vote contre toi à l’Assemblée.',
+      'Incapable de gouverner, tu dissous, et tu perds. Tu annonces que tu ne te représenteras pas.',
+      'Tu avais peut-être raison sur le fond. Tu n’as pas su emmener le pays avec toi.']; } },
+  F4: { titre: 'Le verdict des urnes', type: 'Défaite électorale', img: 'F4', fond: '#2b2b4a',
+    t: function (s) { return [
+      '24 avril 2022, vingt heures. Le visage de ton adversaire apparaît sur tous les écrans. Tu as tenu deux ans et quatre mois. Tu n’as pas été ' + G(s, 'réélu', 'réélue') + '.',
+      s.sante >= 45 && s.eco >= 45 ? 'Le pays que tu laisses est debout. Les Français ne t’ont pas pardonné le prix qu’ils ont payé pour cela.' : 'Les Français ont jugé ton bilan, et ils ont tranché.',
+      'Tu quittes l’Élysée un matin de mai, par la grande porte, sous la pluie.']; } },
+  F5: { titre: 'Des vies avant tout', type: 'Réélection — réussite sanitaire', img: 'F5', fond: '#2f7a6b',
+    t: function (s) { return [
+      '24 avril 2022, vingt heures. Ton visage apparaît sur les écrans. Tu es ' + G(s, 'réélu', 'réélue') + '.',
+      'Les hôpitaux ont tenu. Des dizaines de milliers de vies ont été sauvées par tes choix, que personne ne pourra jamais compter.',
+      s.eco < 45 ? 'Mais l’économie sort affaiblie, et la reconstruction sera longue.' : 'La reconstruction sociale, elle, commence à peine.']; } },
+  F6: { titre: 'Le pays debout', type: 'Réélection — réussite économique', img: 'F6', fond: '#a07a2a',
+    t: function (s) { return [
+      '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + '.',
+      'Les entreprises ont tenu, les emplois aussi. La France sort de la crise plus vite que ses voisins.',
+      s.sante < 45 ? 'Mais ton bilan sanitaire fera débat longtemps. Des familles te demanderont des comptes.' : 'Ton bilan sanitaire, lui, fera encore débat.']; } },
+  F7: { titre: 'Le président du peuple', titreF: 'La présidente du peuple', titreJ: ['Réélu de justesse', 'Réélue de justesse'], typeJ: 'Réélection — sans enthousiasme', type: 'Réélection — confiance', img: 'F7', fond: '#3a4f9a',
+    t: function (s) { return [
+      s.pop < 40 ? '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + ', de justesse. Pas par enthousiasme : faute de mieux, disent les commentateurs. Dans la rue, personne ne klaxonne.'
+        : '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + '. Les Français t’ont gardé leur confiance.',
+      (s.sante < 45 && s.eco < 45) ? 'Mais le pays que tu gouvernes sort épuisé : des hôpitaux à bout, une économie fragile. Tu as gagné une élection. Il te reste à réparer une France.' : 'L’histoire jugera certains de tes arbitrages. Les urnes, elles, ont parlé.'
+    ]; } },
+  F8: { titre: 'L’équilibre impossible', type: 'Réélection — réussite sur tous les fronts', img: 'F8', fond: '#c9a24a',
+    t: function (s) { return [
+      '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + '.',
+      'Contre toute attente, tu as traversé la crise en préservant les hôpitaux, l’économie et la confiance du pays. Presque personne n’y est parvenu.',
+      'Hélène Carvin, Paul Esteban et Inès Morel trinquent dans ton bureau, en silence. Ils savent ce que ça a coûté.']; } }
+};
+QQ.ORDRE = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'];
+
+/* ce qui s'est passé après avril 2022 : épilogue historique, non jouable */
+QQ.EPILOGUE = [
+  { h: '16 mai 2022', p: 'Fin de l’obligation du masque dans les transports en commun en France.' },
+  { h: '31 juillet 2022', p: 'Fin du régime d’exception sanitaire : le pass disparaît de la loi française.' },
+  { h: '5 mai 2023', p: 'L’Organisation mondiale de la santé déclare la fin de l’urgence sanitaire mondiale liée au Covid-19.' },
+  { h: 'Le bilan', p: 'En France, plus de 140 000 personnes sont mortes du Covid-19 entre mars 2020 et avril 2022. La dette publique a augmenté de plus de 500 milliards d’euros.' }
+];
+
+/* les pays de référence pour le profil */
+QQ.PAYS = { FR: '🇫🇷 France', SE: '🇸🇪 Suède', KR: '🇰🇷 Corée du Sud', GB: '🇬🇧 Royaume-Uni', DE: '🇩🇪 Allemagne', US: '🇺🇸 États-Unis',
+  IL: '🇮🇱 Israël', NZ: '🇳🇿 Nouvelle-Zélande', DK: '🇩🇰 Danemark', AT: '🇦🇹 Autriche', IT: '🇮🇹 Italie', HU: '🇭🇺 Hongrie',
+  NL: '🇳🇱 Pays-Bas', JP: '🇯🇵 Japon', TW: '🇹🇼 Taïwan', CH: '🇨🇭 Suisse', SCO: '🏴 Écosse' };
+
+QQ.profil = function (s) {
+  var n = {};
+  s.tags.forEach(function (t) { if (t) n[t] = (n[t] || 0) + 1; });
+  var liste = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; });
+  var fr = n.FR || 0, tot = s.tags.filter(Boolean).length || 1;
+  var restr = 0, nb = 0;
+  QQ.D.slice(0, s.m).forEach(function (D) { var g = s.ch[D.id]; if (!g) return; var f = D.o[g].fx; if (typeof f === 'function') f = f(s); if (f && f.r !== undefined) { restr += f.r; nb++; } });
+  var moy = nb ? restr / nb : 0;
+  var nom = fr / tot > 0.6 ? ['Fidèle à l’Histoire', 'Tu as presque toujours fait ce que la France a fait. Tu sais maintenant ce que coûtait chacun de ces choix.']
+    : moy >= 1.9 ? ['Le bouclier', 'Tu as fermé tôt et fort, pour protéger les corps, quitte à user les esprits.']
+    : moy <= 0.7 ? [G(s, 'Le libéral', 'La libérale'), 'Tu as laissé le pays vivre autant que possible, en pariant sur la responsabilité de chacun.']
+    : [G(s, 'Le pragmatique', 'La pragmatique'), 'Tu as alterné la contrainte et la confiance, selon les vagues et selon les jours.'];
+  return { liste: liste.map(function (k) { return { k: k, nom: QQ.PAYS[k], n: n[k] }; }), tot: tot, nom: nom[0], desc: nom[1] };
+};
+
+/* ===================== TEXTES FIXES (lus par la page et par rendu.js) ===================== */
+QQ.OUVERTURE = ['<h1>Quoi qu’il en coûte</h1>', 'Janvier 2020. Il y a trois ans, les Français t’ont confié le pays. Dans quelques jours, un virus va bouleverser ton mandat, l’économie du pays et la vie de soixante-sept millions de personnes.', 'Avant de commencer : qui es-tu ?'];
+QQ.INTRO = ['<b>Ton rôle.</b> Tu vas prendre une décision par mois, de janvier 2020 à avril 2022 : vingt-huit décisions, jusqu’à l’élection présidentielle.',
+  'En haut de l’écran, trois jauges : la <b>santé</b> du pays, son <b>économie</b>, ta <b>popularité</b>. Tu ne sauras jamais à l’avance ce que coûte un choix. Certaines conséquences arriveront des mois plus tard.',
+  '<b>Si une jauge tombe à zéro, la partie s’arrête.</b> Si tu tiens jusqu’en avril 2022, ce sont les Français qui jugeront ton bilan dans les urnes.',
+  'Chaque option s’inspire de ce qu’un vrai pays a fait. Mais ses conséquences en France, dans le jeu, sont imaginées : personne ne sait ce qu’aurait donné ailleurs une autre politique.'];
+QQ.EQUIPE = 'Trois personnes te conseilleront jusqu’au bout. Elles ne seront pas toujours d’accord.';
+QQ.ACTES = { 0: ['2020', 'Survivre à l’inconnu', 'Un virus que personne ne connaît. Des confinements que personne n’a jamais décidés. Douze mois, douze décisions.'],
+  12: ['2021', 'Gouverner un pays divisé', 'Les vaccins arrivent, les variants aussi. Le pays se fracture entre ceux qui veulent tenir et ceux qui n’en peuvent plus.'],
+  24: ['2022', 'Rendre des comptes', 'Quatre mois avant l’élection présidentielle. Tout ce que tu as fait va être jugé.'] };
+QQ.VERDICT = ['<h1>Le verdict</h1>', '<b>24 avril 2022, 19 h 59.</b> Deux ans et quatre mois se sont écoulés depuis les trois premiers cas.',
+  'Tu as pris des décisions qui ont bouleversé la vie de millions de Français. Certaines ont sauvé des vies. D’autres ont laissé des cicatrices.', 'Ce soir, tu ne décides plus de rien. C’est au peuple de choisir.'];
+
+/* la réaction complète affichée après un choix (partagée par la page et rendu.js) */
+/* Quand la décision fait tomber une jauge, la réaction le dit d'abord : la fin ne doit pas tomber sur une scène rassurante. */
+QQ.EFFONDRE = {
+  sante: 'Ce mois-là, les hôpitaux lâchent. Plus un lit de réanimation libre, de Lille à Marseille ; les ambulances tournent sans savoir où aller.',
+  eco: 'Ce mois-là, l’économie lâche. Les faillites tombent par milliers, les banques ferment le robinet, Paul Esteban ne répond plus au téléphone.',
+  pop: 'Ce mois-là, le pays lâche. Les cortèges ne se dispersent plus, les préfectures sont assiégées, tes propres députés réclament ton départ.' };
+QQ.reaction = function (s, D, o, d) {
+  var k = { F1: 'sante', F2: 'eco', F3: 'pop' }[s.fin];
+  var p = k ? ['<b>' + QQ.EFFONDRE[k] + '</b>', o.r(s)[0]] : o.r(s).slice();
+  QQ.echo(s, d).forEach(function (l) { p.push('<p class="echo">' + l + '</p>'); });
+  if (o.pays) p.push('<div class="monde"><b>Dans le monde réel</b>' + o.pays + '</div>');
+  if (D.fait && !(D.faitDoublon && D.o[D.hist] === o)) p.push('<div class="fait"><b>Le saviez-vous ?</b> ' + D.fait + '</div>');
+  return p;
+};
+
+/* Deux jauges à zéro le même mois : la fin le reconnaît. */
+(function () {
+  var AUSSI = { sante: 'Et les hôpitaux, eux aussi, ont lâché le même mois.', eco: 'Et l’économie s’est effondrée le même mois.', pop: 'Et la rue, elle aussi, s’est soulevée le même mois.' };
+  ['F1', 'F2', 'F3'].forEach(function (f, i) {
+    var k0 = ['sante', 'eco', 'pop'][i], t0 = QQ.FINS[f].t;
+    QQ.FINS[f].t = function (s) { var l = t0(s).slice(); (s.chutes || []).forEach(function (k) { if (k !== k0) l.splice(l.length - 1, 0, AUSSI[k]); }); return l; };
+  });
+})();
+
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var EV=function(){try{if(window.QQ_EVT)window.QQ_EVT.apply(null,arguments)}catch(e){}};
+var COUL={sante:'#3f8fb8',eco:'#7c828d',ines:'#a3262f'};
+var ACTES=QQ.ACTES;
+var s,file,phase,arme=null,vus={};
+try{vus=JSON.parse(localStorage.getItem('qqc-fins')||'{}')}catch(e){}
+function fr(t){return String(t).replace(/ ([:;!?»])/g,' $1').replace(/« /g,'« ')}
+function teinte(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return 'linear-gradient(160deg,hsl('+(200+h%40)+',35%,28%),hsl('+(215+h%30)+',40%,14%))'}
+function pic(id,lieu,type,leg){return '<div class="pic" style="background:'+teinte(id||'x')+'"><img src="img/'+id+'.jpg" alt="" onload="this.parentNode.classList.add(\'ok\')" onerror="if(/r$/.test(this.dataset.f||\''+id+'\')&&!this.dataset.t){this.dataset.t=1;this.src=\'img/'+id.replace(/r$/,'')+'.jpg\'}else this.remove()"><div class="lg">'+(leg||'')+'</div>'+(type?'<div class="type">'+type+'</div>':'')+(lieu?'<div class="lieu">'+lieu+'</div>':'')+'</div>'}
+function med(k){if(!k)return'';var w=QQ.WHO[k];return '<div class="qui"><div class="med" style="background:'+COUL[k]+'">'+w.n.charAt(0)+'<img src="img/m_'+k+'.jpg" alt="" onerror="this.remove()"></div><div class="n">'+w.n+'<small>'+w.l+'</small></div></div>'}
+function paras(a){return a.map(function(p){return /^<(h1|div|p )/.test(p)?p:'<p>'+fr(p)+'</p>'}).join('')}
+
+/* ---------- jauges ---------- */
+var dernier={};
+function jauges(fleches){['sante','eco','pop'].forEach(function(k){var el=document.querySelector('.jauge.'+k),v=Math.max(0,Math.min(100,s[k]));
+  el.querySelector('.barre div').style.width=v+'%';el.classList.toggle('danger',v<24);
+  var i=el.querySelector('i');if(fleches&&dernier[k]!==undefined){var d=v-dernier[k];i.textContent=d>1.5?'▲':d<-1.5?'▼':'';i.className=d>1.5?'haut-bas':d<-1.5?'bas-bas':''}else i.textContent='';
+  dernier[k]=v})}
+
+/* ---------- la file des cartes ---------- */
+function nouvelle(){EV('nouvelle');s=null;dernier={};file=[{t:'genre'}];phase='carte';rendreJauges0();avancer()}
+function rendreJauges0(){['sante','eco','pop'].forEach(function(k){document.querySelector('.jauge.'+k+' .barre div').style.width='0%'})}
+function prochain(){/* remplit la file pour le mois en cours */
+  if(s.fin){file.push({t:'chute'});return}
+  if(ACTES[s.m]!==undefined)file.push({t:'acte',m:s.m});
+  QQ.evenements(s).forEach(function(e){file.push({t:'ev',e:e})});
+  QQ.alertes(s).forEach(function(k){file.push({t:'alerte',k:k})});
+  file.push({t:'dec'});
+}
+function avancer(){arme=null;var c=file.shift();if(!c){prochain();c=file.shift()}rendre(c)}
+var courante;
+function rendre(c){courante=c;var sc=$('scene'),ge=$('gestes'),html='';ge.innerHTML='';ge.className='gestes';
+  if(c.t==='reac')$('etape').textContent=c.r.mois;
+  else if(c.t!=='genre'&&s)$('etape').textContent=s.m<QQ.D.length?QQ.D[s.m].mois+' · '+(s.m+1)+'/'+QQ.D.length:'Avril 2022';
+  if(c.t==='genre'){$('etape').textContent='';phase='genre';
+    html=carte(pic('I00','L’Élysée, janvier 2020','',''),QQ.OUVERTURE);
+    sc.innerHTML=html;boutons([['L','Madame la Présidente'],['R','Monsieur le Président']]);return}
+  phase='carte';
+  if(c.t==='intro'){html=carte(pic('I00','L’Élysée, ton bureau','Avant de commencer',''),QQ.INTRO);bouton('Continuer')}
+  else if(c.t==='equipe'){html=carte(pic('I00b','L’Élysée, le salon vert','Ton équipe',''),[QQ.EQUIPE,
+    '<div>'+med('sante')+'</div>','<div style="margin-top:8px">'+med('eco')+'</div>','<div style="margin-top:8px">'+med('ines')+'</div>']);bouton('Commencer')}
+  else if(c.t==='acte'){var A=ACTES[c.m];html=carte(pic('A'+A[0],'','Acte '+(c.m/12+1),'<b>'+A[0]+'</b>'+A[1]),['<h1>'+A[0]+'</h1>','<b>'+A[1]+'.</b>',A[2]]);bouton('Continuer')}
+  else if(c.t==='ev'){var e=c.e;s.vus[e.id]=true;e.fx(s);verifierChute();jauges(true);html=carte(pic(e.img,e.lieu,'Pendant ce temps',''),[med(e.who)].concat(e.t(s)));bouton('Continuer')}
+  else if(c.t==='alerte'){s.alerte[c.k]=true;var al=QQ.ALERTE[c.k];html=carte(pic('AL_'+c.k,'L’Élysée','Alerte',''),[med(al.who)].concat(al.t));bouton('Continuer')}
+  else if(c.t==='dec'){phase='dec';var D=QQ.D[s.m],O=D.o;
+    html='<div class="carte dec" id="c">'+pic(D.img,D.lieu,'Décision','<b>'+D.mois+'</b>'+D.titre)+'<div class="corps"><p class="mois">'+D.mois+'</p><p class="titreDec">'+D.titre+'</p>'+med(D.who)+'<div class="txt" id="tx"><p class="etat">'+fr(QQ.etat(s))+'</p>'+paras(D.t(s))+'<p class="qf">Que fais-tu ?</p>'+
+      ['L','R','U'].map(function(g){return '<p class="tp" data-g="'+g+'"><i>'+{L:'←',R:'→',U:'↑'}[g]+'</i> '+fr(QQ.t(O[QQ.cle(D,g,s)].tp,s))+'</p>'}).join('')+'</div></div></div>';
+    sc.innerHTML=html;boutons([['U',QQ.t(O[QQ.cle(D,'U',s)].lb,s)],['L',QQ.t(O[QQ.cle(D,'L',s)].lb,s)],['R',QQ.t(O[QQ.cle(D,'R',s)].lb,s)]]);glisse($('c'));return}
+  else if(c.t==='reac'){var r=c.r;html=carte(pic(r.img,r.lieu,'Ce que tu as décidé',''),r.p);bouton(s.fin?'Continuer':'Mois suivant')}
+  else if(c.t==='chute'){finir();return}
+  else if(c.t==='verdict'){html=carte(pic('V','Ton bureau, l’Élysée','24 avril 2022',''),QQ.VERDICT);bouton('Voir le résultat')}
+  sc.innerHTML=html;var cc=$('c');if(cc)cc.classList.add('lit');
+}
+function carte(p,par){return '<div class="carte" id="c">'+p+'<div class="corps"><div class="txt">'+paras(par)+'</div><div class="suite"></div></div></div>'}
+function bouton(t){var b=document.createElement('button');b.className='continuer';b.innerHTML=t+' <i>→</i>';b.onclick=suite;$('gestes').appendChild(b)}
+function boutons(l){var ge=$('gestes');l.forEach(function(x){var b=document.createElement('button');b.className=x[0];
+  b.innerHTML=x[0]==='L'?'<i>←</i> '+x[1]:x[0]==='R'?x[1]+' <i>→</i>':'<i>↑</i> '+x[1];b.onclick=function(){armer(x[0])};ge.appendChild(b)});
+  var p=document.createElement('p');p.className='confirme';p.id='conf';ge.appendChild(p)}
+function suite(){var c=courante;
+  if(c.t==='verdict'){finir();return}
+  if(c.t==='reac'&&s.fin){file=[];if('F1F2F3'.indexOf(s.fin)>=0){finir();return}file.push({t:'verdict'});avancer();return}
+  if(c.t==='ev'&&s.fin){finir();return}
+  avancer()}
+function verifierChute(){QQ.chute(s)}
+
+/* ---------- choisir ---------- */
+function armer(g){if(arme===g){valider(g);return}arme=g;var ge=$('gestes'),tx=$('tx');ge.classList.add('choix-arme');
+  Array.prototype.forEach.call(ge.querySelectorAll('button'),function(b){b.classList.toggle('arme',b.className.split(' ')[0]===g)});
+  if(tx){tx.classList.add('choix-arme');Array.prototype.forEach.call(tx.querySelectorAll('.tp'),function(p){p.classList.toggle('arme',p.getAttribute('data-g')===g)})}
+  $('conf').textContent='Touche encore pour confirmer'}
+function valider(g){arme=null;
+  if(phase==='genre'){s=QQ.nouvelEtat(g==='L'?'f':'m');s.place=QQ.melanger(Math.random);s.alerte={};jauges(false);file=[{t:'intro'},{t:'equipe'}];EV('debut',s.g);avancer();return}
+  if(phase!=='dec')return;
+  var D=QQ.D[s.m];g=QQ.cle(D,g,s);var o=D.o[g];EV('choix',D.id,g);
+  var d=QQ.appliquer(s,g);jauges(true);
+  var p=QQ.reaction(s,D,o,d).map(fr);
+  rendre({t:'reac',r:{img:(o.img||D.img)+'r',lieu:D.lieu,p:p,mois:D.mois+' · '+(s.m)+'/'+QQ.D.length}})}
+
+/* ---------- la fin ---------- */
+function finir(){phase='fin';var F=QQ.FINS[s.fin],TI=(F.titreJ&&s.pop<40)?F.titreJ[s.g==='f'?1:0]:(s.g==='f'&&F.titreF)||F.titre,TY=(F.typeJ&&s.pop<40)?F.typeJ:F.type,neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem('qqc-fins',JSON.stringify(vus))}catch(e){}
+  EV('fin',s.fin,s.m);$('etape').textContent=s.m>=QQ.D.length?'Avril 2022':QQ.D[Math.max(0,s.m-1)].mois;
+  var n=QQ.ORDRE.filter(function(k){return vus[k]}).length;
+  var col=QQ.ORDRE.map(function(k){var f=QQ.FINS[k];return vus[k]?'<div class="'+(k===s.fin?'ici':'')+'" style="background:'+f.fond+'" title="'+f.titre+'">'+k.slice(1)+'</div>':'<div class="vide">?</div>'}).join('');
+  var lignes=QQ.D.slice(0,s.m).map(function(D){var g=s.ch[D.id];if(!g)return'';var pareil=D.hist===g;
+    return '<tr class="'+(pareil?'pareil':'')+'"><td class="m">'+D.mois.replace(/ 20/,' ’')+'</td><td>'+(s.lb[D.id]||QQ.t(D.o[g].lb,s))+(pareil?' ✓':'')+'</td><td>'+fr(D.france)+'</td></tr>'}).join('');
+  var pr=QQ.profil(s);
+  var barre=function(k,nom,c){return '<span>'+nom+'</span><div class="barre"><div style="width:'+Math.max(0,Math.min(100,s[k]))+'%;background:'+c+'"></div></div>'};
+  $('gestes').innerHTML='';
+  $('scene').innerHTML='<div class="fin">'+pic(F.img,'','Fin '+s.fin.slice(1)+' sur 8','<b>'+TY+'</b>'+TI)+'<div class="in">'+
+    '<div class="dest">'+TY+'</div><h2>'+TI+'</h2><div class="txt">'+paras(F.t(s))+'</div>'+
+    '<div class="bilan">'+barre('sante','Santé','#3f8fb8')+barre('eco','Économie','#7c828d')+barre('pop','Popularité','#c4453c')+'</div>'+
+    '<div class="compte">'+(neuf?'Nouvelle fin découverte. ':'')+'Fins découvertes : '+n+' sur 8.</div><div class="collec">'+col+'</div>'+
+    '<div class="btns"><button class="rejouer" id="rej">Rejouer</button></div>'+
+    '<details open><summary>Ta France ressemble à…</summary><p style="margin:6px 0 0;font-style:italic">Les pays dont tes décisions se rapprochent.</p><p style="margin-top:8px"><b>'+pr.nom+'.</b> '+pr.desc+'</p><div class="pays">'+pr.liste.slice(0,6).map(function(x){return '<span>'+x.nom+' · '+x.n+'</span>'}).join('')+'</div>'+
+      '<p class="nb">Chaque choix correspondait à une stratégie réellement suivie par un pays. Ce qui a marché quelque part n’aurait pas forcément marché en France : la géographie, l’âge de la population, les hôpitaux et la confiance envers l’État changent tout.</p></details>'+
+    '<details><summary>Ta France et l’Histoire</summary><table class="comp"><tr><th></th><th>Toi</th><th>La France réelle</th></tr>'+lignes+'</table><p class="nb">✓ : le même choix que la France.</p></details>'+
+    '<details><summary>Ce qui s’est passé ensuite</summary>'+QQ.EPILOGUE.map(function(f){return '<h3>'+f.h+'</h3><p>'+fr(f.p)+'</p>'}).join('')+
+      '<p class="nb">Les événements et les mesures cités sont authentiques. Les conséquences de tes choix dans la partie sont fictives : personne ne peut dire avec certitude ce qui se serait passé si la France avait suivi une autre voie.</p></details>'+
+    '</div></div>';
+  $('rej').onclick=nouvelle}
+
+/* ---------- glisser ---------- */
+function glisse(el){var on=false,x0=0,y0=0;
+  el.onpointerdown=function(e){on=true;x0=e.clientX;y0=e.clientY;el.setPointerCapture(e.pointerId);el.style.transition='none'};
+  el.onpointermove=function(e){if(!on)return;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transform='translate('+dx+'px,'+Math.min(0,dy)+'px) rotate('+dx/25+'deg)'};
+  el.onpointercancel=function(){on=false;el.style.transition='transform .2s';el.style.transform=''};
+  el.onpointerup=function(e){if(!on)return;on=false;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transition='transform .2s';el.style.transform='';
+    if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy))valider(dx<0?'L':'R');else if(dy<-90&&Math.abs(dy)>Math.abs(dx))valider('U')}}
+document.addEventListener('keydown',function(e){var k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U'}[e.key];
+  if(k&&(phase==='dec'||(phase==='genre'&&k!=='U'))){e.preventDefault();armer(k)}
+  else if((e.key==='Enter'||e.key===' ')&&phase==='carte'){e.preventDefault();suite()}});
+window.__T={get s(){return s},nouvelle:nouvelle,choisir:valider,suite:suite,get phase(){return phase},get carte(){return courante}};
+nouvelle();
+})();
+</script>
+<script>window.YM={"jeu": "qqc", "version": "2026-12-11"};</script>
+<script src="../config.js"></script>
+<script src="../panel.js"></script>
+</body>
+</html>
