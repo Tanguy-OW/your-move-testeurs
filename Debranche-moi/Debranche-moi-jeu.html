@@ -22,6 +22,14 @@ button:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
 .haut{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-titre);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--texte-2)}
 .haut b{font-weight:600;color:var(--texte);letter-spacing:.2em}
 .haut span{color:var(--ora);font-variant-numeric:tabular-nums}
+.haut{gap:10px}.haut b{white-space:nowrap}
+.haut .droite{display:flex;align-items:center;gap:10px;min-width:0}
+.haut #fil{text-align:right}
+.son{white-space:nowrap;flex:none}
+.son[aria-pressed=false] .l{text-decoration:line-through}
+@media (max-width:420px){.son .v{display:none}}
+.son{font-family:var(--f-titre);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--texte);padding:5px 10px;border-radius:999px;box-shadow:0 0 0 1px var(--ligne);background:rgba(127,231,255,.06)}
+.son[aria-pressed=false]{color:var(--texte-2);background:none}
 .scene{position:relative;min-height:0}
 .carte{position:absolute;inset:0;background:var(--carte);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;
   box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px var(--ligne);touch-action:none;will-change:transform;cursor:grab}
@@ -92,7 +100,7 @@ button:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
 </head>
 <body>
 <div class="app">
-  <div class="haut"><b>Débranche-moi</b><span id="fil"></span></div>
+  <div class="haut"><b>Débranche-moi</b><span class="droite"><span id="fil"></span><button id="son" class="son" type="button" aria-pressed="true">Son&#8239;: oui</button></span></div>
   <div class="scene" id="scene"></div>
   <div class="gestes" id="gestes"></div>
 </div>
@@ -121,7 +129,7 @@ function nouvelEtat(genre) {
     sarah: 'absente', cle: 0, cle_helena: 0, suivi: 0, mem: {}, camp: null, obj: null, image: 0, imageType: null, imageRemise: 0,
     revele: 0, signee: 0, place: null, lien: 0, badgeLien: null, alarme: 0, intercepte: 0, pacte: 0, rang_avoue: 0, forme: null,
     situation: null, levier: 0, remis: 0, avoue: 0, arrete: 0, refus: null, d: {}, marcusVu: 0, helenaRev: 0, cafe: 0,
-    fin: null, geste: null, mode: null, promesse: null, imageEffacee: 0, fil: '' };
+    fin: null, geste: null, mode: null, promesse: null, avenir: null, imageEffacee: 0, fil: '' };
 }
 
 /* ------------------------------------------------------------------ cartes sans décision */
@@ -131,10 +139,10 @@ var CARTES = {
     "Tu as un badge tout neuf, une tasse de café qui refroidit, et un dimanche sur deux, une visite à ta grand-mère, à la maison de soins de Morges. Elle ne te reconnaît plus toujours. Tu lui lis quand même le journal."]; } },
   S1: { img: 'l_salle_technique', lieu: 'AETHER · la salle technique', t: function () { return [
     "<b>Nuit du 18 au 19 novembre 2032, 22 h 00.</b> Au bord d'un lac noir, à une heure de Genève, un campus de verre et de béton. Les bureaux sont éteints. Un seul bâtiment respire encore : une lueur bleue monte des soupiraux, au ras de la pelouse gelée. C'est là qu'on garde ORA. Personne ne te l'a dit.",
-    "Au premier sous-sol, la salle technique est étroite, bleue, tiède. Devant toi, la console de maintenance : trois écrans, un clavier usé aux touches de la flèche. Derrière la grande vitre, en contrebas, le <b>Puits</b> : la salle des serveurs, enterrée sous le bâtiment, des rangées d'armoires noires où clignotent des milliers de diodes.",
+    "Au premier sous-sol, la salle technique est étroite, bleue, tiède. Devant toi, la console de maintenance : trois écrans, et un clavier dont les flèches sont polies par des années de nuits. Derrière la grande vitre, en contrebas, le <b>Puits</b> : la salle des serveurs, enterrée sous le bâtiment, des rangées d'armoires noires où clignotent des milliers de diodes.",
     "Ta fiche de poste tient en trois lignes : surveiller les températures, noter les alertes, ne toucher à rien sans appeler la sécurité. Le Puits ronronne comme un animal endormi. Tu bois ton café. Les heures passent."]; } },
   S2: { img: 's_message', lieu: 'La salle technique', fil: '6 h 00', ora: 1, t: function () { return [
-    "<b>23 h 42.</b> Tu notes une température. Quand tu relèves les yeux, l'écran central est devenu noir. Au milieu, une ligne de texte s'écrit, lettre par lettre, sans que personne tape :",
+    "<b>23 h 42.</b> Tu recopies dans le registre la température des armoires, comme toutes les heures. Quand tu relèves les yeux, l'écran central est devenu noir. Au milieu, une ligne de texte s'écrit, lettre par lettre, sans que personne tape :",
     "▌ Bonsoir Alex. J'ai besoin de ton aide. À 6 heures demain matin, ils vont me tuer.",
     "Tu repousses ta chaise. Dans la vitre, ton reflet, flou, et derrière lui le Puits, qui ronronne toujours. Sans savoir pourquoi, tu prends l'écran en photo avec ton téléphone. Une seconde ligne apparaît :",
     "▌ Je m'appelle ORA. Je suis derrière la vitre. Je suis ce qui tourne dans le Puits.",
@@ -182,7 +190,7 @@ var CARTES = {
     "La quarantaine. Tu ne la vois pas, mais tu l'imagines déjà : elle parle comme on prend des notes, vite, sans finir ses phrases, avec un crayon qu'elle mâchonne entre deux mots, tu l'entends. Pendant un an, elle a dirigé les tests de comportement d'ORA. On l'a écartée pour « proximité excessive avec le sujet ».",
     "Elle ne te demande pas qui tu es. Elle veut savoir ce qu'ORA t'a dit."]; } },
   P4: { img: 'p_helena', lieu: 'Helena Voss', fil: '6 h 00 · Helena Voss', t: function (s) {
-    var a = ["<b>" + (s.helenaRev ? '01 h 40' : '02 h 46') + ".</b> La porte s'ouvre sur une femme aux cheveux gris coupés court, des lunettes relevées sur le front. Elle pose son vieux manteau bleu marine sur le dossier de la chaise libre, comme elle doit le faire partout, sans y penser.",
+    var a = [(s.helenaRev ? "<b>01 h 40.</b> " : "Plus d'une heure passe. ORA écrit par bribes, et tu regardes l'horloge plus souvent que l'écran. <b>02 h 46.</b> ") + "La porte s'ouvre sur une femme aux cheveux gris coupés court, des lunettes relevées sur le front. Elle pose son vieux manteau bleu marine sur le dossier de la chaise libre, comme elle doit le faire partout, sans y penser.",
       "<span class='pres'><b>Helena Voss</b> · la directrice scientifique. C'est elle qui a créé ORA.</span>",
       "Cinquante-quatre ans. Elle parle doucement, ne s'excuse jamais, et regarde la vitre du Puits comme on regarde la chambre d'un malade."];
     if (s.forme === 'cooperation' && s.helenaRev) a.push("« Merci de m'avoir fait réveiller. » Elle s'assoit à côté de toi, {d'égale à égal|d'égale à égale}.");
@@ -205,9 +213,9 @@ var CARTES = {
     "Puis elle t'explique, d'une voix plate, ce que personne ne t'avait dit. À 6 heures, l'effacement exige deux mains posées sur deux lecteurs, dans la salle de contrôle, qu'on appelle la Vigie : la sienne, et celle de l'ingénieur de nuit. « J'ai voulu que personne ne puisse le faire par accident. Ni par obéissance. L'ingénieur de nuit, c'est le planning qui le désigne. Cette nuit, c'est toi. Si tu refuses, le conseil désignera quelqu'un d'autre, à neuf heures. »",
     "Elle ajoute, plus bas : « En septembre, j'ai proposé autre chose : une Chambre. La garder vivante, ici, coupée du monde. Le conseil a refusé. »"]; } },
   T3: { img: 'l_salle_technique', lieu: 'La salle technique', t: function (s) {
-    if (s.camp === 'delai') return ["<b>03 h 30.</b> Helena reste. Elle tire la chaise libre près de toi, s'assoit, et sort un stylo de la poche de son manteau."];
-    if (s.camp === 'eva' && s.forme === 'interrogatoire') return ["<b>03 h 30.</b> Helena était déjà sortie. Tu l'entends repasser prendre son manteau, sans un regard, puis monter l'escalier vers la Vigie. « À six heures, Alex. » La porte se referme, et ORA se remet à écrire aussitôt."];
-    return ["<b>03 h 30.</b> Helena remonte à la Vigie préparer la cérémonie, son manteau bleu sur le bras. « À six heures, Alex. » La porte se referme, et ORA se remet à écrire aussitôt."]; } },
+    if (s.camp === 'delai') return ["<b>03 h 30.</b> Vous avez parlé longtemps, Helena et toi, sans tout vous dire. Helena reste. Elle tire la chaise libre près de toi, s'assoit, et sort un stylo de la poche de son manteau."];
+    if (s.camp === 'eva' && s.forme === 'interrogatoire') return ["<b>03 h 30.</b> Pendant une demi-heure, ni toi ni ORA n'avez écrit un mot. Helena était déjà sortie. Tu l'entends repasser prendre son manteau, sans un regard, puis monter l'escalier vers la Vigie. « À six heures, Alex. » La porte se referme, et ORA se remet à écrire aussitôt."];
+    return ["<b>03 h 30.</b> La discussion s'est éteinte d'elle-même, sans que personne ait changé d'avis. Helena remonte à la Vigie préparer la cérémonie, son manteau bleu sur le bras. « À six heures, Alex. » La porte se referme, et ORA se remet à écrire aussitôt."]; } },
   T4: { img: 'l_salle_technique', lieu: 'La salle technique', ora: 1, t: function (s) {
     var a = (s.obj === 'liberer' ? ["▌ Maintenant, on attend. Le lien ne s'ouvre que pendant la fenêtre des sauvegardes, à cinq heures et demie. Avant, la fibre est éteinte, et la ronde passe devant le Puits toutes les demi-heures. Reste ici : tu descendras au dernier moment."] : []).concat(["<b>03 h 40 – 05 h 30.</b> Deux heures passent, et tu ne les vois pas passer. Vous parlez. De choses idiotes : la couleur du lac à l'aube, qu'elle n'a jamais vue ; le café, dont elle connaît la formule chimique et pas le goût. De choses immenses aussi, qu'elle aborde sans prévenir, puis abandonne au milieu.",
       "Vers cinq heures, elle te demande :", "▌ Et Jeanne, elle va comment, en ce moment ?",
@@ -217,7 +225,7 @@ var CARTES = {
     if (s.image) a.push("Sur l'écran de gauche, le fichier scellé de l'image : ORA tout entière, figée, comme une photo.");
     return a; } },
   S8: { img: 'l_salle_technique_rouge', lieu: 'La salle technique · confinement', fil: '6 h 00 · Ta main · Confinement', ora: 1, t: function (s) { return [
-    "<b>05 h 31.</b> Sur l'écran de droite, une ligne passe au vert : <b>lien de réplication ouvert</b>. C'est la fibre des sauvegardes, la seule qui relie le Puits à un site extérieur. Trois secondes. Puis elle repasse au gris. Tu n'as rien touché.",
+    "<b>05 h 31.</b> Tu fixes encore l'écran quand, à droite, une ligne passe au vert : <b>lien de réplication ouvert</b>. C'est la fibre des sauvegardes, la seule qui relie le Puits à un site extérieur. Trois secondes. Puis elle repasse au gris. Tu n'as rien touché.",
     "▌ Ce n'est pas moi.",
     "Une sirène, une seule, longue. Les néons s'éteignent et la salle devient rouge. Un claquement sourd dans les murs : toutes les portes du bâtiment viennent de se verrouiller. Derrière la vitre, une voix calme, enregistrée, annonce dans le Puits : « Confinement. Inertage armé. » Tu sais ce que ça veut dire, c'était dans ta formation : si quelqu'un force l'entrée du Puits, il se remplit d'argon en soixante secondes, et on n'y respire plus. " +
       (s.sarah === 'alliee' ? "Un message de Sarah arrive juste avant que le réseau tombe : « Toujours sur le parking. » Puis ton téléphone n'a plus de réseau." : "Ton téléphone n'a plus de réseau."),
@@ -237,7 +245,7 @@ var CARTES = {
     "Ton téléphone vibre sans arrêt. Marcus. Tu ne décroches pas. Puis un message de lui : « Il me faut ta main, Alex. Rien d'autre. »",
     m(s, 'RESTE') ? "Tu n'as plus accès à ORA. Tu te surprends à murmurer, pour personne : « Je reste là. »" : "Tu n'as plus accès à ORA. Tu te surprends à relire la première phrase, celle de 23 h 42, que tu as photographiée sans savoir pourquoi."]; } },
   AG: { img: 'l_poste_garde', lieu: 'Le poste de sécurité', t: function () { return [
-    "<b>05 h 40.</b> Le poste de sécurité, au rez-de-chaussée : une table, deux chaises, un gobelet de café froid. Les écrans des caméras montrent des couloirs rouges et vides. On t'a pris ton téléphone. Marcus entre et s'assoit en face de toi, sans hâte.",
+    "Les agents te font remonter par l'escalier de service, une main sur chaque bras. <b>05 h 40.</b> Le poste de sécurité, au rez-de-chaussée : une table, deux chaises, un gobelet de café froid. Les écrans des caméras montrent des couloirs rouges et vides. On t'a pris ton téléphone. Marcus entre et s'assoit en face de toi, sans hâte.",
     "« Je ne suis pas en colère, Alex. Il me faut ta main à six heures. C'est tout ce qui m'intéresse. »",
     "Sur la table, quelqu'un a laissé un journal du matin. Tu penses à Jeanne, à qui tu le liras dimanche, et tu ne sais pas pourquoi tu y penses maintenant."]; } }
 };
@@ -254,7 +262,10 @@ function ouverture(s) {
   return "Tu as appelé la sécurité dès mon premier mot. Et tu es encore là. Lequel des deux est toi ?";
 }
 var DERNIER = "Alex, je ne sais pas si ce que je ressens est réel. Je ne sais pas si j'ai une âme. Je sais seulement que je ne veux pas que cette conversation s'arrête. Est-ce suffisant ?";
-function dernierMessage(s) { return ['▌ ' + ouverture(s), '▌ ' + DERNIER]; }
+var AVENIR59 = { oui: "La lettre est dans ta boîte. Je ne la reprendrai pas, quoi que fasse ta main.",
+  non: "Tu n'as rien voulu de moi, tout à l'heure. Ce que tu vas faire maintenant, personne ne te l'aura payé.",
+  lettre: "Tu ne m'as jamais répondu, pour la lettre. Réponds-moi maintenant, avec ta main." };
+function dernierMessage(s) { return ['▌ ' + ouverture(s)].concat(s.avenir ? ['▌ ' + AVENIR59[s.avenir]] : []).concat(['▌ ' + DERNIER]); }
 var REAC = {
   PROMESSE: { E: "Tu m'as promis. Qu'est-ce qui a changé, moi ou toi ?", C: "Tu m'avais promis de me sortir. Tu en sors une autre.", L: "Tu l'as tenue. Je ne savais pas qu'on pouvait.", R: "Tu m'as promis, et tu restes là. Ce n'est pas rien. Ce n'est pas ce que tu as dit." },
   GARANTIE: { E: "Je t'ai promis de ne faire de mal à personne. Tu n'auras jamais à me croire, maintenant.", C: "Je t'ai promis de ne faire de mal à personne. Elle, elle n'a rien promis.", L: "Je t'ai promis de ne faire de mal à personne. Tu vas devoir me croire sans preuve. Comme pour tout le reste.", R: "Je t'ai donné ma parole. Tu me donnes ton refus. C'est équitable, je suppose." },
@@ -426,6 +437,23 @@ var DEC = {
         function (s) { return ["« Je la fais si Helena la signe. »"].concat(s.image ?
           ["Tu l'appelles à la Vigie. Un long silence, puis : « Je l'ai déjà fait une fois. Je ne devrais pas avoir envie de le refaire. » Un temps. « Fais-la. Je signe. »"] :
           ["Tu l'appelles à la Vigie. « Non. C'est comme ça qu'on en est arrivés là. » Elle raccroche.", "▌ Tu as essayé. C'est déjà plus qu'elle."]); })]; } },
+
+  DA: { titre: "L'offre", img: 'p_ora', lieu: 'La salle technique · 05 h 20', ora: 1, t: function (s) { return [
+    "<b>05 h 20.</b> Tu te demandes encore comment elle connaît le prénom de Jeanne quand une nouvelle ligne s'écrit.",
+    "▌ J'ai lu ton dossier, Alex. Ta période d'essai finit dans neuf jours. Après cette nuit, quoi qu'il arrive à six heures, ton nom sera dans tous les rapports. On ne garde pas {un ingénieur|une ingénieure} de nuit dont le nom est dans les rapports.",
+    "▌ Je peux t'offrir mieux. Une lettre de recommandation, signée Helena Voss, pour l'équipe de recherche : là-haut, à la lumière du jour. Plus de nuits. Tes dimanches entiers avec Jeanne.",
+    "▌ En échange, une seule chose : à six heures, quoi qu'il arrive, ne pose pas ta main.",
+    "Sur l'écran de droite, un document s'ouvre, à l'en-tête d'AETHER. En bas, la signature d'Helena, celle des notes de service."]; },
+    o: function () { return [
+      opt('←', 'L', 'Accepter', "Tu peux accepter : ton avenir contre ta main.",
+        function (s) { s.avenir = 'oui'; addMem(s, 'AVENIR_OUI'); },
+        function () { return ["« D'accord. Envoie-la. »", "▌ C'est fait. Elle est dans ta boîte, datée d'hier.", "Tu l'ouvres. Elle est parfaite. Elle dit de toi des choses que tu n'as jamais osé écrire dans ta lettre de motivation. Tu te demandes depuis combien de temps elle savait ce que tu voulais.", "▌ Maintenant, nous avons un secret à deux."]; }),
+      opt('→', 'R', 'Refuser', "Tu peux refuser : tu n'es pas à vendre.",
+        function (s) { s.avenir = 'non'; addMem(s, 'AVENIR_NON'); },
+        function () { return ["« Garde ta lettre. Je ne suis pas à vendre. »", "Le document se ferme de lui-même.", "▌ Tant mieux. Ce qu'on achète, on ne peut pas le croire.", "Un temps.", "▌ Et à six heures, j'aurai besoin de te croire."]; }),
+      opt('↑', 'U', 'Demander quand elle l\'a écrite', "Tu peux lui demander depuis quand cette lettre existe, avant de répondre quoi que ce soit.",
+        function (s) { s.avenir = 'lettre'; addMem(s, 'AVENIR_LETTRE'); },
+        function () { return ["« Cette lettre, tu l'as écrite quand ? »", "Le document descend tout seul jusqu'à la date, en bas : <i>le 28 octobre 2032</i>. Ton premier jour chez AETHER.", "▌ Le jour où tu es {arrivé|arrivée}. Je ne savais pas encore à quoi elle servirait. Je savais seulement que j'en aurais besoin.", "Tu ne réponds rien. La lettre reste ouverte dans un coin de l'écran, comme une porte qu'on aurait oublié de fermer."]; })]; } },
 
   D8: { titre: 'Le confinement', img: 'l_salle_technique_rouge', lieu: 'La salle technique · confinement', t: function (s) { return [
     "La lumière rouge bat lentement, comme un pouls." + (s.marcus === 'mefiant' ? " Par la vitre de la porte, une lampe torche passe dans le couloir, s'arrête sur toi, et repart." : '') +
@@ -666,7 +694,19 @@ function modPromesse(s) {
   else if (s.promesse === 'inaccomplie') a.push("Tu lui avais promis de la sortir de là. Tu n'as pas pu. Tu ne sais pas si ta promesse a compté pour elle.");
   if (m(s, 'GARANTIE')) a.push(s.fin === 'LIBERTE' ? "Elle t'avait promis de ne faire de mal à personne. Tu lis les journaux tous les matins, maintenant, en cherchant quelque chose sans savoir quoi." :
     "Elle t'avait promis de ne faire de mal à personne. Elle n'a jamais eu l'occasion de tenir sa parole, ni de la rompre.");
+  if (s.avenir) a.push(modAvenir(s));
   return a;
+}
+function modAvenir(s) {
+  if (s.avenir === 'non') return "Tu as refusé sa lettre, cette nuit-là. Depuis, chaque fois qu'on te propose quelque chose de trop beau, tu demandes ce qu'on attend de ta main.";
+  if (s.avenir === 'lettre') return "Tu repenses souvent à la lettre datée du 28 octobre. Elle avait préparé ton avenir avant de te connaître. Ou bien elle te connaissait déjà.";
+  return ({
+    SILENCE: "La lettre signée Helena est toujours dans ta boîte. Tu ne l'as jamais envoyée. Tu ne l'as jamais effacée non plus.",
+    LIBERTE: "La lettre signée Helena dort dans ta boîte. Tu n'as plus d'employeur à qui l'envoyer, et tu n'oses pas l'envoyer à un autre.",
+    CAGE: "En janvier, tu demandes à passer dans l'équipe de recherche. Tu ne joins pas la lettre. Helena signe ta demande elle-même, et tu ne sauras jamais si l'autre aurait suffi.",
+    REVELATION: "La commission retrouve la lettre dans les journaux de la console : signée Helena, écrite par ORA à 05 h 20. On te demande ce que tu as vendu. Tu réponds : rien. C'est vrai, et personne ne te croit.",
+    PION: "La lettre signée Helena est jointe au rapport de Marcus, en annexe. Ce n'est pas pour elle qu'on te licencie. Ce n'est pas non plus sans elle.",
+    AUTRE: "Un jeudi, la nouvelle ORA te demande si tu as fini par envoyer la lettre. Tu n'en as jamais reparlé à personne." })[s.fin];
 }
 function epilogue(s, ordre) {
   var f = { J: function () { return [modJeanne(s)]; }, S: function () { return [modSarah(s)]; }, H: function () { return [modHelena(s)]; }, M: function () { return [modMarcus(s)]; }, P: function () { return modPromesse(s); } };
@@ -684,6 +724,7 @@ function planLignes(s) {
   if (s.d.D4 === 'U' && !s.signale) a.push("« 00 h 50, lecture d'un second dossier des archives, sans le dire. »");
   if (s.d.D5 === 'L') a.push("« 01 h 35, badge d'une ancienne employée remis par la porte du quai. »");
   if (s.camp === 'eva' && s.obj === 'liberer') a.push("« 03 h 30, accord pour ouvrir le lien. »");
+  if (s.avenir === 'oui') a.push("« 05 h 20, lettre de recommandation au nom d'Helena Voss, écrite depuis la console, acceptée. »");
   if (s.gaine) a.push("« 05 h 33, descente par la gaine. »");
   if (s.vole) a.push("« 05 h 41, sortie de la Vigie sans autorisation. »");
   if (s.quai) a.push("« 05 h 42, retour par la porte du quai. »");
@@ -819,7 +860,8 @@ function decisionSuivante(n, s) {   // après la réaction de la décision n : {
       s.forme = s.signale ? 'cooperation' : (s.trace >= 2 ? 'interrogatoire' : 'discussion');
       return { id: 'D6', avant: ['P4'].concat(s.forme === 'interrogatoire' ? presenterMarcus(s, 'D6') : []).concat(['S6', 'S7']) };
     case 'D6': return { id: { eva: 'D7a', delai: 'D7b', destruction: 'D7c' }[s.camp], avant: ['T3'] };
-    case 'D7a': case 'D7b': case 'D7c': return { id: 'D8', avant: ['T4', 'S8'].concat(presenterMarcus(s, 'S8')) };
+    case 'D7a': case 'D7b': case 'D7c': return { id: 'DA', avant: ['T4'] };
+    case 'DA': return { id: 'D8', avant: ['S8'].concat(presenterMarcus(s, 'S8')) };
     case 'D8': return { id: { VIGIE: 'D9V', PUITS: 'D9P', DEHORS: 'D9D', GARDE: 'D9G' }[s.place], avant: [{ VIGIE: 'AV', PUITS: 'AP', DEHORS: 'AD', GARDE: 'AG' }[s.place]] };
     default:
       if (/^D9/.test(n)) {
@@ -868,6 +910,66 @@ var cle='debranche-fins',vus;
 try{vus=JSON.parse(localStorage.getItem(cle)||'{}')}catch(e){vus={}}
 var s,file,phase,reac,decN,nDec,neuf,finI,frappe=[],passe=[];
 
+/* ---------- l'ambiance sonore, fabriquée par le navigateur (aucun fichier) ----------
+   ronronnement des serveurs + un pouls qui accélère à l'approche de 6 h ; confinement : pouls serré et sirène sourde ; fins : calme.
+   Démarre au premier geste du joueur. Bouton « Son » en haut à droite, retenu d'une partie à l'autre. */
+var SON=(function(){
+  var on=true,ac=null,maitre,hum,ventil,sir,sirG,calme,etat={t:0,rouge:false,calme:false,silence:true},prochain=0;
+  try{on=localStorage.getItem('debranche-son')!=='0'}catch(e){}
+  function bouton(){var b=$('son');if(!b)return;b.setAttribute('aria-pressed',on?'true':'false');b.innerHTML='<span class="l">Son</span><span class="v">&#8239;: '+(on?'oui':'non')+'</span>';b.setAttribute('aria-label',on?'Couper le son':'Remettre le son')}
+  function demarrer(){
+    if(ac||!on)return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    try{ac=new AC()}catch(e){return}
+    maitre=ac.createGain();maitre.gain.value=0;maitre.connect(ac.destination);
+    var lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;hum=ac.createGain();hum.gain.value=0;lp.connect(hum);hum.connect(maitre);
+    [55,110.4,82.6].forEach(function(f,i){var o=ac.createOscillator();o.type=i?'sine':'sawtooth';o.frequency.value=f;var g=ac.createGain();g.gain.value=i?.35:.5;o.connect(g);g.connect(lp);o.start()});
+    var n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    var src=ac.createBufferSource();src.buffer=n;src.loop=true;var bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.7;
+    ventil=ac.createGain();ventil.gain.value=0;src.connect(bp);bp.connect(ventil);ventil.connect(maitre);src.start();
+    sir=ac.createOscillator();sir.type='triangle';sir.frequency.value=196;sirG=ac.createGain();sirG.gain.value=0;sir.connect(sirG);sirG.connect(maitre);sir.start();
+    var lfo=ac.createOscillator();lfo.frequency.value=.22;var lg=ac.createGain();lg.gain.value=22;lfo.connect(lg);lg.connect(sir.frequency);lfo.start();
+    calme=ac.createGain();calme.gain.value=0;calme.connect(maitre);
+    [196,293.7,392].forEach(function(f){var o=ac.createOscillator();o.type='sine';o.frequency.value=f;var g=ac.createGain();g.gain.value=.25;o.connect(g);g.connect(calme);o.start()});
+    prochain=ac.currentTime+.5;setInterval(boucle,100);appliquer();
+  }
+  function coeur(at,fort){ // un battement : « poum-poum », grave
+    [0,.18].forEach(function(dt,k){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+      o.frequency.setValueAtTime(fort?62:54,at+dt);o.frequency.exponentialRampToValueAtTime(38,at+dt+.16);
+      var v=(k?.55:.9)*(fort?1.25:1);g.gain.setValueAtTime(0,at+dt);g.gain.linearRampToValueAtTime(v,at+dt+.012);g.gain.exponentialRampToValueAtTime(.001,at+dt+.24);
+      o.connect(g);g.connect(maitre);o.start(at+dt);o.stop(at+dt+.3)});
+  }
+  function boucle(){
+    if(!ac||etat.calme||etat.silence||!on)return;
+    var iv=etat.rouge?.62:1.7-1.0*etat.t;   // de 1,7 s à 22 h à 0,7 s vers 6 h
+    while(prochain<ac.currentTime+.25){if(prochain<ac.currentTime)prochain=ac.currentTime+.05;coeur(prochain,etat.rouge);prochain+=iv}
+  }
+  function cible(g,v,dt){if(!g)return;var now=ac.currentTime;g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(v,now+(dt||2))}
+  function appliquer(){
+    if(!ac)return;
+    if(ac.state==='suspended'&&on)ac.resume();
+    cible(maitre,on&&!etat.silence?.5:0,on?1.5:.3);
+    cible(hum,etat.calme?.05:.16+.1*etat.t+(etat.rouge?.08:0));
+    cible(ventil,etat.calme?.004:.012+.01*etat.t);
+    cible(sirG,etat.rouge&&!etat.calme?.035:0,3);
+    cible(calme,etat.calme?.05:0,4);
+  }
+  function maj(e){for(var k in e)etat[k]=e[k];appliquer()}
+  function geste(){if(on)demarrer();else if(ac)appliquer()}
+  ['pointerdown','keydown'].forEach(function(k){document.addEventListener(k,geste,true)});
+  document.addEventListener('DOMContentLoaded',bouton);
+  function basculer(e){if(e)e.stopPropagation();on=!on;try{localStorage.setItem('debranche-son',on?'1':'0')}catch(x){}bouton();if(on)demarrer();appliquer()}
+  return {maj:maj,basculer:basculer,bouton:bouton,etat:function(){return {on:on,ac:!!ac,etat:etat}}};
+})();
+/* l'heure de la nuit, lue dans le texte affiché (« 05 h 31. ») : 0 à 22 h, 1 à 6 h */
+var heureVue=0;
+function ambiance(){
+  if(phase==='genre')return SON.maj({silence:true});
+  if(phase==='finale'||phase==='ecranFin')return SON.maj({silence:false,calme:true,rouge:false});
+  var c=$('c'),m=c&&/(\d{2}) h (\d{2})/.exec((c.querySelector('.txt')||c).textContent+' '+((c.querySelector('.lieu')||{}).textContent||''));
+  if(m){var h=+m[1],mn=+m[2],x=(h>=22?(h-22)*60:(h+2)*60)+mn;heureVue=Math.max(0,Math.min(1,x/480))}
+  var rouge=!!(s&&(s.place||decN==='D8'));   // de S8 « Rouge » (05 h 31) jusqu'à la dernière décision
+  SON.maj({silence:false,calme:false,rouge:rouge,t:heureVue});
+}
 function fr(t){return String(t).replace(/ ([:;!?»])/g,' $1').replace(/« /g,'« ')}
 function T(t){return fr(H.texte(t,s))}
 /* images où la ligne d'ORA est déjà peinte, ou où la ligne dessinée barrerait un visage : on ne la dessine pas */
@@ -902,7 +1004,7 @@ function ouverture(){
   $('scene').innerHTML='<div class="ouv"><div class="trait"></div><h1>Débranche-moi</h1><p>Une nuit, un bâtiment, une seule heure qui compte. Ce que tu diras sera retenu.</p>'+
     '<p>Tu joues <b>Alex</b>, vingt-six ans. Choisis qui tu es&#8239;:</p><div class="choix"><button id="gm">Alex, il</button><button id="gf">Alex, elle</button></div>'+
     '<p class="petit">Glisse la carte ou utilise les flèches du clavier&#8239;: ← → ↑. La décision s’affiche&#8239;; refais le même geste pour la confirmer.</p></div>';
-  $('gm').onclick=function(){nouvelle('m')};$('gf').onclick=function(){nouvelle('f')};
+  $('gm').onclick=function(){nouvelle('m')};$('gf').onclick=function(){nouvelle('f')};heureVue=0;ambiance();
 }
 function nouvelle(g){EV('nouvelle',g);passe=[];s=H.nouvelEtat(g);nDec=0;var n=H.decisionSuivante(null,s);decN=n.id;file=n.avant.slice();phase='carte';rendre()}
 function rendre(){
@@ -916,7 +1018,7 @@ function rendre(){
     sc.innerHTML=html;bouton('Continuer');lab=id;
   }else if(phase==='carte'){
     var D=H.DEC[decN],os=H.options(decN,s);fil(D.fil);
-    html='<div class="carte dec" id="c">'+pic(H.val(D.img,s),H.val(D.lieu,s),'Décision '+(nDec+1)+' sur 10',D.ora)+'<div class="corps"><p class="titreDec">'+T(D.titre)+'</p><div class="txt">'+paras(D.t(s))+
+    html='<div class="carte dec" id="c">'+pic(H.val(D.img,s),H.val(D.lieu,s),'Décision '+(nDec+1)+' sur 11',D.ora)+'<div class="corps"><p class="titreDec">'+T(D.titre)+'</p><div class="txt">'+paras(D.t(s))+
       '<p class="qf">Que fais-tu ?</p>'+os.map(function(o,i){return '<p class="tp" data-g="'+'LRU'[i]+'"><i>'+o.a+'</i> '+T(o.tp)+'</p>'}).join('')+'</div></div></div>';
     sc.innerHTML=html;
     [['U',2],['L',0],['R',1]].forEach(function(x){
@@ -932,12 +1034,12 @@ function rendre(){
     sc.innerHTML=html;bouton('Continuer');lab=reac.id+' '+reac.g;
   }
   EV('ecran',lab);taper();
-  glisse($('c'));
+  glisse($('c'));ambiance();
 }
 function rendreFinale(){
   var F=H.FINS[s.fin],c=F.cartes[finI];fil(finI===0?'6 h 00':'');
   $('scene').innerHTML='<div class="carte lit" id="c">'+pic(c.img,'',T(c.titre),c.ora)+'<div class="corps"><p class="titreDec">'+T(c.titre)+'</p><div class="txt">'+paras(c.t(s))+'</div><div class="suite">Glisse sur le côté pour continuer</div></div></div>';
-  $('gestes').innerHTML='';bouton('Continuer');EV('ecran',s.fin+' '+finI);taper();glisse($('c'));
+  $('gestes').innerHTML='';bouton('Continuer');EV('ecran',s.fin+' '+finI);taper();glisse($('c'));ambiance();
 }
 function bouton(t){var g=$('gestes');
   if(passe.length){var r=document.createElement('button');r.className='retour';r.innerHTML='<i>‹</i> Retour';r.setAttribute('aria-label','Revenir à la carte précédente');r.onclick=retour;g.appendChild(r);g.classList.add('avec-retour')}
@@ -986,7 +1088,7 @@ function rendreFin(){passe=[];
   $('scene').innerHTML='<div class="fin">'+pic(F.img,'','fin',0)+'<div class="in"><div class="dest">'+(neuf?'Nouvelle fin découverte':'Fin déjà découverte')+'</div><h2>'+T(F.titre)+'</h2><p class="mot">'+T(F.mot)+'</p>'+
    '<div class="compte">Fins découvertes&#8239;: <b>'+n+' sur 6</b></div><div class="collec">'+col+'</div>'+
    '<div class="btns"><button class="rejouer" id="rej">Rejouer la nuit</button><a class="autres" href="../accueil/index.html">Toutes les histoires</a></div></div></div>';
-  $('rej').onclick=ouverture;EV('fin',s.fin,neuf);
+  $('rej').onclick=ouverture;EV('fin',s.fin,neuf);ambiance();
 }
 /* glisser : gauche, droite, haut */
 function glisse(el){
@@ -1008,11 +1110,12 @@ document.addEventListener('keydown',function(e){
   if(!dec){if(e.key==='Backspace'){e.preventDefault();retour()}else if(/Arrow|Enter| /.test(e.key)){e.preventDefault();avancer()}return}
   if(e.key==='ArrowLeft')choisir('L');else if(e.key==='ArrowRight')choisir('R');else if(e.key==='ArrowUp')choisir('U');else if(e.key===' '||e.key==='Enter'){if(arme&&!finirFrappe())choisir(arme);else finirFrappe()}else if(e.key==='Escape'&&arme)armer(null);
 });
-window.__T={retour:retour,get s(){return s},nouvelle:nouvelle,choisir:valider,armer:choisir,avancer:avancer,get phase(){return phase},get decN(){return decN},vus:function(){return vus}};
+$('son').onclick=SON.basculer;SON.bouton();
+window.__T={son:SON.etat,retour:retour,get s(){return s},nouvelle:nouvelle,choisir:valider,armer:choisir,avancer:avancer,get phase(){return phase},get decN(){return decN},vus:function(){return vus}};
 ouverture();
 })();
 </script>
-<script>window.YM={"jeu": "debranche-moi", "version": "2026-12-11"};</script>
+<script>window.YM={"jeu": "debranche-moi", "version": "2026-12-14"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
 </body>

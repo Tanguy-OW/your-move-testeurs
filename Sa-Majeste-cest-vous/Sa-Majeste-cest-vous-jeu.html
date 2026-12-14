@@ -87,6 +87,11 @@ summary{cursor:pointer;font-family:var(--f-titre);font-weight:600;font-size:19px
 details h3{font-family:var(--f-titre);font-size:17px;margin:12px 0 2px}
 details p{margin:0;font-size:15px;line-height:1.45}
 details .nb{margin-top:12px;font-size:13px;font-style:italic;color:var(--encre-2)}
+.vrai{border-top:1px solid #e0d3b5;padding-top:12px;margin-top:4px}
+.fin .vrai-t{font-family:var(--f-titre);font-weight:600;font-size:22px;line-height:1.1;color:var(--bleu);margin:0 0 2px}
+.vrai h3{font-family:var(--f-titre);font-size:17px;margin:12px 0 2px}
+.vrai p{margin:0;font-size:15px;line-height:1.45}
+.vrai .nb{margin-top:14px;font-size:13px;font-style:italic;color:var(--encre-2)}
 .btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .btns button{min-height:48px;border-radius:12px;font-size:16px}
 .btns .rejouer{background:var(--rouge);color:#fff}
@@ -328,18 +333,33 @@ var FINS = {
     'Demain matin, tu rangeras de nouveau ses chaussettes.']; } }
 };
 
-/* ---------- l'Histoire derrière ton histoire : un fait par place, un fait par fin ---------- */
+/* ---------- « Ce qui était vrai » : à la fin seulement (décision de Tanguy, 14 déc.), une note par décision prise ---------- */
 var FAIT = {
-  roi:   { h: 'La chambre du roi', p: 'La chambre du roi est aussi un lieu de pouvoir. En 1685, elle n’occupe pas encore le centre du château : Louis XIV ne s’y installe qu’en 1701.' },
-  cour:  { h: 'Une cour de milliers de personnes', p: 'Selon les jours, 3 000 à 10 000 personnes se pressent à Versailles. Même le droit de s’asseoir est réglé par l’étiquette.' },
-  fuite: { h: 'Les 357 miroirs', p: 'Construite à partir de 1678, la galerie des Glaces mesure soixante-treize mètres. Ses 357 miroirs couvrent les dix-sept arcades qui font face aux fenêtres.' },
-  F1: { h: 'Vendre plutôt qu’acheter', p: 'Sous Louis XIV, la France cherche à exporter plus qu’elle n’importe. Venise avait le monopole des miroirs : ceux de la galerie des Glaces sortent de la nouvelle manufacture française.' },
-  F2: { h: 'Le lever du roi', p: 'Chaque matin, une centaine d’hommes assistent à l’habillage de Louis XIV. Seuls les plus grands et quelques favoris ont les « grandes entrées ».' },
-  F3: { h: 'La lettre de cachet', p: 'Une lettre signée du roi, contresignée par un secrétaire d’État, suffit pour enfermer quelqu’un sans procès ni appel. La Bastille sert alors de prison d’État.' },
-  F4: { h: 'Le doge de Gênes', p: 'Le 15 mai 1685, le doge vient en personne à Versailles s’excuser devant Louis XIV, après le bombardement de Gênes par la flotte française.' },
-  F5: { h: 'Traverser la galerie', p: 'Pour une réception solennelle, l’ambassadeur traverse toute la galerie des Glaces sous les yeux de la cour, jusqu’au trône placé sur une estrade.' },
-  F6: { h: 'Le Grand Couvert', p: 'Le soir, le roi soupe en public. La foule regarde ; seules quelques dames titrées sont assises. Tous les autres restent debout.' }
+  /* D1 */
+  aveu:      { h: 'Tu as avoué être le valet', p: 'Le vrai premier valet de chambre de Louis XIV, Alexandre Bontemps, était l’un des hommes les plus proches du roi. Il était aussi gouverneur de Versailles.' },
+  imposture: { h: 'Tu as joué le roi', p: 'La perruque faisait le roi : Louis XIV l’adopte dans les années 1670, quand ses cheveux s’éclaircissent, et toute la cour l’imite.' },
+  mathurin:  { h: 'Tu as appelé un garde', p: 'Plusieurs corps de soldats veillent sur le roi, dont les gardes du corps et les Cent-Suisses, des soldats venus de Suisse.' },
+  /* D2 */
+  militaire: { h: 'Tu as signé une alliance militaire', p: 'En 1685, la France est en paix : l’année précédente, elle a signé à Ratisbonne une trêve de vingt ans avec l’empereur et l’Espagne.' },
+  refuse:    { h: 'Tu as refusé le traité', p: 'Le doge de Gênes dont parle l’ambassadeur a existé : le 15 mai 1685, il vient en personne à Versailles s’excuser devant Louis XIV, après le bombardement de sa ville par la flotte française.' },
+  commerce:  { h: 'Tu as proposé du commerce', p: 'Colbert, ministre de Louis XIV mort en 1683, voulait une France qui vende plus qu’elle n’achète. Il a créé des manufactures et des compagnies de commerce, comme la Compagnie des Indes orientales en 1664.' },
+  /* D3 */
+  ambassadeur: { h: 'Tu as rendu le traité à l’ambassadeur', p: 'Les ambassades se succèdent à Versailles. En septembre 1686, celle du roi de Siam y est reçue en grande pompe, dans la galerie des Glaces.' },
+  doc_mathurin: { h: 'Tu as confié le traité à Mathurin', p: 'Les papiers diplomatiques passaient par un secrétaire d’État. En 1685, c’est Colbert de Croissy, le frère de Colbert, qui dirige les Affaires étrangères.' },
+  detruit:   { h: 'Tu as déchiré le traité', p: 'Un traité n’engageait la France qu’une fois ratifié par le roi, et il en existait plusieurs exemplaires : déchirer le tien n’aurait rien effacé.' },
+  /* D4 */
+  roi:   { h: 'Tu as voulu parler au roi en privé', p: 'La chambre du roi est aussi un lieu de pouvoir. En 1685, elle n’occupe pas encore le centre du château : Louis XIV ne s’y installe qu’en 1701.' },
+  cour:  { h: 'Tu t’es retrouvé devant la cour', p: 'Selon les jours, 3 000 à 10 000 personnes se pressent à Versailles. Même le droit de s’asseoir est réglé par l’étiquette.' },
+  fuite: { h: 'Tu as pris la fuite', p: 'La galerie des Glaces, achevée en 1684, mesure soixante-treize mètres. Ses 357 miroirs couvrent les dix-sept arcades qui font face aux fenêtres.' },
+  /* D5 : le destin */
+  F1: { h: 'Ton destin : baron', p: 'Venise avait le monopole des miroirs. Ceux de la galerie des Glaces sortent de la manufacture française créée par Colbert en 1665.' },
+  F2: { h: 'Ton destin : favori du roi', p: 'Chaque matin, une centaine d’hommes assistent à l’habillage de Louis XIV, le lever. Seuls les plus grands et quelques favoris ont les « grandes entrées ».' },
+  F3: { h: 'Ton destin : la Bastille', p: 'Une lettre signée du roi, une lettre de cachet, suffit pour enfermer quelqu’un sans procès ni appel. La Bastille sert alors de prison d’État.' },
+  F4: { h: 'Ton destin : l’exil', p: 'L’exil était une sanction courante : d’un simple ordre, Louis XIV éloignait de la cour, ou du royaume, ceux qui lui déplaisaient.' },
+  F5: { h: 'Ton destin : l’incident diplomatique', p: 'Pour une réception solennelle, un ambassadeur traversait toute la galerie des Glaces sous les yeux de la cour, jusqu’au trône placé sur une estrade.' },
+  F6: { h: 'Ton destin : le pardon', p: 'Le soir, le roi soupe en public : c’est le Grand Couvert. La foule regarde ; seules quelques dames titrées sont assises, tous les autres restent debout.' }
 };
+var INVENTE = 'Valdore, son ambassadeur, son traité et ses fromages sont inventés. Tout le reste de cette page est vrai.';
 
 /* ---------- déroulé ---------- */
 function decisionSuivante(n, s) {
@@ -358,10 +378,10 @@ function jouer(s, id, g) {          // applique le geste g ('L','R','U') à la d
   for (k in o.set) s[k] = o.set[k];
   return o.r(s);
 }
-function faits(s) { return [FAIT[s.pos], FAIT[s.fin]]; }
+function faits(s) { return [FAIT[s.att], FAIT[s.traite], FAIT[s.doc === 'mathurin' ? 'doc_mathurin' : s.doc], FAIT[s.pos], FAIT[s.fin]].filter(Boolean); }
 
 return { WHO: WHO, CARTES: CARTES, DEC: DEC, FINS: FINS, FAIT: FAIT, AVANT: AVANT, decisionSuivante: decisionSuivante,
-  nouvelEtat: nouvelEtat, decision: decision, jouer: jouer, faits: faits, DOC: DOC };
+  nouvelEtat: nouvelEtat, decision: decision, jouer: jouer, faits: faits, INVENTE: INVENTE, DOC: DOC };
 })();
 
 (function(){
@@ -465,7 +485,7 @@ function rendreFin(){passe=[];
    '<div class="compte">Destins découverts : <b>'+n+' sur 6</b></div><div class="collec">'+col+'</div>'+
    '<p class="relance">Et si tu avais pris une autre décision ?</p><div class="btns"><button class="rejouer" id="rej">Rejouer</button><button class="autres" id="aut">Découvrir les autres aventures</button></div>'+
    '<ul class="autresL" id="autL" hidden><li><b>Le Sel et la Couronne</b> — une vie entière, de 16 à 60 ans.</li><li><b>Les Enfants du Vide</b> — à bord d’un vaisseau-monde.</li><li><b>Le Monde en apnée</b> — un sous-marin, 1962.</li><li><b>Fall of Democracy</b> — le 6 janvier 2021, autrement.</li><li><b>The Edge of the World</b> — une stagiaire de la NASA et un secret.</li></ul>'+
-   '<details><summary>L’Histoire derrière ton histoire</summary>'+fa.map(function(f){return '<h3>'+f.h+'</h3><p>'+fr(f.p)+'</p>'}).join('')+'<p class="nb">Les faits historiques sont authentiques. Ton aventure est fictive.</p></details></div></div>';
+   '<section class="vrai"><h2 class="vrai-t">Ce qui était vrai</h2>'+fa.map(function(f){return '<h3>'+f.h+'</h3><p>'+fr(f.p)+'</p>'}).join('')+'<p class="nb">'+fr(H.INVENTE)+'</p></section></div></div>';
   $('rej').onclick=nouvelle;EV('fin',s.fin,neuf);$('aut').onclick=function(){var seul=true;try{seul=window.top===window}catch(e){seul=false}if(seul)location.href='../accueil/index.html';else $('autL').hidden=!$('autL').hidden};
 }
 /* glisser : gauche, droite, haut */
@@ -491,7 +511,7 @@ window.__T={retour:retour,get s(){return s},nouvelle:nouvelle,choisir:valider,ar
 nouvelle();
 })();
 </script>
-<script>window.YM={"jeu": "sa-majeste", "version": "2026-12-11"};</script>
+<script>window.YM={"jeu": "sa-majeste", "version": "2026-12-14"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
 </body>

@@ -57,6 +57,7 @@
     '.ym-lab{display:block;font-size:14px;font-weight:600;margin:10px 0 5px}' +
     '.ym-menu{position:fixed;left:12px;bottom:14px;z-index:9998;display:none;align-items:center;gap:6px;background:#f3c64b;color:#1a1408;font:600 15px/1 -apple-system,"Segoe UI",sans-serif;padding:13px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45)}' +
     '.ym-menu.on{display:flex}.ym-menu:focus-visible{outline:3px solid #fff}' +
+    '.ym-quit{position:fixed;left:0;top:42%;z-index:9998;writing-mode:vertical-rl;transform:rotate(180deg);background:rgba(29,26,21,.82);color:#fbf7ee;font:600 13px/1 -apple-system,"Segoe UI",sans-serif;padding:12px 7px;border-radius:8px 0 0 8px;border:1px solid rgba(255,255,255,.25);border-left:0;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4);letter-spacing:.02em}' +
     '.ym-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:#1d1a15;color:#fbf7ee;padding:10px 16px;border-radius:999px;font:14px -apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)}';
   document.head.appendChild(css);
 
@@ -143,6 +144,20 @@
   function dejaMenu() { // le jeu a-t-il déjà son propre bouton vers les histoires ?
     return Array.prototype.some.call(document.querySelectorAll('a,button'), function (b) { return b !== menu && vis(b) && /toutes les histoires|autres aventures|menu principal/i.test(b.textContent); });
   }
+
+  /* ---------- quitter en cours de partie (retour de Caline, 12 déc.) ---------- */
+  var quit = document.createElement('button'); quit.className = 'ym-quit'; quit.type = 'button'; quit.textContent = 'Quitter';
+  quit.setAttribute('aria-label', 'Quitter la partie et revenir à toutes les histoires');
+  ['pointerdown', 'pointerup'].forEach(function (k) { quit.addEventListener(k, function (e) { e.stopPropagation(); }); });
+  quit.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var v = boite('<h3>Quitter la partie ?</h3><p style="margin:0 0 14px;line-height:1.45">Ce que tu as joué jusqu’ici est bien enregistré. Tu reviendras à la liste des histoires.</p>' +
+      '<div class="ym-btns"><button class="ym-non" type="button" id="ym-rester">Continuer à jouer</button><button class="ym-ok" type="button" id="ym-partir">Quitter</button></div>');
+    v.querySelector('#ym-rester').onclick = function () { v.remove(); };
+    v.querySelector('#ym-partir').onclick = function () { location.href = '../index.html'; };
+  });
+  document.body.appendChild(quit);
+  setInterval(function () { var f = false; try { f = ecran().fin; } catch (_) {} quit.style.display = f || dejaMenu() ? 'none' : ''; }, 500);
 
   /* ---------- « Pas clair ? » ---------- */
   var tab = document.createElement('button'); tab.className = 'ym-tab'; tab.type = 'button'; tab.textContent = 'Pas clair ?';
