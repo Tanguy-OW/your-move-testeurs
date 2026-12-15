@@ -190,9 +190,11 @@ QQ.appliquer = function (s, g) {
   } else (s.saute = s.saute || []).push(D.mois.split(' ')[0].toLowerCase());
 
   /* 1. effets directs */
-  s.leve = '';
+  if (!muet) s.leve = '';   /* pendant un mois sans décision, l'annonce de la levée attend la prochaine carte */
   if (f.r !== undefined) { s.r = f.r; s.rDebut = s.m; s.mes = f.r ? (QQ.t(o.mes, s) || 'les restrictions') : ''; }      /* les mesures restent en place tant qu'on ne les change pas */
   var r = s.r, a = f.a || 0;
+  s.rMois = r;
+  s.memeMes = !muet && f.r === undefined && r >= 2;   /* la décision du mois n'a pas touché aux fermetures en cours */
   s.prep += f.prep || 0; s.vax = borne(s.vax + (f.vax || 0)); s.hop += f.hop || 0;
   s.fat = borne(s.fat + (f.fat || 0)); s.dette = borne(s.dette + (f.dette || 0));
   if (f.soutien !== undefined) s.soutien = f.soutien;
@@ -249,7 +251,7 @@ QQ.appliquer = function (s, g) {
   s.m++;
   /* un confinement ou une fermeture ne dure pas plus de deux mois sans être renouvelé : annoncé au mois suivant */
   s.mesCout = s.mes;   /* ce qui a coûté ce mois-ci, avant une éventuelle levée */
-  if (s.r >= 2 && s.m - s.rDebut >= 2) { s.leve = s.mes; s.r = 1; s.rDebut = s.m; s.mes = 'les règles de distance et les jauges'; }
+  if (s.r >= 2 && s.m - s.rDebut >= 2) { s.leve = s.mes; s.r = 1; s.rDebut = s.m; s.mes = 'les règles de distance et les jauges d’accueil'; }
   QQ.chute(s);
   if (!s.fin && s.m >= QQ.D.length) s.fin = QQ.verdict(s).fin;
   return { avant: avant, apres: { sante: s.sante, eco: s.eco, pop: s.pop } };
@@ -257,13 +259,13 @@ QQ.appliquer = function (s, g) {
 
 /* ---------- l'écho : pourquoi les jauges ont bougé, en mots (la cause la plus forte de chaque mouvement) ---------- */
 QQ.CAUSES = {
-  sante: { '-': { hopital: ['Les réanimations débordent : on transfère des malades d’une région à l’autre.', 'Dans les hôpitaux, on déprogramme des opérations pour faire de la place aux malades du Covid.', 'Hélène Carvin t’envoie chaque soir le nombre de morts du jour, sans commentaire.'],
+  sante: { '-': { hopital: ['Les contaminations des semaines passées arrivent à l’hôpital : les réanimations débordent, on transfère des malades d’une région à l’autre.', 'L’hôpital paie avec retard la vague déjà lancée : on déprogramme des opérations pour faire de la place aux malades du Covid.', 'Ceux qui meurent aujourd’hui ont été contaminés il y a trois semaines : Hélène Carvin t’envoie chaque soir le nombre de morts du jour, sans commentaire.'],
       choix: ['Ta décision se paie dans les hôpitaux.'], spirale: ['La crise économique et la colère finissent par user les hôpitaux.'] },
     '+': { repos: ['Dans les hôpitaux, on souffle un peu : des lits se libèrent.', 'Les soignants prennent enfin quelques jours de repos.'], choix: ['Ta décision protège les plus fragiles.'] } },
   eco: { '-': { mesures: ['Ce que coûte {m}, mois après mois : rideaux baissés, commandes annulées.', 'Chaque mois sous {m} se paie en faillites, te rappelle Paul Esteban.'],
       virus: ['Même sans fermeture, le virus vide les magasins et cloue les salariés malades au lit.', 'Malades et cas contacts désertent les ateliers et les bureaux : l’activité ralentit.'],
       dette: ['La dette pèse : chaque euro emprunté coûte désormais plus cher.'], choix: ['Ta décision coûte à l’économie.'], spirale: ['La santé et la colère du pays freinent l’activité.'] },
-    '+': { aides: ['L’argent public tient les entreprises à flot.', 'Les aides arrivent : à Bercy, on parle d’« activité qui tient ».'], reprise: ['L’activité repart doucement.', 'Les commandes reprennent, les embauches aussi.', 'Les chiffres de l’emploi s’améliorent, mois après mois.', 'À Bercy, on parle de rebond.'], choix: ['Ta décision fait repartir l’activité.'] } },
+    '+': { aides: ['L’argent public tient les entreprises à flot.', 'Les aides arrivent : à Bercy, on parle d’« activité qui tient ».'], reprise: ['Le virus circule peu et presque rien n’est fermé : l’activité repart doucement.', 'Tant que le virus reste bas et le pays ouvert, les commandes reprennent, les embauches aussi.', 'Pays ouvert, virus contenu : les chiffres de l’emploi s’améliorent, mois après mois.', 'Le pays tourne presque normalement : à Bercy, on parle de rebond.'], choix: ['Ta décision fait repartir l’activité.'] } },
   pop: { '-': { mesures: ['Les Français supportent de moins en moins {m}.', 'La lassitude gagne : chaque mois sous {m} use la confiance.'],
       colere: ['Les morts des hôpitaux débordés pèsent sur ta popularité.', '« Ils ont laissé mourir nos anciens » : le slogan circule sur les réseaux.'],
       usure: ['L’usure du pouvoir, mois après mois.'], choix: ['Ta décision passe mal.'], spirale: ['Les hôpitaux à bout et l’économie en berne nourrissent la colère.'] },
@@ -271,7 +273,7 @@ QQ.CAUSES = {
 };
 QQ.NOMS = { sante: 'Santé', eco: 'Économie', pop: 'Popularité' };
 QQ.echo = function (s, d) {
-  var l = [], l2fort = false;
+  var l = [], l2fort = false, dejaMes = false;
   ['sante', 'eco', 'pop'].map(function (k) { return [k, d.apres[k] - d.avant[k]]; })
     .filter(function (x) { return Math.abs(x[1]) >= 1.5; })
     .sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); })
@@ -282,7 +284,12 @@ QQ.echo = function (s, d) {
       if (!best) return;
       s.dits = s.dits || {}; var cle = k + sg + best, n = s.dits[cle] || 0; s.dits[cle] = n + 1;
       var pool = QQ.CAUSES[k][sg][best];
-      l.push('<b>' + QQ.NOMS[k] + ' ' + (sg === '-' ? '▼' : '▲') + '</b> ' + pool[n % pool.length].replace('{m}', s.mesCout || s.mes || 'les restrictions'));
+      /* une baisse qui contredit le geste du mois (aides versées, mesures allégées) : dire que le geste a compté */
+      var plus = '';
+      if (k === 'eco' && sg === '-' && (C.aides || 0) > 0) plus = ' Tes aides amortissent le choc, sans l’effacer.';
+      else if (k === 'eco' && sg === '-' && best === 'mesures' && s.avant && s.rMois < s.avant.r) plus = ' C’est moins qu’avant ta décision, mais les pertes continuent.';
+      else if (best === 'mesures' && sg === '-' && s.memeMes && !dejaMes && (dejaMes = true)) plus = ' Ta décision du mois n’y a rien changé : ' + (s.mesCout || 'cette mesure') + ' reste en vigueur.';
+      l.push('<b>' + QQ.NOMS[k] + ' ' + (sg === '-' ? '▼' : '▲') + '</b> ' + pool[n % pool.length].replace('{m}', s.mesCout || s.mes || 'les restrictions') + plus);
     });
   return l.slice(0, 1).concat(l.length > 1 && l2fort ? [l[1]] : []);
 };
@@ -299,7 +306,7 @@ QQ.etat = function (s) {
   var e = s.eco < 30 ? ' Les faillites se comptent par milliers.' : '';
   var q = s.pop < 30 ? ' La rue gronde.' : '';
   var m = s.r && s.mes ? ' En vigueur : ' + s.mes + '.' : ' Aucune restriction en vigueur.';
-  if (s.leve) m = ' ' + s.leve.charAt(0).toUpperCase() + s.leve.slice(1) + ' a pris fin au bout de deux mois. En vigueur : ' + s.mes + '.';
+  if (s.leve) m = ' Faute d’avoir été prolongé, ' + s.leve + ' a pris fin au bout de deux mois : il ne reste que ' + s.mes + '.';
   var t = '';
   if (s.saute && s.saute.length) { var l = s.saute; t = l[0].charAt(0).toUpperCase() + l[0].slice(1) + (l.length > 1 ? ' et ' + l.slice(1).join(' et ') + ' se sont écoulés' : ' s’est écoulé') + ' sans grande décision. '; }
   return t + h + e + q + (s.m < 2 ? '' : m);
@@ -498,7 +505,7 @@ QQ.D.push({ id: 'D05', mois: 'Mai 2020', titre: 'Sortir ?', img: 'I05', lieu: 'L
   o: {
     L: { lb: function (s) { return s.nconf ? 'Rouvrir par étapes' : 'Garder des règles légères'; },
       tp: function (s) { return s.nconf ? 'Tu peux rouvrir département par département, avec masques, distances et limite de cent kilomètres.' : 'Tu peux tout laisser ouvert, en gardant distances, télétravail et rassemblements limités pour l’été.'; },
-      mes: 'les règles de distance et les jauges', fx: { r: 1, dP: 3 }, tag: 'FR',
+      mes: 'les règles de distance et les jauges d’accueil', fx: { r: 1, dP: 3 }, tag: 'FR',
       pays: '🇫🇷 La France déconfine le 11 mai 2020, par départements verts et rouges.',
       r: function (s) { return s.nconf ? [
         'Le 11 mai, à sept heures, une coiffeuse de Toulouse ouvre son rideau. Quarante clients attendent sur le trottoir.',
@@ -636,14 +643,14 @@ QQ.D.push({ id: 'D09', mois: 'Septembre 2020', titre: 'Relancer', img: 'I09', li
 QQ.D.push({ id: 'D10', mois: 'Octobre 2020', titre: 'La deuxième vague', img: 'I10', lieu: 'L’Élysée, conseil de défense', who: 'sante',
   t: function (s) { return [
     'Les contaminations doublent chaque semaine. À Marseille, les réanimations sont pleines à 90 %. L’hiver arrive.',
-    'Hélène Carvin ne s’assoit pas. « Si nous attendons quinze jours, nous aurons plus de malades qu’en avril. » Paul Esteban répond sans la regarder : « ' + (s.nconf ? 'Un deuxième confinement achèvera les commerces.' : 'Un confinement maintenant achèvera les commerces.') + ' »']; },
+    'Hélène Carvin ne s’assoit pas. « Si nous attendons quinze jours, ' + (s.nconf ? 'nous aurons plus de malades qu’en avril.' : 'nous aurons plus de malades que nous n’avons de lits.') + ' » Paul Esteban répond sans la regarder : « ' + (s.nconf ? 'Un deuxième confinement achèvera les commerces.' : 'Un confinement maintenant achèvera les commerces.') + ' »']; },
   hist: 'L', france: 'Couvre-feu le 17 octobre dans neuf métropoles, puis deuxième confinement le 30 octobre, écoles ouvertes.',
   o: {
     L: { lb: function (s) { return s.nconf ? 'Reconfiner, écoles ouvertes' : 'Confiner, écoles ouvertes'; }, tp: function (s) { return s.nconf ? 'Tu peux reconfiner en gardant écoles, usines et chantiers ouverts. Le pays tiendra-t-il une deuxième fois ?' : 'Tu peux confiner pour la première fois, en gardant écoles, usines et chantiers ouverts. Le pays l’acceptera-t-il, si tard ?'; },
       mes: 'le confinement avec écoles ouvertes', fx: { r: 2 }, set: { nconf: function (s) { return s.nconf + 1; } }, tag: 'FR',
       pays: '🇫🇷 La France reconfine le 30 octobre 2020, en laissant les écoles ouvertes.',
       r: function (s) { return [
-        s.nconf >= 2 ? '« Je sais la lassitude. » Personne n’applaudit plus aux fenêtres.' : '« Je sais que je vous demande beaucoup. » Personne n’applaudit aux fenêtres, cette fois.',
+        s.nconf >= 2 ? '« Je sais la lassitude. » Personne n’applaudit plus aux fenêtres.' : '« Je sais que je vous demande beaucoup. » Personne n’applaudit aux fenêtres.',
         'Les écoliers marchent dans des rues vides vers des classes ouvertes. Le pays tourne à moitié.']; } },
     R: { lb: 'Fermer bars et restaurants', tp: 'Tu peux ne fermer que bars, restaurants et salles de sport : leurs patrons paieront pour tous.',
       mes: 'la fermeture des bars et des restaurants', fx: { r: 1, dE: -1 }, tag: 'DE',
@@ -721,7 +728,7 @@ QQ.D.push({ id: 'D12', mois: 'Décembre 2020', titre: 'Les vaccins', img: 'I12',
 
 QQ.D.push({ id: 'D13', mois: 'Janvier 2021', titre: 'Le variant anglais', img: 'I13', lieu: 'L’Élysée, visioconférence européenne', who: 'sante',
   t: function (s) { return [
-    'Un variant anglais, bien plus contagieux, fait déjà un test positif sur dix, et les doses européennes tardent.',
+    'Un variant anglais, bien plus contagieux, représente déjà un test positif sur dix, et les doses européennes tardent.',
     'La Hongrie achète russe et chinois ; Hélène Carvin se penche : « Il faut gagner du temps. »']; },
   hist: 'L', france: 'Couvre-feu national à 18 heures à partir du 16 janvier 2021, sans reconfinement.',
   o: {
@@ -806,7 +813,7 @@ QQ.D.push({ id: 'D15', mois: 'Mars 2021', titre: 'AstraZeneca', img: 'I15', lieu
 QQ.D.push({ id: 'D16', mois: 'Avril 2021', titre: 'La troisième vague', img: 'I16', lieu: 'Hôpital Bichat, Paris, service de réanimation', who: 'sante',
   t: function (s) { return [
     'En réanimation, des intubés de quarante, cinquante ans ; le chef de service souffle : « On va devoir trier. »',
-    (s.nconf >= 2 ? 'Après ' + s.nconf + ' confinements, ' : '') + 'Paul Esteban veut rouvrir les terrasses en mai.']; },
+    (s.nconf >= 2 ? 'Après ' + (['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept'][s.nconf] || s.nconf) + ' confinements, ' : '') + 'Paul Esteban veut rouvrir les terrasses en mai.']; },
   hist: 'L', france: 'Troisième confinement national à partir du 3 avril 2021 ; écoles rouvertes le 26 avril, collèges et lycées le 3 mai.',
   o: {
     L: { lb: 'Confiner le pays', tp: 'Tu peux confiner un mois, écoles comprises, pour casser la vague.',
@@ -838,7 +845,7 @@ QQ.D.push({ id: 'D17', mois: 'Mai 2021', titre: 'Les terrasses', img: 'I17', lie
   hist: 'L', france: 'Réouverture des terrasses le 19 mai 2021, puis levée du couvre-feu le 20 juin.',
   o: {
     L: { lb: 'Rouvrir par étapes', tp: 'Tu peux rouvrir par étapes : terrasses en mai, salles en juin, couvre-feu ensuite.',
-      mes: 'les jauges et le couvre-feu repoussé', fx: { r: 1, dP: 4, dE: 2 }, tag: 'FR',
+      mes: 'les jauges d’accueil et le couvre-feu repoussé', fx: { r: 1, dP: 4, dE: 2 }, tag: 'FR',
       pays: '🇫🇷 La France rouvre les terrasses le 19 mai 2021, les salles le 9 juin ; couvre-feu levé le 20.',
       r: function () { return [
         'Le 19 mai, sous la pluie, un patron bordelais sert son premier café en terrasse depuis sept mois.']; } },
@@ -849,7 +856,7 @@ QQ.D.push({ id: 'D17', mois: 'Mai 2021', titre: 'Les terrasses', img: 'I17', lie
         'À deux heures du matin, des inconnus s’embrassent sur les quais.',
         'Hélène Carvin t’envoie, sans un mot, la carte des variants en Inde.']; } },
     U: { lb: 'Rouvrir pour les vaccinés', tp: 'Tu peux rouvrir aux seuls vaccinés ou testés ; certains crieront à la discrimination.',
-      mes: 'les jauges et le pass', fx: { r: 1, dP: -2, dE: 2, vax: 2 }, set: { pass: 'sanitaire', vaxR: function (s) { return s.vaxR + 0.1; } }, tag: 'IL',
+      mes: 'les jauges d’accueil et le pass', fx: { r: 1, dP: -2, dE: 2, vax: 2 }, set: { pass: 'sanitaire', vaxR: function (s) { return s.vaxR + 0.1; } }, tag: 'IL',
       pays: '🇮🇱 Israël crée un « pass vert » en février 2021, 🇩🇰 le Danemark son « coronapas » en avril.',
       r: function () { return [
         'Un code QR pour dîner : deux millions de rendez-vous de vaccination en une semaine.',
@@ -1022,7 +1029,7 @@ QQ.D.push({ id: 'D24', mois: 'Décembre 2021', titre: 'Omicron', img: 'I24', lie
   hist: 'L', france: 'Annoncé le 27 décembre 2021 : pas de couvre-feu au réveillon, jauges pour les grands rassemblements, et dès le 3 janvier trois jours de télétravail par semaine quand c’est possible.',
   o: {
     L: { lb: 'Laisser fêter, avec des jauges', tp: 'Tu peux laisser fêter Noël, avec des jauges et du télétravail.',
-      mes: 'les jauges et le télétravail', fx: { r: 1, dP: 1 }, tag: 'FR',
+      mes: 'les jauges d’accueil et le télétravail', fx: { r: 1, dP: 1 }, tag: 'FR',
       pays: '🇫🇷 La France maintient les fêtes, avec des jauges et trois jours de télétravail par semaine.',
       r: function () { return [
         'Les familles se retrouvent, autotest sur la table.',
@@ -1046,7 +1053,7 @@ QQ.D.push({ id: 'D24', mois: 'Décembre 2021', titre: 'Omicron', img: 'I24', lie
 
 QQ.D.push({ id: 'D25', mois: 'Janvier 2022', titre: 'Le pass vaccinal', img: 'I25', lieu: 'L’Assemblée nationale, la nuit', who: 'sante',
   t: function (s) { return [
-    'Omicron déferle ; les non-vaccinés, ' + (s.vax >= 68 ? 'quatre millions d’adultes' : s.vax >= 55 ? 'près de huit millions d’adultes' : 'plus de douze millions d’adultes') + ', occupent la plupart des réanimations.',
+    (s.r >= 2 ? 'Le pays est encore sous ' + s.mes + '. Reste à décider ce qui le remplacera à la réouverture. ' : '') + 'Omicron déferle ; les non-vaccinés, ' + (s.vax >= 68 ? 'quatre millions d’adultes' : s.vax >= 55 ? 'près de huit millions d’adultes' : 'plus de douze millions d’adultes') + ', occupent la plupart des réanimations.',
     (s.pass ? 'Ton pass s’obtient encore avec un test, ' : 'Le pays n’a jamais eu de pass, ') + (s.pass === 'obligation' ? 'et Hélène Carvin juge l’obligation insuffisante. ' : s.pass ? 'et Hélène Carvin veut aller plus loin. ' : 'et Hélène Carvin veut enfin un outil. ') + 'Inès Morel : « Élection dans trois mois. Chaque contrainte coûte des voix, chaque mort aussi. »']; },
   hist: 'L', france: 'Pass vaccinal en vigueur le 24 janvier 2022 : un test négatif ne suffit plus.',
   o: {
@@ -1149,7 +1156,7 @@ function bilanCourt(s) {
   var l = [];
   l.push(s.morts > 110 ? 'les hôpitaux débordés, les morts qu’on comptait chaque soir' : s.morts > 70 ? 'des vagues meurtrières, des hôpitaux qui ont tenu de justesse' : 'des hôpitaux qui ont tenu');
   l.push(s.faillites > 90 ? 'des usines fermées' : s.faillites > 55 ? 'des commerces sauvés, d’autres perdus' : 'une économie qui a résisté');
-  l.push(s.nconf >= 4 ? s.nconf + ' confinements' : s.nconf ? (s.nconf === 1 ? 'un confinement' : s.nconf + ' confinements') : 'pas un seul confinement');
+  l.push(s.nconf > 1 ? (['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept'][s.nconf] || s.nconf) + ' confinements' : s.nconf ? 'un confinement' : 'pas un seul confinement');
   return l.join(', ') + '.';
 }
 
@@ -1292,7 +1299,7 @@ QQ.VERDICT = ['<h1>Le verdict</h1>', '<b>24 avril 2022, 19 h 59.</b> Deux ans et
 QQ.EFFONDRE = {
   sante: 'Ce mois-là, les hôpitaux lâchent. Plus un lit de réanimation libre, de Lille à Marseille ; les ambulances tournent sans savoir où aller.',
   eco: 'Ce mois-là, l’économie lâche. Les faillites tombent par milliers, les banques ferment le robinet, Paul Esteban ne répond plus au téléphone.',
-  pop: 'Ce mois-là, le pays lâche. Les cortèges ne se dispersent plus, les préfectures sont assiégées, tes propres députés réclament ton départ.' };
+  pop: 'Ce mois-là, le pays te lâche. Les cortèges ne se dispersent plus, les préfectures sont assiégées, tes propres députés réclament ton départ.' };
 QQ.reaction = function (s, D, o, d) {
   var k = { F1: 'sante', F2: 'eco', F3: 'pop' }[s.fin];
   var p = k ? ['<b>' + QQ.EFFONDRE[k] + '</b>', o.r(s)[0]] : o.r(s).slice();
