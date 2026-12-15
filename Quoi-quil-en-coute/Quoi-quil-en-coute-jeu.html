@@ -59,6 +59,7 @@ button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
 .txt{font-size:16.5px;line-height:1.5;text-wrap:pretty}
 .txt p{margin:0 0 .5em}
 .carte.dec .txt{font-size:15.5px;line-height:1.45}
+.txt .cause{font-style:normal;font-size:.86em;opacity:.75}
 .txt .etat{font-size:13px;font-style:italic;color:var(--encre-2);border-left:3px solid var(--or);padding-left:8px}
 .txt .qf{font-style:italic;color:var(--bleu);margin-top:.7em}
 .txt .tp{margin:0 0 .3em;padding-left:1.4em;text-indent:-1.4em;font-size:15px}
@@ -194,6 +195,7 @@ QQ.appliquer = function (s, g) {
   if (f.r !== undefined) { s.r = f.r; s.rDebut = s.m; s.mes = f.r ? (QQ.t(o.mes, s) || 'les restrictions') : ''; }      /* les mesures restent en place tant qu'on ne les change pas */
   var r = s.r, a = f.a || 0;
   s.rMois = r;
+  s.rChoisi = !muet && f.r !== undefined;   /* la décision du mois a fixé elle-même le niveau de fermeture */
   s.memeMes = !muet && f.r === undefined && r >= 2;   /* la décision du mois n'a pas touché aux fermetures en cours */
   s.prep += f.prep || 0; s.vax = borne(s.vax + (f.vax || 0)); s.hop += f.hop || 0;
   s.fat = borne(s.fat + (f.fat || 0)); s.dette = borne(s.dette + (f.dette || 0));
@@ -254,7 +256,12 @@ QQ.appliquer = function (s, g) {
   if (s.r >= 2 && s.m - s.rDebut >= 2) { s.leve = s.mes; s.r = 1; s.rDebut = s.m; s.mes = 'les règles de distance et les jauges d’accueil'; }
   QQ.chute(s);
   if (!s.fin && s.m >= QQ.D.length) s.fin = QQ.verdict(s).fin;
-  return { avant: avant, apres: { sante: s.sante, eco: s.eco, pop: s.pop } };
+  var d = { avant: avant, apres: { sante: s.sante, eco: s.eco, pop: s.pop } };
+  /* un mois passé sans décision explique lui aussi ses mouvements, à la carte suivante */
+  s.echoSaute = muet && !s.fin ? QQ.echo(s, d) : null;
+  /* une fermeture décidée ce mois-ci : dire tout de suite qu'elle dure deux mois */
+  s.duree = (s.rChoisi && r >= 2 && !s.fin) ? s.mesCout.charAt(0).toUpperCase() + s.mesCout.slice(1) + ' durera deux mois, sauf si tu en décides autrement.' : '';
+  return d;
 };
 
 /* ---------- l'écho : pourquoi les jauges ont bougé, en mots (la cause la plus forte de chaque mouvement) ---------- */
@@ -289,9 +296,11 @@ QQ.echo = function (s, d) {
       if (k === 'eco' && sg === '-' && (C.aides || 0) > 0) plus = ' Tes aides amortissent le choc, sans l’effacer.';
       else if (k === 'eco' && sg === '-' && best === 'mesures' && s.avant && s.rMois < s.avant.r) plus = ' C’est moins qu’avant ta décision, mais les pertes continuent.';
       else if (best === 'mesures' && sg === '-' && s.memeMes && !dejaMes && (dejaMes = true)) plus = ' Ta décision du mois n’y a rien changé : ' + (s.mesCout || 'cette mesure') + ' reste en vigueur.';
-      l.push('<b>' + QQ.NOMS[k] + ' ' + (sg === '-' ? '▼' : '▲') + '</b> ' + pool[n % pool.length].replace('{m}', s.mesCout || s.mes || 'les restrictions') + plus);
+      var genre = ({ choix: 'ton choix', aides: 'ton choix', mesures: s.rChoisi ? 'ton choix' : 'mesure en vigueur', hopital: 'effet différé', colere: 'effet différé',
+        repos: 'accalmie', reprise: 'accalmie', regain: 'accalmie', virus: 'épidémie', dette: 'effet cumulé', usure: 'effet cumulé', spirale: 'effet cumulé' })[best];
+      l.push('<b>' + QQ.NOMS[k] + ' ' + (sg === '-' ? '▼' : '▲') + '</b> <i class="cause">(' + genre + ')</i> ' + pool[n % pool.length].replace('{m}', s.mesCout || s.mes || 'les restrictions') + plus);
     });
-  return l.slice(0, 1).concat(l.length > 1 && l2fort ? [l[1]] : []);
+  return l.slice(0, 3);
 };
 
 /* un intitulé ou une ligne « Tu peux » peut dépendre de la partie */
@@ -306,7 +315,8 @@ QQ.etat = function (s) {
   var e = s.eco < 30 ? ' Les faillites se comptent par milliers.' : '';
   var q = s.pop < 30 ? ' La rue gronde.' : '';
   var m = s.r && s.mes ? ' En vigueur : ' + s.mes + '.' : ' Aucune restriction en vigueur.';
-  if (s.leve) m = ' Faute d’avoir été prolongé, ' + s.leve + ' a pris fin au bout de deux mois : il ne reste que ' + s.mes + '.';
+  var passe = { sanitaire: 'le pass sanitaire', vaccinal: 'le pass vaccinal', obligation: 'l’obligation vaccinale' }[s.pass];
+  if (s.leve) m = ' Comme prévu, ' + s.leve + ' a pris fin au bout de deux mois. Restent en vigueur : ' + s.mes + (passe ? ', ainsi que ' + passe : '') + '.';
   var t = '';
   if (s.saute && s.saute.length) { var l = s.saute; t = l[0].charAt(0).toUpperCase() + l[0].slice(1) + (l.length > 1 ? ' et ' + l.slice(1).join(' et ') + ' se sont écoulés' : ' s’est écoulé') + ' sans grande décision. '; }
   return t + h + e + q + (s.m < 2 ? '' : m);
@@ -658,7 +668,7 @@ QQ.D.push({ id: 'D10', mois: 'Octobre 2020', titre: 'La deuxième vague', img: '
       r: function () { return [
         'Les restaurateurs de Lyon défilent en tablier, en tapant sur des casseroles. Les autres continuent de travailler.',
         'Hélène Carvin regarde la courbe. Elle ralentit. Elle ne descend pas.']; } },
-    U: { lb: 'Protéger les fragiles', tp: 'Tu peux ne rien fermer et protéger les seuls fragiles, pari de certains scientifiques.',
+    U: { lb: 'Protéger les fragiles', tp: 'Tu peux ne rien fermer et protéger les seuls fragiles : visites limitées en maison de retraite, les plus âgés invités à rester chez eux. C’est le pari de certains scientifiques.',
       fx: { r: 0, dS: -2, dP: 1 }, tag: 'SE',
       pays: '🇸🇪 La Suède ne confine pas et s’en remet aux recommandations. En octobre 2020, des chercheurs signent la « déclaration de Great Barrington » : ne protéger que les fragiles.',
       r: function () { return [
@@ -715,7 +725,7 @@ QQ.D.push({ id: 'D12', mois: 'Décembre 2020', titre: 'Les vaccins', img: 'I12',
       r: function () { return [
         'À la télévision, les médecins se divisent. Le fabricant n’a pas testé cet écart.',
         'Mais en quinze jours, un million de Français ont reçu une dose.']; } },
-    U: { lb: 'Vacciner à toute vitesse', tp: 'Tu peux vacciner jour et nuit, doses payées au prix fort, contre des données sur les vaccinés.',
+    U: { lb: 'Vacciner à toute vitesse', tp: 'Tu peux vacciner jour et nuit : doses payées au prix fort, et données de santé des vaccinés, rendues anonymes, transmises au laboratoire.',
       fx: { vax: 4, dette: 3, dP: -1 }, set: { vaxR: 1.25 }, tag: 'IL',
       pays: '🇮🇱 Dès le 20 décembre 2020, Israël vaccine à un rythme record, payant ses doses plus cher et partageant ses données.',
       r: function () { return [
@@ -822,7 +832,7 @@ QQ.D.push({ id: 'D16', mois: 'Avril 2021', titre: 'La troisième vague', img: 'I
       r: function (s) { return [
         s.nconf >= 4 ? 'Ton ' + s.nconf + 'e confinement. « Jamais deux sans quatre », lit-on en ligne.' : 'Le pays encaisse, trop fatigué pour la colère.',
         'Trois semaines plus tard, les réanimations désemplissent.']; } },
-    R: { lb: 'Un frein automatique', tp: 'Tu peux fermer d’office les seuls départements au-delà d’un seuil.',
+    R: { lb: 'Un frein automatique', tp: 'Tu peux fermer d’office commerces et restaurants, avec couvre-feu, dans les seuls départements où les contaminations dépassent un seuil.',
       mes: 'le frein d’urgence par département', fx: { r: 2, dP: -1 }, tag: 'DE',
       pays: '🇩🇪 L’Allemagne adopte le 23 avril 2021 un « frein d’urgence » : fermetures automatiques au-delà d’un seuil.',
       r: function () { return [
@@ -1034,7 +1044,7 @@ QQ.D.push({ id: 'D24', mois: 'Décembre 2021', titre: 'Omicron', img: 'I24', lie
       r: function () { return [
         'Les familles se retrouvent, autotest sur la table.',
         'En janvier, élèves et enseignants positifs vident les classes.']; } },
-    R: { lb: 'Confiner pour les fêtes', tp: 'Tu peux confiner pendant les fêtes, au prix d’une colère immense.',
+    R: { lb: 'Confiner pour les fêtes', tp: 'Tu peux confiner tout le pays pendant les fêtes, commerces, bars et restaurants fermés, au prix d’une colère immense.',
       mes: 'le confinement des fêtes', fx: { r: 3, dP: -3 }, set: { nconf: function (s) { return s.nconf + 1; } }, tag: 'NL',
       pays: '🇳🇱 Les Pays-Bas se confinent le 19 décembre 2021, pour toutes les fêtes.',
       r: function (s) { return [
@@ -1053,11 +1063,11 @@ QQ.D.push({ id: 'D24', mois: 'Décembre 2021', titre: 'Omicron', img: 'I24', lie
 
 QQ.D.push({ id: 'D25', mois: 'Janvier 2022', titre: 'Le pass vaccinal', img: 'I25', lieu: 'L’Assemblée nationale, la nuit', who: 'sante',
   t: function (s) { return [
-    (s.r >= 2 ? 'Le pays est encore sous ' + s.mes + '. Reste à décider ce qui le remplacera à la réouverture. ' : '') + 'Omicron déferle ; les non-vaccinés, ' + (s.vax >= 68 ? 'quatre millions d’adultes' : s.vax >= 55 ? 'près de huit millions d’adultes' : 'plus de douze millions d’adultes') + ', occupent la plupart des réanimations.',
+    (s.r >= 2 ? 'Reste à décider ce qui remplacera ' + s.mes + ' à la réouverture. ' : '') + 'Omicron déferle ; les non-vaccinés, ' + (s.vax >= 68 ? 'quatre millions d’adultes' : s.vax >= 55 ? 'près de huit millions d’adultes' : 'plus de douze millions d’adultes') + ', occupent la plupart des réanimations.',
     (s.pass ? 'Ton pass s’obtient encore avec un test, ' : 'Le pays n’a jamais eu de pass, ') + (s.pass === 'obligation' ? 'et Hélène Carvin juge l’obligation insuffisante. ' : s.pass ? 'et Hélène Carvin veut aller plus loin. ' : 'et Hélène Carvin veut enfin un outil. ') + 'Inès Morel : « Élection dans trois mois. Chaque contrainte coûte des voix, chaque mort aussi. »']; },
   hist: 'L', france: 'Pass vaccinal en vigueur le 24 janvier 2022 : un test négatif ne suffit plus.',
   o: {
-    L: { lb: 'Le pass vaccinal', tp: 'Tu peux exiger le vaccin partout : un test ne suffira plus.',
+    L: { lb: 'Le pass vaccinal', tp: 'Tu peux exiger le vaccin pour entrer au restaurant, au cinéma ou dans un train : un test ne suffira plus.',
       fx: { vax: 3, dP: -3, dV: -3 }, set: { pass: 'vaccinal' }, tag: 'FR',
       pays: '🇫🇷 La France instaure le pass vaccinal le 24 janvier 2022 : un test négatif ne suffit plus.',
       r: function () { return [
@@ -1304,6 +1314,7 @@ QQ.reaction = function (s, D, o, d) {
   var k = { F1: 'sante', F2: 'eco', F3: 'pop' }[s.fin];
   var p = k ? ['<b>' + QQ.EFFONDRE[k] + '</b>', o.r(s)[0]] : o.r(s).slice();
   QQ.echo(s, d).forEach(function (l) { p.push('<p class="echo">' + l + '</p>'); });
+  if (s.duree) p.push('<p class="echo">' + s.duree + '</p>');
   if (o.pays) p.push('<div class="monde"><b>Dans le monde réel</b>' + o.pays + '</div>');
   if (D.fait && !(D.faitDoublon && D.o[D.hist] === o)) p.push('<div class="fait"><b>Le saviez-vous ?</b> ' + D.fait + '</div>');
   return p;
@@ -1369,7 +1380,7 @@ function rendre(c){courante=c;var sc=$('scene'),ge=$('gestes'),html='';ge.innerH
   else if(c.t==='ev'){var e=c.e;s.vus[e.id]=true;e.fx(s);verifierChute();jauges(true);html=carte(pic(e.img,e.lieu,'Pendant ce temps',''),[med(e.who)].concat(e.t(s)));bouton('Continuer')}
   else if(c.t==='alerte'){s.alerte[c.k]=true;var al=QQ.ALERTE[c.k];html=carte(pic('AL_'+c.k,'L’Élysée','Alerte',''),[med(al.who)].concat(al.t));bouton('Continuer')}
   else if(c.t==='dec'){phase='dec';var D=QQ.D[s.m],O=D.o;
-    html='<div class="carte dec" id="c">'+pic(D.img,D.lieu,'Décision','<b>'+D.mois+'</b>'+D.titre)+'<div class="corps"><p class="mois">'+D.mois+'</p><p class="titreDec">'+D.titre+'</p>'+med(D.who)+'<div class="txt" id="tx"><p class="etat">'+fr(QQ.etat(s))+'</p>'+paras(D.t(s))+'<p class="qf">Que fais-tu ?</p>'+
+    html='<div class="carte dec" id="c">'+pic(D.img,D.lieu,'Décision','<b>'+D.mois+'</b>'+D.titre)+'<div class="corps"><p class="mois">'+D.mois+'</p><p class="titreDec">'+D.titre+'</p>'+med(D.who)+'<div class="txt" id="tx"><p class="etat">'+fr(QQ.etat(s))+'</p>'+(s.echoSaute||[]).map(function(l){return '<p class="echo">'+fr(l)+'</p>'}).join('')+paras(D.t(s))+'<p class="qf">Que fais-tu ?</p>'+
       ['L','R','U'].map(function(g){return '<p class="tp" data-g="'+g+'"><i>'+{L:'←',R:'→',U:'↑'}[g]+'</i> '+fr(QQ.t(O[QQ.cle(D,g,s)].tp,s))+'</p>'}).join('')+'</div></div></div>';
     sc.innerHTML=html;boutons([['U',QQ.t(O[QQ.cle(D,'U',s)].lb,s)],['L',QQ.t(O[QQ.cle(D,'L',s)].lb,s)],['R',QQ.t(O[QQ.cle(D,'R',s)].lb,s)]]);glisse($('c'));return}
   else if(c.t==='reac'){var r=c.r;html=carte(pic(r.img,r.lieu,'Ce que tu as décidé',''),r.p);bouton(s.fin?'Continuer':'Mois suivant')}
