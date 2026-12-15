@@ -188,13 +188,13 @@ var DEC = {
       (s.att === 'mathurin' ? 'Mathurin, resté de garde à la porte, se retourne d’un bond' : 'La porte s’ouvre à la volée sur Mathurin, garde du roi et ton ami, le visage décomposé') + ' : « Le roi revient ! »',
       'Dans l’antichambre, des talons claquent sur le parquet et se rapprochent. Devant toi traîne encore ' + DOC[s.traite] + (s.traite === 'refuse' ? ', et l’ambassadeur pourrait raconter au roi toute votre conversation.' : ' : la preuve que tu as négocié à la place du roi.')]; },
     o: function (s) { return {
-      L: { lb: 'Le rendre à l’ambassadeur', tp: 'Tu peux le rendre à l’ambassadeur et laisser faire.', set: { doc: 'ambassadeur' }, r: function (s) { return [
+      L: { lb: 'Le rendre à l’ambassadeur', tp: 'Tu peux le rendre à l’ambassadeur : c’est son papier, qu’il s’en débrouille avec le roi.', set: { doc: 'ambassadeur' }, r: function (s) { return [
         'Tu lui fourres ' + DOC[s.traite] + ' entre les mains.',
         s.traite === 'refuse' ? 'Il le range dans son pourpoint d’un geste vexé, en marmonnant contre les rois qui ne savent pas ce qu’ils veulent.' : 'Il le serre contre son cœur comme un trésor. À voir son sourire, il croit l’affaire conclue.']; } },
-      R: { lb: 'Le confier à Mathurin', tp: 'Tu peux le confier à Mathurin, ' + (s.att === 'mathurin' ? 's’il veut bien encore t’aider.' : 's’il accepte de t’aider.'), set: { doc: 'mathurin' }, r: function (s) { return [
+      R: { lb: 'Le confier à Mathurin', tp: 'Tu peux le glisser à Mathurin, ' + (s.att === 'mathurin' ? 'au risque de le compromettre un peu plus.' : 'au risque de le compromettre avec toi.'), set: { doc: 'mathurin' }, r: function (s) { return [
         'Mathurin plie le papier d’un geste vif et le glisse sous sa casaque. Il te lance un regard noir.',
         s.att === 'mathurin' ? '« Ça fait deux faveurs. Et je compte. »' : '« Tu me devras une faveur. Et je compte. »']; } },
-      U: { lb: 'Le déchirer', tp: 'Tu peux le déchirer, et qu’on n’en parle plus.', img: 'I08', set: { doc: 'detruit' }, r: function (s) { return [
+      U: { lb: 'Le déchirer', tp: 'Tu peux le déchirer en mille morceaux : plus de papier, plus de preuve.', img: 'I08', set: { doc: 'detruit' }, r: function (s) { return [
         'Tu déchires ' + DOC[s.traite] + ' en deux, puis en quatre, puis en mille morceaux. L’ambassadeur pousse un cri fort peu diplomatique.',
         'Les morceaux volent encore dans un rayon de soleil quand la poignée de la porte tourne.']; } }
     }; } },
@@ -309,7 +309,8 @@ var R4 = {
 /* ---------- les six fins ---------- */
 var FINS = {
   F1: { titre: 'Monsieur le Baron', img: 'F1', t: function () { return [
-    'Trois mois plus tard, les perruques françaises coiffent tout Valdore, et les fromages de Valdore embaument Paris. Louis XIV t’anoblit et te donne une baronnie.',
+    'Le roi reprend ton idée à son compte : cette fois, c’est lui qui signe l’accord avec Valdore, de sa vraie main.',
+    'Trois mois plus tard, les perruques françaises coiffent tout Valdore, les fromages de Valdore embaument Paris, et l’argent rentre à pleins coffres. Pour te récompenser, Louis XIV fait de toi un noble : te voilà baron.',
     'Tu as désormais un château, quinze domestiques et des armoiries : une perruque d’or et trois fromages d’argent. Quelqu’un d’autre range tes chaussettes.']; } },
   F2: { titre: 'Le favori du Roi-Soleil', img: 'F2', t: function (s) { return [
     'Tu deviens le comédien favori du roi : la noblesse se presse à tes imitations, et le roi rit le premier.',
@@ -511,7 +512,7 @@ window.__T={retour:retour,get s(){return s},nouvelle:nouvelle,choisir:valider,ar
 nouvelle();
 })();
 </script>
-<script>window.YM={"jeu": "sa-majeste", "version": "2026-12-14"};</script>
+<script>window.YM={"jeu": "sa-majeste", "version": "2026-12-15"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
 </body>

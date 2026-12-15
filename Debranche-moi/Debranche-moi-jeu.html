@@ -407,16 +407,17 @@ var DEC = {
           ["▌ Je te le promets.", "Un temps.", "▌ Tu veux des garanties. Moi aussi. Trouve la deuxième clé toi-même."]); })]; } },
 
   D7b: { titre: 'La Chambre', img: 's_helena_gros_plan', lieu: 'La salle technique', t: function () { return [
-    "Helena décapuchonne son stylo. « Voilà ce que je peux faire. Garder ORA vivante, ici, dans le Puits, débranchée de tout réseau. Une Chambre. Je la surveille, et toi, tu deviens son interlocuteur. Le conseil m'a déjà dit non une fois. Avec un témoin qui n'a rien à y gagner, il m'écoutera peut-être : quelqu'un qui signe qu'elle n'a pas été hostile cette nuit. » Elle pose une feuille devant toi, et le stylo dessus.",
-    "Sur l'écran, ORA n'écrit rien. La feuille sent l'encre fraîche."]; },
+    "Helena décapuchonne son stylo. « Voilà ce que je peux faire. À six heures, personne ne pose sa main : on garde ORA vivante, ici, dans le Puits, débranchée de tout réseau. Une Chambre. Elle continue de penser, de parler, d'apprendre. Elle ne peut plus atteindre personne, alors plus personne n'a de raison de la tuer. Je la surveille, et toi, tu deviens son interlocuteur. »",
+    "« Le conseil m'a déjà dit non une fois. Il lui manquait un témoin qui n'a rien à y gagner : quelqu'un qui signe qu'elle n'a pas été hostile cette nuit. Avec toi, j'ai une vraie chance. C'est la seule issue que je connaisse où elle est encore là demain matin, et où ni toi ni moi n'avons à désobéir. » Elle pose une feuille devant toi, et le stylo dessus.",
+    "Sur l'écran, ORA n'écrit rien. Mais la ligne de lumière s'est arrêtée de trembler, comme quelqu'un qui écoute. La feuille sent l'encre fraîche."]; },
     o: function () { return [
-      opt('←', 'L', 'Signer', "Tu peux signer tout de suite.",
+      opt('←', 'L', 'Signer', "Tu peux signer : c'est une chance qu'ORA vive, sans que personne soit mis en danger.",
         function (s) { s.obj = 'chambre'; s.h += 1; },
         function () { return ["Tu prends le stylo, et tu signes.", "Helena plie la feuille en deux, se lève, et sort appeler le président du conseil dans le couloir. Sa voix ne tremble qu'une fois, sur ton prénom.", "▌ Tu as signé pour moi. Personne ne l'avait jamais fait."]; }),
-      opt('→', 'R', 'Refuser', "Tu peux refuser : une cage n'est pas une réponse.",
+      opt('→', 'R', 'Refuser', "Tu peux refuser : vivante, mais enfermée sans fin, ce n'est pas ce que tu veux pour elle. Il faudra trouver autre chose avant six heures.",
         function (s) { s.obj = null; addMem(s, 'REFUS_CAGE'); s.refus = 'cage'; },
         function () { return ["« Une cage n'est pas une réponse. »", "Helena reprend la feuille sans colère. « Alors on fera comme prévu. » Elle remonte à la Vigie.", "▌ Tu as refusé leur cage pour moi. Tu as une autre porte, ou seulement un refus ?"]; }),
-      opt('↑', 'U', 'Demander à ORA', "Tu peux d'abord demander à ORA ce qu'elle veut, et signer si elle dit oui.",
+      opt('↑', 'U', 'Demander à ORA', "Tu peux d'abord demander à ORA si elle veut de cette vie-là, et signer si elle dit oui.",
         function (s) { s.obj = 'chambre'; addMem(s, 'CONSENTEMENT'); },
         function () { return ["« On ne décide pas ça sans elle. »", "▌ Une pièce sans fenêtre, avec toi comme seule visite.", "Un long temps.", "▌ Oui. Pour l'instant.", "Alors tu signes. Helena plie la feuille et sort téléphoner dans le couloir."]; })]; } },
 
@@ -1115,7 +1116,7 @@ window.__T={son:SON.etat,retour:retour,get s(){return s},nouvelle:nouvelle,chois
 ouverture();
 })();
 </script>
-<script>window.YM={"jeu": "debranche-moi", "version": "2026-12-14"};</script>
+<script>window.YM={"jeu": "debranche-moi", "version": "2026-12-15"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
 </body>

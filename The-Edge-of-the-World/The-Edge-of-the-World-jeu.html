@@ -1643,7 +1643,7 @@ function where(sc){
   return `<b>${SEQ[sc.seq]||''}</b><br>${t>=1440?'Minuit':hm(t)}${p?' · '+p:''}`;
 }
 function medHTML(w){const p=WHO[w];return p?`<div class="who"><div class="med" style="background:${p.c}">${p.i}${medImg(w)}</div><div class="n">${p.n}<small>${p.l}</small></div></div>`:''}
-function lineHTML(p){return p.say?`<p class="said">${SAY(p.say)}</p>`:`<p class="act">${p.act||p.lb}</p>`}
+function lineHTML(p){return p.say?`<p class="said">${SAY(p.say)}</p>`:`<p class="act">${p.lb}${p.act?' '+p.act:''}</p>`}
 function render(){
   if(phase==='end'){showEnd();return}
   const sc=screen(),isReact=sc.kind==='react';
@@ -1833,7 +1833,7 @@ var rows=e.querySelectorAll('.row'),last=rows[rows.length-1];if(!last)return;
 var r=document.createElement('div');r.className='row';var a=document.createElement('a');a.className='ghost ym-accueil';a.href='../accueil/index.html';a.textContent='Toutes les histoires';
 a.style.cssText='display:flex;align-items:center;justify-content:center;flex:1;text-decoration:none;color:inherit;font-family:inherit';
 r.appendChild(a);last.parentNode.insertBefore(r,last.nextSibling);},500);})();</script>
-<script>window.YM={"jeu": "edge", "version": "2026-12-14"};</script>
+<script>window.YM={"jeu": "edge", "version": "2026-12-15"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
 </body>

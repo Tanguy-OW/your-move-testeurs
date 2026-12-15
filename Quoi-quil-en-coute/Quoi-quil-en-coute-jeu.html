@@ -82,6 +82,9 @@ button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
 .gestes .U{grid-column:1/3;justify-self:center;min-width:60%;justify-content:center}
 .gestes .R{justify-content:flex-end;text-align:right}
 .continuer{grid-column:1/3;justify-content:center!important;background:var(--rouge)!important}
+.gestes.avec-retour{grid-template-columns:auto 1fr}
+.gestes.avec-retour .continuer{grid-column:2/3}
+.gestes .retour{grid-column:1/2;justify-content:center;padding:8px 16px}
 .confirme{grid-column:1/3;text-align:center;font-size:13.5px;color:var(--or-2);font-style:italic;min-height:1.2em;margin:0}
 /* fin */
 .fin{position:absolute;inset:0;overflow:auto;background:var(--carte);border-radius:16px;box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 2px var(--or);touch-action:pan-y}
@@ -1331,7 +1334,7 @@ function jauges(fleches){['sante','eco','pop'].forEach(function(k){var el=docume
   dernier[k]=v})}
 
 /* ---------- la file des cartes ---------- */
-function nouvelle(){EV('nouvelle');s=null;dernier={};file=[{t:'genre'}];phase='carte';rendreJauges0();avancer()}
+function nouvelle(){hist=[];relu=null;EV('nouvelle');s=null;dernier={};file=[{t:'genre'}];phase='carte';rendreJauges0();avancer()}
 function rendreJauges0(){['sante','eco','pop'].forEach(function(k){document.querySelector('.jauge.'+k+' .barre div').style.width='0%'})}
 function prochain(){/* remplit la file pour le mois en cours */
   if(s.fin){file.push({t:'chute'});return}
@@ -1368,11 +1371,21 @@ function rendre(c){courante=c;var sc=$('scene'),ge=$('gestes'),html='';ge.innerH
   sc.innerHTML=html;var cc=$('c');if(cc)cc.classList.add('lit');
 }
 function carte(p,par){return '<div class="carte" id="c">'+p+'<div class="corps"><div class="txt">'+paras(par)+'</div><div class="suite"></div></div></div>'}
-function bouton(t){var b=document.createElement('button');b.className='continuer';b.innerHTML=t+' <i>→</i>';b.onclick=suite;$('gestes').appendChild(b)}
+/* Retour : relire les cartes déjà lues depuis le dernier choix confirmé (un choix confirmé ne se défait pas). On remontre la carte telle qu'elle était, sans rien rejouer. */
+var hist=[],relu=null,libelle='';
+function btnRetour(f){var ge=$('gestes'),r=document.createElement('button');r.className='retour';r.innerHTML='<i>‹</i> Retour';r.setAttribute('aria-label','Relire la carte précédente');r.onclick=f;ge.appendChild(r);ge.classList.add('avec-retour')}
+function bouton(t){libelle=t;if(hist.length)btnRetour(retour);var b=document.createElement('button');b.className='continuer';b.innerHTML=t+' <i>→</i>';b.onclick=suite;$('gestes').appendChild(b)}
+function retour(){if(!hist.length)return;if(!relu)relu={k:hist.length,h:$('scene').innerHTML,e:$('etape').textContent,l:libelle};montrer(relu.k-1)}
+function montrer(k){var ge=$('gestes'),x=k<hist.length?hist[k]:relu;relu.k=k;ge.innerHTML='';ge.className='gestes';$('scene').innerHTML=x.h;$('etape').textContent=x.e;
+  if(k>=hist.length){var l=relu.l;relu=null;bouton(l);return}
+  if(k>0)btnRetour(function(){montrer(k-1)});
+  var b=document.createElement('button');b.className='continuer';b.innerHTML='Continuer <i>→</i>';b.onclick=function(){montrer(k+1)};ge.appendChild(b)}
 function boutons(l){var ge=$('gestes');l.forEach(function(x){var b=document.createElement('button');b.className=x[0];
   b.innerHTML=x[0]==='L'?'<i>←</i> '+x[1]:x[0]==='R'?x[1]+' <i>→</i>':'<i>↑</i> '+x[1];b.onclick=function(){armer(x[0])};ge.appendChild(b)});
   var p=document.createElement('p');p.className='confirme';p.id='conf';ge.appendChild(p)}
 function suite(){var c=courante;
+  if(relu){montrer(relu.k+1);return}
+  hist.push({h:$('scene').innerHTML,e:$('etape').textContent});
   if(c.t==='verdict'){finir();return}
   if(c.t==='reac'&&s.fin){file=[];if('F1F2F3'.indexOf(s.fin)>=0){finir();return}file.push({t:'verdict'});avancer();return}
   if(c.t==='ev'&&s.fin){finir();return}
@@ -1383,8 +1396,8 @@ function verifierChute(){QQ.chute(s)}
 function armer(g){if(arme===g){valider(g);return}arme=g;var ge=$('gestes'),tx=$('tx');ge.classList.add('choix-arme');
   Array.prototype.forEach.call(ge.querySelectorAll('button'),function(b){b.classList.toggle('arme',b.className.split(' ')[0]===g)});
   if(tx){tx.classList.add('choix-arme');Array.prototype.forEach.call(tx.querySelectorAll('.tp'),function(p){p.classList.toggle('arme',p.getAttribute('data-g')===g)})}
-  $('conf').textContent='Touche encore pour confirmer'}
-function valider(g){arme=null;
+  $('conf').textContent='Touche encore, ou glisse à nouveau, pour confirmer'}
+function valider(g){arme=null;hist=[];relu=null;
   if(phase==='genre'){s=QQ.nouvelEtat(g==='L'?'f':'m');s.place=QQ.melanger(Math.random);s.alerte={};jauges(false);file=[{t:'intro'},{t:'equipe'}];EV('debut',s.g);avancer();return}
   if(phase!=='dec')return;
   var D=QQ.D[s.m];g=QQ.cle(D,g,s);var o=D.o[g];EV('choix',D.id,g);
@@ -1393,7 +1406,7 @@ function valider(g){arme=null;
   rendre({t:'reac',r:{img:(o.img||D.img)+'r',lieu:D.lieu,p:p,mois:D.mois+' · '+QQ.rang(s.m-1)+'/'+QQ.nDec()}})}
 
 /* ---------- la fin ---------- */
-function finir(){phase='fin';var F=QQ.FINS[s.fin],TI=(F.titreJ&&s.pop<40)?F.titreJ[s.g==='f'?1:0]:(s.g==='f'&&F.titreF)||F.titre,TY=(F.typeJ&&s.pop<40)?F.typeJ:F.type,neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem('qqc-fins',JSON.stringify(vus))}catch(e){}
+function finir(){hist=[];relu=null;phase='fin';var F=QQ.FINS[s.fin],TI=(F.titreJ&&s.pop<40)?F.titreJ[s.g==='f'?1:0]:(s.g==='f'&&F.titreF)||F.titre,TY=(F.typeJ&&s.pop<40)?F.typeJ:F.type,neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem('qqc-fins',JSON.stringify(vus))}catch(e){}
   EV('fin',s.fin,s.m);$('etape').textContent=s.m>=QQ.D.length?'Avril 2022':QQ.D[Math.max(0,s.m-1)].mois;
   var n=QQ.ORDRE.filter(function(k){return vus[k]}).length;
   var col=QQ.ORDRE.map(function(k){var f=QQ.FINS[k];return vus[k]?'<div class="'+(k===s.fin?'ici':'')+'" style="background:'+f.fond+'" title="'+f.titre+'">'+k.slice(1)+'</div>':'<div class="vide">?</div>'}).join('');
@@ -1421,15 +1434,16 @@ function glisse(el){var on=false,x0=0,y0=0;
   el.onpointermove=function(e){if(!on)return;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transform='translate('+dx+'px,'+Math.min(0,dy)+'px) rotate('+dx/25+'deg)'};
   el.onpointercancel=function(){on=false;el.style.transition='transform .2s';el.style.transform=''};
   el.onpointerup=function(e){if(!on)return;on=false;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transition='transform .2s';el.style.transform='';
-    if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy))valider(dx<0?'L':'R');else if(dy<-90&&Math.abs(dy)>Math.abs(dx))valider('U')}}
+    if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy))armer(dx<0?'L':'R');else if(dy<-90&&Math.abs(dy)>Math.abs(dx))armer('U')}}
 document.addEventListener('keydown',function(e){var k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U'}[e.key];
   if(k&&(phase==='dec'||(phase==='genre'&&k!=='U'))){e.preventDefault();armer(k)}
-  else if((e.key==='Enter'||e.key===' ')&&phase==='carte'){e.preventDefault();suite()}});
+  else if((e.key==='Enter'||e.key===' ')&&phase==='carte'){e.preventDefault();suite()}
+  else if(e.key==='Backspace'&&phase==='carte'&&hist.length){e.preventDefault();if(relu&&relu.k>0)montrer(relu.k-1);else if(!relu)retour()}});
 window.__T={get s(){return s},nouvelle:nouvelle,choisir:valider,suite:suite,get phase(){return phase},get carte(){return courante}};
 nouvelle();
 })();
 </script>
-<script>window.YM={"jeu": "qqc", "version": "2026-12-14"};</script>
+<script>window.YM={"jeu": "qqc", "version": "2026-12-15"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
 </body>
