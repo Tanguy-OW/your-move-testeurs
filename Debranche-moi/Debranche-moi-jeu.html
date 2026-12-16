@@ -40,8 +40,7 @@ button:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
 .pic .trait{position:absolute;left:8%;right:8%;top:50%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ora) 20%,var(--ora-2) 50%,var(--ora) 80%,transparent);
   box-shadow:0 0 12px var(--ora),0 0 28px rgba(127,231,255,.5);animation:ondule 3.2s ease-in-out infinite}
 @keyframes ondule{0%,100%{transform:scaleY(1) translateY(0);opacity:.85}50%{transform:scaleY(1.8) translateY(-1px);opacity:1}}
-.pic.ok .trait{opacity:.6}
-.pic.ok.ligne .trait{display:none} /* l'image montre déjà la ligne d'ORA */
+.pic.ok .trait{display:none} /* 16 déc. : sur une illustration, la ligne dessinée flottait au milieu de l'image (retour de Tanguy) ; elle ne reste que si l'image manque */
 .corps{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:14px 18px 16px;overflow:auto;scrollbar-width:thin}
 .txt{font-size:16.5px;line-height:1.5;text-wrap:pretty}
 .txt p{margin:0 0 .55em}
