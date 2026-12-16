@@ -1116,6 +1116,102 @@ window.__T={son:SON.etat,retour:retour,get s(){return s},nouvelle:nouvelle,chois
 ouverture();
 })();
 </script>
+<!-- Mini-animations des illustrations (essai du 16 déc.) : tout en code, aucune vidéo, aucun fichier en plus.
+     Chaque image reçoit un mouvement lent de caméra, plus un effet choisi selon ce qu'elle montre :
+     pluie, brume, alarme rouge, voyants des serveurs, ligne d'ORA qui respire, lampe chaude, reflets sur l'eau, poussière.
+     Branché par build.py sans toucher au reste du jeu (python3 build.py fixe pour une version sans). -->
+<style>
+.pic img{animation:camera 22s ease-in-out infinite alternate;transform-origin:50% 45%;will-change:transform}
+.pic.a-zoom img{animation-name:cameraZoom}
+@keyframes camera{0%{transform:scale(1.04) translate(-1%,0)}100%{transform:scale(1.11) translate(1.2%,-1%)}}
+@keyframes cameraZoom{0%{transform:scale(1.02)}100%{transform:scale(1.14)}}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+/* pluie : deux rideaux de gouttes qui tombent en biais, à deux vitesses */
+.fx.pluie::before,.fx.pluie::after{content:'';position:absolute;inset:-60% -20%;
+  background-image:repeating-linear-gradient(103deg,transparent 0 14px,rgba(200,220,240,.18) 14px 15px,transparent 15px 31px);
+  background-size:100% 46px;animation:pluie .55s linear infinite;mix-blend-mode:screen}
+.fx.pluie::after{background-image:repeating-linear-gradient(100deg,transparent 0 23px,rgba(220,235,250,.12) 23px 24px,transparent 24px 47px);
+  background-size:100% 70px;animation-duration:.9s;opacity:.8}
+@keyframes pluie{from{transform:translate(0,-46px)}to{transform:translate(-10px,0)}}
+/* brume : un voile qui dérive lentement */
+.fx.brume{background:radial-gradient(ellipse 40% 30% at 30% 70%,rgba(220,228,240,.22),transparent 70%),radial-gradient(ellipse 35% 25% at 75% 60%,rgba(220,228,240,.16),transparent 70%);
+  filter:blur(6px);animation:brume 18s ease-in-out infinite alternate}
+@keyframes brume{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+/* alarme : la lumière rouge bat avec le cœur (même rythme que le son en mode rouge), et un gyrophare balaie */
+.fx.alarme{background:radial-gradient(ellipse at 50% 20%,rgba(255,30,30,.42),rgba(120,0,0,.1) 60%,transparent 80%);mix-blend-mode:screen;animation:alarme 1.24s ease-out infinite}
+@keyframes alarme{0%{opacity:.15}12%{opacity:1}30%{opacity:.35}42%{opacity:.75}100%{opacity:.1}}
+.fx.gyro{background:conic-gradient(from 0deg at 50% 0%,transparent 0 40deg,rgba(255,60,40,.28) 55deg,transparent 75deg 360deg);mix-blend-mode:screen;animation:gyro 2.6s linear infinite;transform-origin:50% 0}
+@keyframes gyro{from{transform:rotate(-70deg)}to{transform:rotate(290deg)}}
+/* voyants : de petites diodes qui clignotent, posées au hasard */
+.fx .led{position:absolute;width:3px;height:3px;border-radius:50%;background:#9ff0ff;box-shadow:0 0 6px 2px rgba(127,231,255,.7);opacity:0;animation:led 2.4s steps(1) infinite}
+.fx .led.v{background:#9fffb0;box-shadow:0 0 6px 2px rgba(80,255,120,.7)}
+.fx .led.r{background:#ff8a80;box-shadow:0 0 6px 2px rgba(255,60,40,.7)}
+@keyframes led{0%{opacity:0}8%{opacity:.95}16%{opacity:.2}24%{opacity:.9}40%{opacity:0}}
+/* ORA : la ligne de l'écran respire, une lueur cyan qui monte et descend */
+.fx.ora{background:radial-gradient(ellipse 46% 9% at 50% var(--y,50%),rgba(127,231,255,.55),rgba(127,231,255,.08) 60%,transparent 75%);mix-blend-mode:screen;animation:souffle 3.2s ease-in-out infinite}
+@keyframes souffle{0%,100%{opacity:.25}50%{opacity:1}}
+/* vert : la baie libérée scintille */
+.fx.vert{background:radial-gradient(ellipse 30% 35% at var(--x,50%) 45%,rgba(60,255,110,.35),transparent 70%);mix-blend-mode:screen;animation:vacille 2.2s infinite}
+@keyframes vacille{0%,100%{opacity:.5}20%{opacity:.9}23%{opacity:.4}26%{opacity:.85}60%{opacity:.6}}
+/* lampe chaude : une flamme de lampe de bureau, à peine */
+.fx.chaud{background:radial-gradient(ellipse 50% 50% at 25% 35%,rgba(255,190,110,.22),transparent 70%);mix-blend-mode:screen;animation:vacille 4s infinite}
+/* reflets : des éclats de soleil qui s'allument et s'éteignent sur l'eau */
+.fx .eclat{position:absolute;width:5px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,250,235,.8);opacity:0;animation:eclat 1.8s ease-in-out infinite}
+@keyframes eclat{0%,100%{opacity:0;transform:scaleX(.4)}45%{opacity:.9;transform:scaleX(1.4)}}
+/* poussière : des grains qui flottent dans la lumière */
+.fx .grain{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(230,240,255,.7);animation:grain linear infinite}
+@keyframes grain{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}85%{opacity:.6}100%{transform:translate(var(--dx),-60px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pic img,.fx,.fx *,.fx::before,.fx::after{animation:none!important}}
+</style>
+<script>
+(function(){
+  /* ce que montre chaque image → les effets qu'on lui ajoute */
+  var A={
+    l_archives:'poussiere', l_salle_technique:'serveurs', p_alex_dos:'serveurs', p_helena:'serveurs', p_marcus:'serveurs',
+    l_lac_aube:'pluie brume', l_toit_aube:'pluie brume', l_parking_aube:'pluie', p_sarah:'vitre zoom', f_debat:'pluie',
+    l_puits_rouge:'alarme gyro ledsR', l_salle_technique_rouge:'alarme gyro', l_vigie_rouge:'alarme', s_cle:'alarme zoom', l_poste_garde:'alarme',
+    s_lien:'alarme vert ledsV', f_liberte:'vert ledsV',
+    p_ora:'ora zoom', s_message:'ora', f_autre_avant:'ora', f_message_inconnu:'zoom',
+    f_chambre:'chaud', f_chambre_annees:'chaud', f_chambre_porte:'poussiere', f_scelles:'poussiere',
+    f_liberte_lac:'reflets', f_revelation:'reflets brume', f_pion_ehpad:'brume', f_silence_jeanne:'brume',
+    s_helena_gros_plan:'zoom', f_silence:'zoom'
+  };
+  /* hauteur de la ligne d'ORA dans l'image, et position de la baie verte */
+  var Y={p_ora:'52%',s_message:'73%',f_autre_avant:'45%'}, X={s_lien:'50%',f_liberte:'40%'};
+  function r(a,b){return a+Math.random()*(b-a)}
+  function leds(n,cl){var h='';for(var i=0;i<n;i++)h+='<i class="led '+cl+'" style="left:'+r(3,97).toFixed(1)+'%;top:'+r(8,70).toFixed(1)+'%;animation-delay:-'+r(0,2.4).toFixed(2)+'s;animation-duration:'+r(1.6,3.4).toFixed(2)+'s"></i>';return h}
+  function grains(n){var h='';for(var i=0;i<n;i++)h+='<i class="grain" style="left:'+r(5,95).toFixed(1)+'%;top:'+r(30,100).toFixed(1)+'%;--dx:'+r(-25,25).toFixed(0)+'px;animation-duration:'+r(7,14).toFixed(1)+'s;animation-delay:-'+r(0,14).toFixed(1)+'s"></i>';return h}
+  /* éclats sur l'eau : surtout sous le soleil, dans le bas de l'image */
+  var EAU={f_liberte_lac:[55,95,45,100],f_revelation:[62,92,0,100]};
+  function eclats(n,id){var z=EAU[id]||[60,95,0,100],h='';for(var i=0;i<n;i++)h+='<i class="eclat" style="top:'+r(z[0],z[1]).toFixed(1)+'%;left:'+r(z[2],z[3]).toFixed(1)+'%;animation-delay:-'+r(0,1.8).toFixed(2)+'s;animation-duration:'+r(1.2,2.6).toFixed(2)+'s"></i>';return h}
+  function decorer(p){
+    if(p.dataset.anim)return;p.dataset.anim=1;
+    var img=p.querySelector('img');if(!img)return;
+    var id=(img.getAttribute('src').match(/img\/(.+)\.jpg/)||[])[1],e=(A[id]||'').split(' '),h='';
+    if(e.indexOf('zoom')>=0)p.classList.add('a-zoom');
+    if(e.indexOf('pluie')>=0)h+='<div class="fx pluie"></div>';
+    /* dans la voiture : la pluie seulement derrière la vitre, pas sur le visage */
+    if(e.indexOf('vitre')>=0)h+='<div class="fx pluie" style="-webkit-mask:linear-gradient(90deg,transparent 52%,#000 64%);mask:linear-gradient(90deg,transparent 52%,#000 64%);opacity:.7"></div>';
+    if(e.indexOf('brume')>=0)h+='<div class="fx brume"></div>';
+    if(e.indexOf('alarme')>=0)h+='<div class="fx alarme"></div>';
+    if(e.indexOf('gyro')>=0)h+='<div class="fx gyro"></div>';
+    if(e.indexOf('ora')>=0)h+='<div class="fx ora" style="--y:'+(Y[id]||'50%')+'"></div>';
+    if(e.indexOf('vert')>=0)h+='<div class="fx vert" style="--x:'+(X[id]||'50%')+'"></div>';
+    if(e.indexOf('chaud')>=0)h+='<div class="fx chaud"></div>';
+    if(e.indexOf('reflets')>=0)h+='<div class="fx">'+eclats(26,id)+'</div>';
+    if(e.indexOf('serveurs')>=0)h+='<div class="fx">'+leds(16,'')+'</div>';
+    if(e.indexOf('ledsR')>=0)h+='<div class="fx">'+leds(12,'r')+'</div>';
+    if(e.indexOf('ledsV')>=0)h+='<div class="fx">'+leds(10,'v')+'</div>';
+    if(e.indexOf('poussiere')>=0)h+='<div class="fx">'+grains(18)+'</div>';
+    if(h)img.insertAdjacentHTML('afterend',h);   /* sous la ligne d'ORA, le lieu et le type, qui restent lisibles */
+  }
+  function tout(){document.querySelectorAll('.pic').forEach(decorer)}
+  document.addEventListener('DOMContentLoaded',function(){
+    tout();new MutationObserver(tout).observe(document.getElementById('scene'),{childList:true,subtree:true});
+  });
+})();
+</script>
+
 <script>window.YM={"jeu": "debranche-moi", "version": "2026-12-16"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
