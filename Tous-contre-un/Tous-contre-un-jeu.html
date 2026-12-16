@@ -27,13 +27,14 @@ button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 <body>
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(4vw,16px) 0;color:var(--silver);max-width:640px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:12px}#son{background:none;border:1px solid currentColor;color:inherit;border-radius:50%;width:28px;height:28px;padding:0;font-size:14px;line-height:1;cursor:pointer;opacity:.85}#son.off{opacity:.4;text-decoration:line-through}
 .top h1{font-size:20px}.top small{font-size:14px;opacity:.8}
 .duels{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:30px;padding:10px 16px 0}
 .chip{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;white-space:nowrap}
 .chip.rel{background:var(--silver);color:var(--blue)}
 .chip.rel.neg{background:#0c1430;color:#fff;border:1px solid var(--silver)}
 </style>
-<header class="top"><h1>Tous contre un</h1><small id="step">D'après Dumas</small></header>
+<header class="top"><h1>Tous contre un</h1><span class="hd"><small id="step">D'après Dumas</small><button id="son" type="button" aria-label="Couper la musique" title="Musique">♪</button></span></header>
 <div class="duels" id="duels" aria-live="polite"></div>
 
 <style>
@@ -394,18 +395,30 @@ reset();show();
 }
 
 </script>
+<script>
+/* musique d'ambiance (cape et épée, composée par IA, 16 déc.) : démarre au premier geste du joueur, en boucle, bouton ♪ pour couper */
+(function(){
+  var a=new Audio('snd/ambiance.mp3'),b=document.getElementById('son'),coupe=false,parti=false;
+  a.loop=true;a.volume=.3;a.preload='auto';
+  try{coupe=localStorage.getItem('tcu-son')==='off'}catch(e){}
+  function maj(){b.classList.toggle('off',coupe);b.setAttribute('aria-label',coupe?'Remettre la musique':'Couper la musique')}
+  function jouer(){if(coupe)return;var p=a.play();if(p&&p.catch)p.catch(function(){});parti=true}
+  function premier(e){if(e&&e.target===b)return;if(!parti)jouer()}
+  ['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,premier,{passive:true})});
+  b.addEventListener('click',function(e){e.stopPropagation();coupe=!coupe;try{localStorage.setItem('tcu-son',coupe?'off':'on')}catch(x){}
+    if(coupe)a.pause();else jouer();maj()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)a.pause();else if(parti&&!coupe)jouer()});
+  maj();
+})();
+</script>
 <!--ANIME-->
 <script>
 /* Tous contre un : ce que montre chaque image → ses effets (moteur.html) */
 window.ANIME = { sel: '.art img', obs: 'body',
-  A: {
-    dartagnan: 'soleil', rue: 'soleil feuilles', aramis: 'soleil', jussac: 'soleil glint', temoins: 'soleil',
-    athos: 'zoom soleil', porthos: 'zoom soleil',
-    combat: 'video',                    /* le duel : poussière et lames qui brillent */
-    'fin-a': 'soleil glint',             /* les quatre épées levées au couchant */
-    'fin-b': 'chaud',                    /* le palais aux bougies */
-    'fin-c': 'reflets',                  /* le quai au crépuscule */
-    'fin-d': 'brumeforte'                /* le brouillard, le chapeau à terre */
+  A: {   /* plans vidéo faits par IA (16 déc.) ; rue et temoins repartent à l'envers ; fin-d jouée une fois (les trois s'éloignent dans la brume) */
+    dartagnan: 'video', rue: 'video', aramis: 'video', jussac: 'video', temoins: 'video',
+    athos: 'video', porthos: 'video', combat: 'video',
+    'fin-a': 'video', 'fin-b': 'video', 'fin-c': 'video', 'fin-d': 'video une'
   },
   P: { combat: { lames: [[57, 22], [40, 30]] }, 'fin-a': { lames: [[44, 8], [52, 6], [60, 10]], sx: '50%' }, jussac: { lames: [[80, 18]] },
     'fin-b': { fx: '15%', fy: '30%' }, 'fin-c': { eau: [52, 68, 0, 40] }, rue: { sx: '70%', n: 10 }, aramis: { sx: '40%' } } };
