@@ -1164,8 +1164,9 @@ QQ.D.push({ id: 'D28', mois: 'Avril 2022', titre: 'La campagne', img: 'I28', lie
 QQ.libre = function (s) { return !s.r && !s.pass; };
 function bilanCourt(s) {
   var l = [];
-  l.push(s.morts > 110 ? 'les hôpitaux débordés, les morts qu’on comptait chaque soir' : s.morts > 70 ? 'des vagues meurtrières, des hôpitaux qui ont tenu de justesse' : 'des hôpitaux qui ont tenu');
-  l.push(s.faillites > 90 ? 'des usines fermées' : s.faillites > 55 ? 'des commerces sauvés, d’autres perdus' : 'une économie qui a résisté');
+  /* relecture GPT du 16 déc. : le bilan suit aussi les jauges affichées, pas seulement les morts et faillites cumulés */
+  l.push(s.morts > 110 || s.sante < 20 ? 'les hôpitaux débordés, les morts qu’on comptait chaque soir' : s.morts > 70 || s.sante < 45 ? 'des vagues meurtrières, des hôpitaux qui ont tenu de justesse' : 'des hôpitaux qui ont tenu');
+  l.push(s.faillites > 90 || s.eco < 20 ? 'des entreprises qui ferment les unes après les autres' : s.faillites > 55 || s.eco < 40 ? 'une économie profondément affaiblie' : s.eco < 60 ? 'une économie fragilisée mais encore debout' : 'une économie qui a retrouvé des couleurs');
   l.push(s.nconf > 1 ? (['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept'][s.nconf] || s.nconf) + ' confinements' : s.nconf ? 'un confinement' : 'pas un seul confinement');
   return l.join(', ') + '.';
 }
@@ -1222,44 +1223,53 @@ QQ.FINS = {
   F1: { titre: 'L’hôpital s’effondre', type: 'Défaite sanitaire', img: 'F1', fond: '#3d6f8f',
     t: function (s) { return [
       'Un matin, le chef de la réanimation de Bichat annonce à la télévision qu’il ne peut plus admettre personne. Le soir même, Hélène Carvin démissionne, en direct.',
-      'Une commission d’enquête est ouverte. Ta majorité te lâche. Tu annonces que tu ne te représenteras pas : ' + G(s, 'le premier président', 'la première présidente') + ' de la Ve République à renoncer à cause d’une épidémie.',
+      'Une commission d’enquête est ouverte. Au sein de ta majorité, les appels à ton départ se multiplient. Tu annonces que tu ne te représenteras pas : ' + G(s, 'le premier président', 'la première présidente') + ' de la Ve République à renoncer à cause d’une épidémie.',
       'Dans les livres d’histoire, ton nom sera associé aux images des couloirs pleins de brancards.']; } },
   F2: { titre: 'La France à genoux', type: 'Défaite économique', img: 'F2', fond: '#5c5c5c',
     t: function (s) { return [
-      'Les faillites se comptent par dizaines de milliers. Le chômage dépasse les quinze pour cent. Les taux d’intérêt s’envolent : les marchés ne prêtent plus à la France qu’à prix d’or.',
+      'Les tribunaux de commerce croulent sous les dossiers. Les entreprises ferment les unes après les autres. À Bercy, les plans de sauvetage se succèdent sans enrayer la chute.',
       'Paul Esteban démissionne le premier. Ton gouvernement se délite en une semaine. Sous la pression, tu annonces que tu ne te représenteras pas.',
-      'Le virus, lui, est parti depuis longtemps quand on compte encore les usines fermées.']; } },
+      'Même quand l’épidémie reculera, les usines fermées ne rouvriront pas toutes.']; } },
   F3: { titre: 'Le peuple se soulève', type: 'Défaite politique', img: 'F3', fond: '#8e1f2b',
     t: function (s) { return [
       'Les manifestations paralysent le pays depuis des semaines. Les routes sont bloquées, les préfectures assiégées. Ta majorité vote contre toi à l’Assemblée.',
-      'Incapable de gouverner, tu dissous, et tu perds. Tu annonces que tu ne te représenteras pas.',
+      'Tes propres députés réclament ton départ. Incapable de réunir une majorité autour de toi, tu annonces que tu ne te représenteras pas.',
       'Tu avais peut-être raison sur le fond. Tu n’as pas su emmener le pays avec toi.']; } },
   F4: { titre: 'Le verdict des urnes', type: 'Défaite électorale', img: 'F4', fond: '#2b2b4a',
     t: function (s) { return [
       '24 avril 2022, vingt heures. Le visage de ton adversaire apparaît sur tous les écrans. Tu as tenu deux ans et quatre mois. Tu n’as pas été ' + G(s, 'réélu', 'réélue') + '.',
-      s.sante >= 45 && s.eco >= 45 ? 'Le pays que tu laisses est debout. Les Français ne t’ont pas pardonné le prix qu’ils ont payé pour cela.' : 'Les Français ont jugé ton bilan, et ils ont tranché.',
+      s.sante >= 45 && s.eco >= 45 ? 'Le pays que tu laisses est debout. Pourtant, les Français ne t’ont pas pardonné les cicatrices laissées par ces deux années.' : 'Les Français ont jugé ton bilan, et ils ont tranché.',
       'Tu quittes l’Élysée un matin de mai, par la grande porte, sous la pluie.']; } },
   F5: { titre: 'Des vies avant tout', type: 'Réélection — réussite sanitaire', img: 'F5', fond: '#2f7a6b',
     t: function (s) { return [
       '24 avril 2022, vingt heures. Ton visage apparaît sur les écrans. Tu es ' + G(s, 'réélu', 'réélue') + '.',
-      'Les hôpitaux ont tenu. Des dizaines de milliers de vies ont été sauvées par tes choix, que personne ne pourra jamais compter.',
+      'Les hôpitaux sortent de la crise debout. Malgré les vagues et les nuits sans sommeil, tes choix ont protégé une grande partie des Français les plus fragiles.',
       s.eco < 45 ? 'Mais l’économie sort affaiblie, et la reconstruction sera longue.' : 'La reconstruction sociale, elle, commence à peine.']; } },
   F6: { titre: 'Le pays debout', type: 'Réélection — réussite économique', img: 'F6', fond: '#a07a2a',
     t: function (s) { return [
       '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + '.',
-      'Les entreprises ont tenu, les emplois aussi. La France sort de la crise plus vite que ses voisins.',
+      'Malgré les faillites et les mois d’incertitude, l’économie française repart. Dans les ateliers et les commerces, les commandes reviennent ; des entreprises recommencent à embaucher.',
       s.sante < 45 ? 'Mais ton bilan sanitaire fera débat longtemps. Des familles te demanderont des comptes.' : 'Ton bilan sanitaire, lui, fera encore débat.']; } },
-  F7: { titre: 'Le président du peuple', titreF: 'La présidente du peuple', titreJ: ['Réélu de justesse', 'Réélue de justesse'], typeJ: 'Réélection — sans enthousiasme', type: 'Réélection — confiance', img: 'F7', fond: '#3a4f9a',
-    t: function (s) { return [
-      s.pop < 40 ? '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + ', de justesse. Pas par enthousiasme : faute de mieux, disent les commentateurs. Dans la rue, personne ne klaxonne.'
+  F7: { titre: 'Le président du peuple', titreF: 'La présidente du peuple', type: 'Réélection — confiance', img: 'F7', fond: '#3a4f9a',
+    /* trois nuances (relecture GPT du 16 déc.) : sans enthousiasme = popularité sous 40 ; de justesse = score électoral à moins de 2 points du seuil ; sinon, la confiance */
+    nuance: function (s) { return s.pop < 40 ? 'tiede' : QQ.verdict(s).score < QQ.SEUIL + 2 ? 'justesse' : ''; },
+    titres: { tiede: [['Réélu sans enthousiasme', 'Réélue sans enthousiasme'], 'Réélection — sans enthousiasme'], justesse: [['Réélu de justesse', 'Réélue de justesse'], 'Réélection — de justesse'] },
+    t: function (s) { var n = QQ.FINS.F7.nuance(s), marge = QQ.verdict(s).score < QQ.SEUIL + 2; return [
+      n === 'tiede' ? '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + (marge ? ', de justesse' : '') + '. Pas par enthousiasme : faute de mieux, disent les commentateurs. Dans la rue, personne ne klaxonne.'
+        : n === 'justesse' ? '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + ', de justesse. Les Français t’ont gardé leur confiance, mais il s’en est fallu de peu.'
         : '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + '. Les Français t’ont gardé leur confiance.',
       (s.sante < 45 && s.eco < 45) ? 'Mais le pays que tu gouvernes sort épuisé : des hôpitaux à bout, une économie fragile. Tu as gagné une élection. Il te reste à réparer une France.' : 'L’histoire jugera certains de tes arbitrages. Les urnes, elles, ont parlé.'
     ]; } },
   F8: { titre: 'L’équilibre impossible', type: 'Réélection — réussite sur tous les fronts', img: 'F8', fond: '#c9a24a',
     t: function (s) { return [
       '24 avril 2022, vingt heures. Tu es ' + G(s, 'réélu', 'réélue') + '.',
-      'Contre toute attente, tu as traversé la crise en préservant les hôpitaux, l’économie et la confiance du pays. Presque personne n’y est parvenu.',
+      'Contre toute attente, tu as traversé la crise en préservant les hôpitaux, l’économie et la confiance du pays. Ce que tes trois conseillers croyaient presque impossible est arrivé.',
       'Hélène Carvin, Paul Esteban et Inès Morel trinquent dans ton bureau, en silence. Ils savent ce que ça a coûté.']; } }
+};
+/* titre et type affichés d'une fin (page et rendu.js) */
+QQ.titreFin = function (s) {
+  var F = QQ.FINS[s.fin], n = F.nuance ? F.nuance(s) : '', T = n && F.titres[n];
+  return T ? { titre: T[0][s.g === 'f' ? 1 : 0], type: T[1] } : { titre: (s.g === 'f' && F.titreF) || F.titre, type: F.type };
 };
 QQ.ORDRE = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'];
 
@@ -1424,7 +1434,7 @@ function valider(g){arme=null;hist=[];relu=null;
   rendre({t:'reac',r:{img:(o.img||D.img)+'r',lieu:D.lieu,p:p,mois:D.mois+' · '+QQ.rang(s.m-1)+'/'+QQ.nDec()}})}
 
 /* ---------- la fin ---------- */
-function finir(){hist=[];relu=null;phase='fin';var F=QQ.FINS[s.fin],TI=(F.titreJ&&s.pop<40)?F.titreJ[s.g==='f'?1:0]:(s.g==='f'&&F.titreF)||F.titre,TY=(F.typeJ&&s.pop<40)?F.typeJ:F.type,neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem('qqc-fins',JSON.stringify(vus))}catch(e){}
+function finir(){hist=[];relu=null;phase='fin';var F=QQ.FINS[s.fin],TI=QQ.titreFin(s).titre,TY=QQ.titreFin(s).type,neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem('qqc-fins',JSON.stringify(vus))}catch(e){}
   EV('fin',s.fin,s.m);$('etape').textContent=s.m>=QQ.D.length?'Avril 2022':QQ.D[Math.max(0,s.m-1)].mois;
   var n=QQ.ORDRE.filter(function(k){return vus[k]}).length;
   var col=QQ.ORDRE.map(function(k){var f=QQ.FINS[k];return vus[k]?'<div class="'+(k===s.fin?'ici':'')+'" style="background:'+f.fond+'" title="'+f.titre+'">'+k.slice(1)+'</div>':'<div class="vide">?</div>'}).join('');
@@ -1461,7 +1471,7 @@ window.__T={get s(){return s},nouvelle:nouvelle,choisir:valider,suite:suite,get 
 nouvelle();
 })();
 </script>
-<script>window.YM={"jeu": "qqc", "version": "2026-12-15"};</script>
+<script>window.YM={"jeu": "qqc", "version": "2026-12-16"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
 </body>
