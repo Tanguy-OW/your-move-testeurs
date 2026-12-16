@@ -1129,7 +1129,10 @@ window.ANIME = { sel: '.pic img', obs: '#scene',
     f_liberte_lac: 'reflets', f_revelation: 'reflets brume', f_pion_ehpad: 'brume', f_silence_jeanne: 'brume',
     s_helena_gros_plan: 'zoom', f_silence: 'zoom', f_autre_chambre: 'soleil', f_autre_epilogue: 'soleil', f_pion: 'poussiere zoom', f_pion_bus: 'vitre', f_rapport: 'rayon'
   },
-  P: { p_ora: { y: '52%' }, s_message: { y: '73%' }, f_autre_avant: { y: '45%' }, s_lien: { x: '50%' }, f_liberte: { x: '40%' },
+  /* zones des diodes [haut, bas, gauche, droite] en % : seulement sur les serveurs, jamais sur un personnage (retour de Tanguy, 16 déc.) */
+  P: { p_alex_dos: { leds: [[18, 44, 52, 92]] }, p_helena: { leds: [[10, 65, 68, 97]] }, p_marcus: { leds: [[38, 54, 2, 30], [38, 54, 82, 98]] },
+    l_salle_technique: { leds: [[15, 48, 30, 98]] }, l_puits_rouge: { leds: [[5, 65, 2, 22], [5, 65, 78, 98]] },
+    p_ora: { y: '52%' }, s_message: { y: '73%' }, f_autre_avant: { y: '45%' }, s_lien: { x: '50%', leds: [[30, 62, 40, 58]] }, f_liberte: { x: '40%', leds: [[25, 68, 28, 52]] },
     f_liberte_lac: { eau: [55, 95, 45, 100] }, f_revelation: { eau: [62, 92, 0, 100] } } };
 </script>
 <!-- Mini-animations des illustrations, commun à toutes les histoires (16 déc.).
@@ -1223,7 +1226,7 @@ window.ANIME = { sel: '.pic img', obs: '#scene',
     rayon:function(p){return '<div class="fx rayon" style="--a:'+(p.a||'118deg')+'"></div>'+fab.poussiere({c:'rgba(255,225,150,.85)',n:28})},
     miroir:function(){return '<div class="fx miroir"></div>'},
     poussol:function(){return '<div class="fx poussol"></div>'},
-    serveurs:function(){return leds(28,'')}, ledsR:function(){return leds(20,'r')}, ledsV:function(){return leds(16,'v')},
+    serveurs:function(p){return leds(28,'',p)}, ledsR:function(p){return leds(20,'r',p)}, ledsV:function(p){return leds(16,'v',p)},
     poussiere:function(p){var h='';for(var i=0;i<(p.n||30);i++)h+='<i class="grain" style="left:'+f(r(5,95))+'%;top:'+f(r(30,100))+'%;--dx:'+r(-25,25).toFixed(0)+'px;animation-duration:'+f(r(7,14))+'s;animation-delay:-'+f(r(0,14))+'s"></i>';return '<div class="fx" style="--c:'+(p.c||'rgba(230,240,255,.7)')+'">'+h+'</div>'},
     reflets:function(p){return eclats(40,zone(p.eau,[60,95,0,100]),'')},
     lustres:function(p){return eclats(p.n||30,zone(p.lustre,[3,40,0,100]),'or')},
@@ -1231,7 +1234,8 @@ window.ANIME = { sel: '.pic img', obs: '#scene',
     papiers:function(p){var h='';for(var i=0;i<(p.n||14);i++)h+='<i class="papier" style="left:'+f(r(5,90))+'%;animation-duration:'+f(r(4,7))+'s;animation-delay:-'+f(r(0,7))+'s"></i>';return '<div class="fx chute">'+h+'</div>'},
     glint:function(p){return '<div class="fx">'+(p.lames||[[50,20]]).map(function(l,i){return '<i class="glint" style="left:'+l[0]+'%;top:'+l[1]+'%;animation-delay:'+f(i*1.1+r(0,.6))+'s"></i>'}).join('')+'</div>'}
   };
-  function leds(n,cl){var z=P._leds||[8,70],h='';for(var i=0;i<n;i++)h+='<i class="led '+cl+'" style="left:'+f(r(3,97))+'%;top:'+f(r(z[0],z[1]))+'%;animation-delay:-'+r(0,2.4).toFixed(2)+'s;animation-duration:'+r(1.6,3.4).toFixed(2)+'s"></i>';return '<div class="fx">'+h+'</div>'}
+  /* les diodes ne se posent que dans les zones de serveurs de l'image (p.leds : [haut, bas, gauche, droite] en %), jamais sur un personnage */
+  function leds(n,cl,p){var Z=(p&&p.leds)||[[8,70,3,97]],h='';for(var i=0;i<n;i++){var z=Z[i%Z.length];h+='<i class="led '+cl+'" style="left:'+f(r(z[2],z[3]))+'%;top:'+f(r(z[0],z[1]))+'%;animation-delay:-'+r(0,2.4).toFixed(2)+'s;animation-duration:'+r(1.6,3.4).toFixed(2)+'s"></i>';}return '<div class="fx">'+h+'</div>'}
   function eclats(n,z,cl){var h='';for(var i=0;i<n;i++)h+='<i class="eclat '+cl+'" style="top:'+f(r(z[0],z[1]))+'%;left:'+f(r(z[2],z[3]))+'%;animation-delay:-'+r(0,1.8).toFixed(2)+'s;animation-duration:'+r(1.2,2.6).toFixed(2)+'s"></i>';return '<div class="fx">'+h+'</div>'}
   function decorer(img){
     var pic=img.parentNode;if(!pic||pic.dataset.anime)return;
