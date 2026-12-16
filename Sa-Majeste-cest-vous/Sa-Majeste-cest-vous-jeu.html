@@ -516,17 +516,11 @@ nouvelle();
 <script>
 /* Sa Majesté, c'est vous ! : ce que montre chaque image → ses effets (moteur.html) ; les médaillons m_* ne bougent pas */
 window.ANIME = { sel: '.pic img', obs: '#scene',
-  A: {
-    I01: 'soleil',                       /* la cour de Versailles au matin */
-    I02: 'rayon poussiere',              /* la chambre : le roi de dos, la lumière des fenêtres */
-    I03: 'rayon',                        /* l'ambassadeur à genoux */
-    I04: 'zoom chaud', I05: 'chaud', I06: 'chaud', I07: 'zoom chaud',
-    I08: 'video',                  /* le traité déchiré qui vole */
-    I09: 'zoom chaud', I10: 'zoom chaud',
-    I11: 'lustres chaud',                /* le salon de réception */
-    I12: 'lustres miroir',               /* la galerie des Glaces */
-    I13: 'soleil poussol',               /* le carrosse qui part */
-    F1: 'soleil feuilles', F2: 'chaud', F3: 'rayon chaud', F4: 'soleil poussol', F5: 'chaud', F6: 'lustres chaud'
+  A: {   /* plans vidéo faits par IA (16 déc.) : 'une' = joué une fois puis arrêté sur la dernière image (action qui ne boucle pas) */
+    I01: 'video', I02: 'video une', I03: 'video', I04: 'video', I05: 'video', I06: 'video', I07: 'video',
+    I08: 'video', I09: 'video', I10: 'video', I11: 'video', I12: 'video une', I13: 'video une',
+    F1: 'video', F2: 'video', F3: 'video', F4: 'video une', F5: 'video',
+    F6: 'lustres chaud'                  /* refusé par Google (enfant à l'image) : reste fixe avec ses lumières */
   },
   P: { I02: { a: '112deg', c: 'rgba(255,225,150,.8)' }, I03: { a: '120deg' }, F3: { a: '128deg', fx: '72%', fy: '42%' },
     I04: { fx: '50%', fy: '20%' }, I05: { fx: '50%', fy: '15%' }, I06: { fx: '50%', fy: '15%' }, I07: { fx: '50%', fy: '15%' }, I08: { fx: '50%', fy: '15%', n: 16 }, I10: { fx: '30%', fy: '15%' },
@@ -646,12 +640,12 @@ window.ANIME = { sel: '.pic img', obs: '#scene',
     var sx=Math.random()<.5?-1:1;pic.style.setProperty('--px',(sx*r(1.5,3.5)).toFixed(1)+'%');pic.style.setProperty('--py',(r(-2.5,1)).toFixed(1)+'%');pic.style.setProperty('--ox',(50-sx*15)+'%');
     var e=(A[id]||'').split(' '),p=P[id]||{},h='';
     e.forEach(function(k){if(k==='zoom')pic.classList.add('a-zoom');else if(fab[k])h+=fab[k](p)});
-    if(e.indexOf('video')>=0)plan(img);
+    if(e.indexOf('video')>=0)plan(img,e.indexOf('une')>=0);
     if(h)img.insertAdjacentHTML('afterend',h);   /* au-dessus de l'image, sous les légendes qui suivent */
   }
   /* plan vidéo (fait par IA) : même nom que l'image en .mp4, muet, en boucle ; l'image reste visible tant qu'il ne joue pas */
-  function plan(img){
-    var v=document.createElement('video');v.className='plan';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;
+  function plan(img,une){
+    var v=document.createElement('video');v.className='plan';v.muted=true;v.loop=!une;v.autoplay=true;v.playsInline=true;
     v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';
     v.src=(img.getAttribute('src')||'').replace(/\.\w+$/,'.mp4');
     v.addEventListener('playing',function(){v.classList.add('on')});
