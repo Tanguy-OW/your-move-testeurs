@@ -521,7 +521,7 @@ window.ANIME = { sel: '.pic img', obs: '#scene',
     I02: 'rayon poussiere',              /* la chambre : le roi de dos, la lumière des fenêtres */
     I03: 'rayon',                        /* l'ambassadeur à genoux */
     I04: 'zoom chaud', I05: 'chaud', I06: 'chaud', I07: 'zoom chaud',
-    I08: 'papiers chaud',                /* le traité déchiré qui vole */
+    I08: 'video',                  /* le traité déchiré qui vole */
     I09: 'zoom chaud', I10: 'zoom chaud',
     I11: 'lustres chaud',                /* le salon de réception */
     I12: 'lustres miroir',               /* la galerie des Glaces */
@@ -603,7 +603,9 @@ window.ANIME = { sel: '.pic img', obs: '#scene',
 .fx .papier{position:absolute;top:-10%;width:17px;height:21px;background:#f6f1e4;box-shadow:0 1px 2px rgba(0,0,0,.25);opacity:.9}
 /* poussière soulevée au sol (combat, carrosse) */
 .fx.poussol{background:radial-gradient(ellipse 45% 22% at 35% 92%,rgba(225,205,170,.62),transparent 70%),radial-gradient(ellipse 45% 22% at 75% 95%,rgba(225,205,170,.5),transparent 70%);filter:blur(5px);animation:derive 4.5s ease-in-out infinite alternate}
-@media (prefers-reduced-motion:reduce){.anime-pic img,.fx,.fx *,.fx::before,.fx::after{animation:none!important}}
+.anime-pic video.plan{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.anime-pic video.plan.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.anime-pic video.plan{display:none}.anime-pic img,.fx,.fx *,.fx::before,.fx::after{animation:none!important}}
 </style>
 <script>
 (function(){
@@ -644,7 +646,18 @@ window.ANIME = { sel: '.pic img', obs: '#scene',
     var sx=Math.random()<.5?-1:1;pic.style.setProperty('--px',(sx*r(1.5,3.5)).toFixed(1)+'%');pic.style.setProperty('--py',(r(-2.5,1)).toFixed(1)+'%');pic.style.setProperty('--ox',(50-sx*15)+'%');
     var e=(A[id]||'').split(' '),p=P[id]||{},h='';
     e.forEach(function(k){if(k==='zoom')pic.classList.add('a-zoom');else if(fab[k])h+=fab[k](p)});
+    if(e.indexOf('video')>=0)plan(img);
     if(h)img.insertAdjacentHTML('afterend',h);   /* au-dessus de l'image, sous les légendes qui suivent */
+  }
+  /* plan vidéo (fait par IA) : même nom que l'image en .mp4, muet, en boucle ; l'image reste visible tant qu'il ne joue pas */
+  function plan(img){
+    var v=document.createElement('video');v.className='plan';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;
+    v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';
+    v.src=(img.getAttribute('src')||'').replace(/\.\w+$/,'.mp4');
+    v.addEventListener('playing',function(){v.classList.add('on')});
+    v.addEventListener('error',function(){v.remove()});
+    img.insertAdjacentElement('afterend',v);
+    var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   }
   function tout(){document.querySelectorAll(C.sel||'.pic img').forEach(decorer)}
   function go(){tout();new MutationObserver(tout).observe(document.querySelector(C.obs||'body')||document.body,{childList:true,subtree:true})}
