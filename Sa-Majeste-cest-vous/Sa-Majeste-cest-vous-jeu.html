@@ -19,6 +19,9 @@
 html,body{height:100%}
 body{margin:0;background:radial-gradient(ellipse at top,#3a2617 0%,var(--bois) 70%);color:var(--encre);font-family:var(--f-texte);overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.hd{display:flex;align-items:baseline;gap:12px}
+#son{background:none;border:1px solid rgba(230,200,119,.5);color:var(--or-2);border-radius:50%;width:26px;height:26px;padding:0;font-size:14px;line-height:1;cursor:pointer;align-self:center}
+#son.off{opacity:.45;text-decoration:line-through}
 button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
 .app{height:100%;max-width:440px;margin:0 auto;box-sizing:border-box;padding:12px max(14px,env(safe-area-inset-left)) 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;user-select:none;-webkit-user-select:none}
 .haut{display:flex;justify-content:space-between;align-items:baseline;color:var(--or-2);font-family:var(--f-titre);font-size:15px;letter-spacing:.06em}
@@ -102,7 +105,7 @@ details .nb{margin-top:12px;font-size:13px;font-style:italic;color:var(--encre-2
 </head>
 <body>
 <div class="app">
-  <div class="haut"><b>Sa Majesté, c'est vous !</b><span id="etape"></span></div>
+  <div class="haut"><b>Sa Majesté, c'est vous !</b><span class="hd"><span id="etape"></span><button id="son" type="button" aria-label="Couper la musique" title="Musique">♪</button></span></div>
   <div class="scene" id="scene"></div>
   <div class="gestes" id="gestes"></div>
 </div>
@@ -512,12 +515,28 @@ window.__T={retour:retour,get s(){return s},nouvelle:nouvelle,choisir:valider,ar
 nouvelle();
 })();
 </script>
+<script>
+/* musique d'ambiance (cour de Versailles, composée par IA, 16 déc.) : démarre au premier geste du joueur, en boucle, bouton ♪ pour couper */
+(function(){
+  var a=new Audio('snd/ambiance.mp3'),b=document.getElementById('son'),coupe=false,parti=false;
+  a.loop=true;a.volume=.35;a.preload='auto';
+  try{coupe=localStorage.getItem('sm-son')==='off'}catch(e){}
+  function maj(){b.classList.toggle('off',coupe);b.setAttribute('aria-label',coupe?'Remettre la musique':'Couper la musique')}
+  function jouer(){if(coupe)return;var p=a.play();if(p&&p.catch)p.catch(function(){});parti=true}
+  function premier(e){if(e&&e.target===b)return;if(!parti)jouer()}
+  ['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,premier,{passive:true})});
+  b.addEventListener('click',function(e){e.stopPropagation();coupe=!coupe;try{localStorage.setItem('sm-son',coupe?'off':'on')}catch(x){}
+    if(coupe)a.pause();else jouer();maj()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)a.pause();else if(parti&&!coupe)jouer()});
+  maj();
+})();
+</script>
 <!--ANIME-->
 <script>
 /* Sa Majesté, c'est vous ! : ce que montre chaque image → ses effets (moteur.html) ; les médaillons m_* ne bougent pas */
 window.ANIME = { sel: '.pic img', obs: '#scene',
   A: {   /* plans vidéo faits par IA (16 déc.) : 'une' = joué une fois puis arrêté sur la dernière image (action qui ne boucle pas) */
-    I01: 'video', I02: 'video une', I03: 'video', I04: 'video', I05: 'video', I06: 'video', I07: 'video',
+    I01: 'video', I02: 'video', I03: 'video', I04: 'video', I05: 'video', I06: 'video', I07: 'video',
     I08: 'video', I09: 'video', I10: 'video', I11: 'video', I12: 'video une', I13: 'video une',
     F1: 'video', F2: 'video', F3: 'video', F4: 'video une', F5: 'video',
     F6: 'lustres chaud'                  /* refusé par Google (enfant à l'image) : reste fixe avec ses lumières */
