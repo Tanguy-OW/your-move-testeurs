@@ -21,7 +21,8 @@ body{margin:0;background:radial-gradient(ellipse at top,#3a2617 0%,var(--bois) 7
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 .hd{display:flex;align-items:baseline;gap:12px}
 #son{background:none;border:1px solid rgba(230,200,119,.5);color:var(--or-2);border-radius:50%;width:26px;height:26px;padding:0;font-size:14px;line-height:1;cursor:pointer;align-self:center}
-#son.off{opacity:.45;text-decoration:line-through}
+#son.off,#voixB.off{opacity:.45;text-decoration:line-through}
+#voixB{background:none;border:1px solid rgba(230,200,119,.5);color:var(--or-2);border-radius:13px;height:26px;padding:0 9px;font-size:12px;line-height:1;cursor:pointer;align-self:center}
 button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
 .app{height:100%;max-width:440px;margin:0 auto;box-sizing:border-box;padding:12px max(14px,env(safe-area-inset-left)) 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;user-select:none;-webkit-user-select:none}
 .haut{display:flex;justify-content:space-between;align-items:baseline;color:var(--or-2);font-family:var(--f-titre);font-size:15px;letter-spacing:.06em}
@@ -105,7 +106,7 @@ details .nb{margin-top:12px;font-size:13px;font-style:italic;color:var(--encre-2
 </head>
 <body>
 <div class="app">
-  <div class="haut"><b>Sa Majesté, c'est vous !</b><span class="hd"><span id="etape"></span><button id="son" type="button" aria-label="Couper la musique" title="Musique">♪</button></span></div>
+  <div class="haut"><b>Sa Majesté, c'est vous !</b><span class="hd"><span id="etape"></span><button id="voixB" type="button" aria-label="Couper les voix" title="Voix des personnages">Voix</button><button id="son" type="button" aria-label="Couper la musique" title="Musique">♪</button></span></div>
   <div class="scene" id="scene"></div>
   <div class="gestes" id="gestes"></div>
 </div>
@@ -518,7 +519,7 @@ nouvelle();
 <script>
 /* musique d'ambiance (cour de Versailles, composée par IA, 16 déc.) : démarre au premier geste du joueur, en boucle, bouton ♪ pour couper */
 (function(){
-  var a=new Audio('snd/ambiance.mp3'),b=document.getElementById('son'),coupe=false,parti=false;
+  var a=new Audio('snd/ambiance.mp3'),b=document.getElementById('son'),coupe=false,parti=false;window.__musique=a;
   a.loop=true;a.volume=.35;a.preload='auto';
   try{coupe=localStorage.getItem('sm-son')==='off'}catch(e){}
   function maj(){b.classList.toggle('off',coupe);b.setAttribute('aria-label',coupe?'Remettre la musique':'Couper la musique')}
@@ -528,6 +529,35 @@ nouvelle();
   b.addEventListener('click',function(e){e.stopPropagation();coupe=!coupe;try{localStorage.setItem('sm-son',coupe?'off':'on')}catch(x){}
     if(coupe)a.pause();else jouer();maj()});
   document.addEventListener('visibilitychange',function(){if(document.hidden)a.pause();else if(parti&&!coupe)jouer()});
+  maj();
+})();
+</script>
+<script>
+/* voix des personnages (Gemini TTS, 17 déc.) : chaque réplique entre « … » de la carte affichée est dite par son personnage ;
+   table snd/voix/voix.json (fabriquée par tools/sa-majeste/voix.py) ; la musique baisse pendant qu'on parle ; bouton « Voix » pour couper */
+(function(){
+  var b=document.getElementById('voixB'),sc=document.getElementById('scene'),table=null,coupe=false,geste=false,file=[],cur=null,jeton=0,derniere='';
+  try{coupe=localStorage.getItem('sm-voix')==='off'}catch(e){}
+  var integree={"votremajestequelhonneurdevousrencontrerenfin": {"f": "01.mp3","p": "amb"},"monsieurjenesuisquelevalet": {"f": "02.mp3","p": "val"},"onmavaitprevenuquevotremajesteavaitdelesprit": {"f": "03.mp3","p": "amb"},"relevezvousmoncheretapprochez": {"f": "04.mp3","p": "val"},"mathurin": {"f": "05.mp3","p": "val"},"sijedislaveritetufinisalabastillealorsjetecouvremaistumedoisunesacreefaveur": {"f": "06.mp3","p": "mat"},"lemoisdernierledogequigouvernegenesestvenuicisexcuserapresquevosnaviresontbombardesavillevaldoreluivientenamisignezsire": {"f": "07.mp3","p": "amb"},"votremajestesignesousunnomdempruntmemechezelle": {"f": "08.mp3","p": "amb"},"deuxmillesoldatssuffirontsire": {"f": "09.mp3","p": "amb"},"non": {"f": "10.mp3","p": "val"},"maissirejaifaitdouzejoursdecarrossepourvenir": {"f": "11.mp3","p": "amb"},"lesroischangentparfoisdavis": {"f": "12.mp3","p": "amb"},"pourquoilaguerrequandonpeutfairefortunevosfromagescontrenosperruques": {"f": "13.mp3","p": "val"},"memepourlesfromagesvotremajestesignesousunnomdemprunt": {"f": "14.mp3","p": "amb"},"leroirevient": {"f": "15.mp3","p": "mat"},"cafaitdeuxfaveursetjecompte": {"f": "16.mp3","p": "mat"},"tumedevrasunefaveuretjecompte": {"f": "17.mp3","p": "mat"},"partouslessaintsvousetesdeux": {"f": "18.mp3","p": "amb"},"sirevotrevaletaprisquelquesinitiatives": {"f": "19.mp3","p": "mat"},"sirecetindividuvientdemettrenosnegociationsenmiettes": {"f": "20.mp3","p": "amb"},"voyonscequevautlatetequisetrouvedessoustuasavoueparaitiletpersonnenetacrudonnemoiunebonneraisondenepastenvoyeralabastille": {"f": "21.mp3","p": "roi"},"voyonscequevautlatetequisetrouvedessoustuasjouemonroleparaitiletfortbiendonnemoiunebonneraisondenepastenvoyeralabastille": {"f": "22.mp3","p": "roi"},"voyonscequevautlatetequisetrouvedessousmonpropregardetacouvertparaitildonnemoiunebonneraisondenepastenvoyeralabastille": {"f": "23.mp3","p": "roi"},"unesignaturedevaletnevautrien": {"f": "24.mp3","p": "roi"},"maislideemeplait": {"f": "25.mp3","p": "roi"},"monnomestsurleurtraitesiresijeparsaveclambassadeurcemalentenduquitteraversaillesavecmoi": {"f": "26.mp3","p": "val"},"jaisignelouissurleurtraitesiresijeparsaveclambassadeurcemalentenduquitteraversaillesavecmoi": {"f": "27.mp3","p": "val"},"valdoreexcellenteideecesttresloin": {"f": "28.mp3","p": "roi"},"nousexigeonsquelesoleilseleveunpeuplustarddemain": {"f": "29.mp3","p": "val"},"etmaintenantrendsmoimonmanteautoutdesuite": {"f": "30.mp3","p": "roi"},"laissezmoipartirsireetpersonneeneuropenesauraquunvaletajoueleroi": {"f": "31.mp3","p": "val"},"divertisseznousmonsieur": {"f": "32.mp3","p": "roi"},"gardesarretezcethommeilporteunefausseperruque": {"f": "33.mp3","p": "val"},"cethommecomploteilvoulaitnousvolerdeuxmillesoldats": {"f": "34.mp3","p": "val"},"cethommecomploteilvoulaitentrainerlafrancedanssesguerres": {"f": "35.mp3","p": "val"},"cethommecomploteilvoulaitinonderlafrancedefromages": {"f": "36.mp3","p": "val"},"tuesmeilleurcomedienquediplomate": {"f": "37.mp3","p": "roi"},"avaldorecocheretvite": {"f": "38.mp3","p": "amb"},"sireilvousimiteamerveilletoutelagardeenrit": {"f": "39.mp3","p": "mat"},"nousordonnonsanosgardesdecesserdenousfairecourir": {"f": "40.mp3","p": "val"},"gracesirejelavaisditquejetaislevalet": {"f": "41.mp3","p": "val"},"cestvaldoreuncomplot": {"f": "42.mp3","p": "val"},"seulsoit": {"f": "43.mp3","p": "roi"},"unspectacle": {"f": "44.mp3","p": "roi"},"alorsdonnonsledevantmacour": {"f": "45.mp3","p": "roi"},"devantlacoursoitelleadorelessurprises": {"f": "46.mp3","p": "roi"},"arretezle": {"f": "47.mp3","p": "roi"},"jerapporteraiaumoinsunsouvenirdeversailles": {"f": "48.mp3","p": "amb"}};if(integree){table=integree}else fetch('snd/voix/voix.json').then(function(r){return r.json()}).then(function(j){table=j;lire()}).catch(function(){});
+  function cle(t){return t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')}
+  function baisse(on){var m=window.__musique;if(m)m.volume=on?.12:.35}
+  function stop(){jeton++;file=[];if(cur){cur.pause();cur=null}baisse(false)}
+  function suivante(j){if(j!==jeton)return;var f=file.shift();if(!f){cur=null;baisse(false);return}
+    var a=new Audio('snd/voix/'+f);cur=a;baisse(true);
+    a.onended=function(){setTimeout(function(){suivante(j)},250)};a.onerror=function(){suivante(j)};
+    var p=a.play();if(p&&p.catch)p.catch(function(){if(j===jeton){cur=null;baisse(false)}})}
+  function lire(force){if(!table)return;var txt=Array.prototype.map.call(sc.querySelectorAll('.txt'),function(e){return e.textContent}).join(' ');
+    if(!force&&txt===derniere)return;derniere=txt;stop();if(coupe||!geste)return;
+    var m=txt.match(/«[^»]*»/g)||[];file=m.map(function(q){var r=table[cle(q)];return r&&r.f}).filter(Boolean);
+    if(file.length){var j=jeton;setTimeout(function(){suivante(j)},500)}}
+  new MutationObserver(function(){lire()}).observe(sc,{childList:true});
+  function premier(e){if(geste||e.target===b)return;geste=true}
+  ['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,premier,{passive:true,capture:true})});
+  function maj(){b.classList.toggle('off',coupe);b.setAttribute('aria-label',coupe?'Remettre les voix':'Couper les voix')}
+  b.addEventListener('click',function(e){e.stopPropagation();geste=true;coupe=!coupe;try{localStorage.setItem('sm-voix',coupe?'off':'on')}catch(x){}
+    if(coupe)stop();else lire(true);maj()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+  window.__V={get file(){return file},get cur(){return cur&&cur.src},get table(){return table},lire:lire};
   maj();
 })();
 </script>
