@@ -27,14 +27,14 @@ button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 <body>
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(4vw,16px) 0;color:var(--silver);max-width:640px;margin:0 auto}
-.hd{display:flex;align-items:center;gap:12px}#son{background:none;border:1px solid currentColor;color:inherit;border-radius:50%;width:28px;height:28px;padding:0;font-size:14px;line-height:1;cursor:pointer;opacity:.85}#son.off{opacity:.4;text-decoration:line-through}
+.hd{display:flex;align-items:center;gap:12px}#son{background:none;border:1px solid currentColor;color:inherit;border-radius:50%;width:28px;height:28px;padding:0;font-size:14px;line-height:1;cursor:pointer;opacity:.85}#son.off,#voixB.off{opacity:.4;text-decoration:line-through}#voixB{background:none;border:1px solid currentColor;color:inherit;border-radius:14px;height:28px;padding:0 10px;font-size:13px;line-height:1;cursor:pointer;opacity:.85}
 .top h1{font-size:20px}.top small{font-size:14px;opacity:.8}
 .duels{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:30px;padding:10px 16px 0}
 .chip{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;white-space:nowrap}
 .chip.rel{background:var(--silver);color:var(--blue)}
 .chip.rel.neg{background:#0c1430;color:#fff;border:1px solid var(--silver)}
 </style>
-<header class="top"><h1>Tous contre un</h1><span class="hd"><small id="step">D'après Dumas</small><button id="son" type="button" aria-label="Couper la musique" title="Musique">♪</button></span></header>
+<header class="top"><h1>Tous contre un</h1><span class="hd"><small id="step">D'après Dumas</small><button id="voixB" type="button" aria-label="Couper les voix" title="Voix des personnages">Voix</button><button id="son" type="button" aria-label="Couper la musique" title="Musique">♪</button></span></header>
 <div class="duels" id="duels" aria-live="polite"></div>
 
 <style>
@@ -398,7 +398,7 @@ reset();show();
 <script>
 /* musique d'ambiance (cape et épée, composée par IA, 16 déc.) : démarre au premier geste du joueur, en boucle, bouton ♪ pour couper */
 (function(){
-  var a=new Audio('snd/ambiance.mp3'),b=document.getElementById('son'),coupe=false,parti=false;
+  var a=new Audio('snd/ambiance.mp3'),b=document.getElementById('son'),coupe=false,parti=false;window.__musique=a;
   a.loop=true;a.volume=.3;a.preload='auto';
   try{coupe=localStorage.getItem('tcu-son')==='off'}catch(e){}
   function maj(){b.classList.toggle('off',coupe);b.setAttribute('aria-label',coupe?'Remettre la musique':'Couper la musique')}
@@ -554,6 +554,35 @@ window.ANIME = { sel: '.art img', obs: 'body',
 })();
 </script>
 <!--/ANIME-->
+<script>
+/* voix des personnages (Gemini TTS, 17 déc.) : chaque réplique entre « … » de la carte affichée est dite par son personnage ;
+   table snd/voix/voix.json (fabriquée par tools/tous-contre-un/voix.py, qui la recopie aussi ici) ; la musique baisse pendant qu'on parle ; bouton « Voix » pour couper */
+(function(){
+  var b=document.getElementById('voixB'),sc=document.getElementById('stage'),table=null,coupe=false,geste=false,file=[],cur=null,jeton=0,derniere='';
+  try{coupe=localStorage.getItem('tcu-voix')==='off'}catch(e){}
+  var integree=/*__VOIX__*/{"vousetespressejeunehommecenestpasuneraisonpourbousculerlesgens":{"f":"01.mp3","p":"ath"},"pardonnezmoimonsieurjaietemaladroitetvousetesblesse":{"f":"02.mp3","p":"dar"},"voilaquiestbienparleallez":{"f":"03.mp3","p":"ath"},"jenerecoisdeleconsdepersonneouetquand":{"f":"04.mp3","p":"dar"},"midiauxcarmesdeschaux":{"f":"05.mp3","p":"ath"},"lache":{"f":"06.mp3","p":"ath"},"vousetesfouvousvousjetezsurlesgenssansregarder":{"f":"07.mp3","p":"por"},"ohjaidebonsyeuxjevoismemecequelesautresnevoientpas":{"f":"08.mp3","p":"dar"},"auneheurederriereleluxembourg":{"f":"09.mp3","p":"por"},"pardonmonsieurjenairienvudutout":{"f":"10.mp3","p":"dar"},"messieurscebaudriernestenorquepardevant":{"f":"11.mp3","p":"dar"},"uneheureauluxembourgetfaitesvosprieres":{"f":"12.mp3","p":"por"},"monsieurjecroisquevousavezperduceci":{"f":"13.mp3","p":"dar"},"adeuxheureschezmdetreville":{"f":"14.mp3","p":"ara"},"votrepiedmonsieuronvoitlabroderie":{"f":"15.mp3","p":"dar"},"quemedonneriezvouspourquepersonnenevoiecemouchoir":{"f":"16.mp3","p":"dar"},"deuxheureschezmdetrevillenousregleronscelalepeealamain":{"f":"17.mp3","p":"ara"},"ahvoicimestemoins":{"f":"18.mp3","p":"ath"},"commentcestluimaisjedoisletuerauneheure":{"f":"19.mp3","p":"por"},"etmoiadeuxheures":{"f":"20.mp3","p":"ara"},"messieursjecrainsdenepouvoirsatisfairetoutlemonde":{"f":"21.mp3","p":"dar"},"vousetesexactjaimecela":{"f":"22.mp3","p":"ath"},"vousetesvenujendoutais":{"f":"23.mp3","p":"ath"},"commentcestavecmoiquilsebatauneheure":{"f":"24.mp3","p":"por"},"etavecmoiadeuxheures":{"f":"25.mp3","p":"ara"},"luiaussi":{"f":"26.mp3","p":"por"},"tiensmonadversaireduneheurevousetesenavance":{"f":"27.mp3","p":"por"},"lecoureurdecematin":{"f":"28.mp3","p":"ath"},"lepeealamainenpleineruecestunduelleditlinterditrendezvosepees":{"f":"29.mp3","p":"jus"},"unduelleditlinterditrendezvosepees":{"f":"30.mp3","p":"jus"},"desmousquetairesduroinerendentpasleurepeeauxhommesducardinalplutotmourir":{"f":"31.mp3","p":"ath"},"ecartezvousjeunehommececinevousregardepas":{"f":"32.mp3","p":"jus"},"lecardinalseraravi":{"f":"33.mp3","p":"jus"},"noussommesquatre":{"f":"34.mp3","p":"dar"},"lecoureurdecematinbattezvoussivousvoulezmaisjenevousdevrairien":{"f":"35.mp3","p":"ath"},"vousvousmoquiezdemonepaulecematinbattezvoussivousvoulezmaisjenevousdevrairien":{"f":"36.mp3","p":"ath"},"soitnoussommesquatre":{"f":"37.mp3","p":"ath"},"voilaungarconraisonnable":{"f":"38.mp3","p":"jus"},"jeneveuxrienvousdevoir":{"f":"39.mp3","p":"ath"},"pasmonami":{"f":"40.mp3","p":"por"},"jevousdevaisunefaveur":{"f":"41.mp3","p":"ara"},"jevousattendaisamidivousetesalheureaumoins":{"f":"42.mp3","p":"ath"},"jenoubliejamaisunvisage":{"f":"43.mp3","p":"ara"},"cematinvousvousetesconduitengentilhommejevouslaisselavie":{"f":"44.mp3","p":"ath"},"lemouchardchangedavis":{"f":"45.mp3","p":"ara"},"ilestavecnous":{"f":"46.mp3","p":"por"},"messieurscinqcontretroisdontunblessequellegloireentirerezvousetquellehontesileroilapprend":{"f":"47.mp3","p":"dar"},"leroisauraquesesmousquetairesonteteattaquesacinqcontretrois":{"f":"48.mp3","p":"dar"},"etjentemoignerai":{"f":"49.mp3","p":"ath"},"leroicroiraungasconsansnom":{"f":"50.mp3","p":"jus"},"ilsrefusentdobeiraleditarretezles":{"f":"51.mp3","p":"dar"},"vousvousetesbattucommelundesnotres":{"f":"52.mp3","p":"ath"},"vousavezgagnesanstirerlepeecestplusrarequevousnecroyez":{"f":"53.mp3","p":"ath"},"cematinvousfuyiezcesoirvousetiezdesnotres":{"f":"54.mp3","p":"ath"}}/*__FIN__*/;if(integree){table=integree}else fetch('snd/voix/voix.json').then(function(r){return r.json()}).then(function(j){table=j;lire()}).catch(function(){});
+  function cle(t){return t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')}
+  function baisse(on){var m=window.__musique;if(m)m.volume=on?.1:.3}
+  function stop(){jeton++;file=[];if(cur){cur.pause();cur=null}baisse(false)}
+  function suivante(j){if(j!==jeton)return;var f=file.shift();if(!f){cur=null;baisse(false);return}
+    var a=new Audio('snd/voix/'+f);cur=a;baisse(true);
+    a.onended=function(){setTimeout(function(){suivante(j)},250)};a.onerror=function(){suivante(j)};
+    var p=a.play();if(p&&p.catch)p.catch(function(){if(j===jeton){cur=null;baisse(false)}})}
+  function lire(force){if(!table)return;var txt=Array.prototype.map.call(sc.querySelectorAll('.card .body'),function(e){return e.textContent}).join(' ');
+    if(!force&&txt===derniere)return;derniere=txt;stop();if(coupe||!geste)return;
+    var m=txt.match(/«[^»]*»/g)||[];file=m.map(function(q){var r=table[cle(q)];return r&&r.f}).filter(Boolean);
+    if(file.length){var j=jeton;setTimeout(function(){suivante(j)},500)}}
+  new MutationObserver(function(){lire()}).observe(sc,{childList:true});
+  function premier(e){if(geste||e.target===b)return;geste=true}
+  ['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,premier,{passive:true,capture:true})});
+  function maj(){b.classList.toggle('off',coupe);b.setAttribute('aria-label',coupe?'Remettre les voix':'Couper les voix')}
+  b.addEventListener('click',function(e){e.stopPropagation();geste=true;coupe=!coupe;try{localStorage.setItem('tcu-voix',coupe?'off':'on')}catch(x){}
+    if(coupe)stop();else lire(true);maj()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+  window.__V={get file(){return file},get cur(){return cur&&cur.src},get table(){return table},lire:lire};
+  maj();
+})();
+</script>
 <script>window.YM={"jeu": "tous-contre-un", "version": "2026-12-17"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
