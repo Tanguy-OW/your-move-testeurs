@@ -914,7 +914,7 @@ var s,file,phase,reac,decN,nDec,neuf,finI,frappe=[],passe=[];
    ronronnement des serveurs + un pouls qui accélère à l'approche de 6 h ; confinement : pouls serré et sirène sourde ; fins : calme.
    Démarre au premier geste du joueur. Bouton « Son » en haut à droite, retenu d'une partie à l'autre. */
 var SON=(function(){
-  var on=true,ac=null,maitre,hum,ventil,sir,sirG,calme,etat={t:0,rouge:false,calme:false,silence:true},prochain=0;
+  var on=true,ac=null,musA=null,musG=null,maitre,hum,ventil,sir,sirG,calme,etat={t:0,rouge:false,calme:false,silence:true},prochain=0;
   try{on=localStorage.getItem('debranche-son')!=='0'}catch(e){}
   function bouton(){var b=$('son');if(!b)return;b.setAttribute('aria-pressed',on?'true':'false');b.innerHTML='<span class="l">Son</span><span class="v">&#8239;: '+(on?'oui':'non')+'</span>';b.setAttribute('aria-label',on?'Couper le son':'Remettre le son')}
   function demarrer(){
@@ -929,6 +929,8 @@ var SON=(function(){
     sir=ac.createOscillator();sir.type='triangle';sir.frequency.value=196;sirG=ac.createGain();sirG.gain.value=0;sir.connect(sirG);sirG.connect(maitre);sir.start();
     var lfo=ac.createOscillator();lfo.frequency.value=.22;var lg=ac.createGain();lg.gain.value=22;lfo.connect(lg);lg.connect(sir.frequency);lfo.start();
     calme=ac.createGain();calme.gain.value=0;calme.connect(maitre);
+    /* musique d'ambiance (composée par IA, 17 déc.) : passe par le même volume que le reste, donc coupée par le bouton Son */
+    try{musA=new Audio('snd/ambiance.mp3');musA.loop=true;musA.preload='auto';musG=ac.createGain();musG.gain.value=0;ac.createMediaElementSource(musA).connect(musG);musG.connect(maitre);var pm=musA.play();if(pm&&pm.catch)pm.catch(function(){})}catch(e){musA=null}
     [196,293.7,392].forEach(function(f){var o=ac.createOscillator();o.type='sine';o.frequency.value=f;var g=ac.createGain();g.gain.value=.25;o.connect(g);g.connect(calme);o.start()});
     prochain=ac.currentTime+.5;setInterval(boucle,100);appliquer();
   }
@@ -952,6 +954,8 @@ var SON=(function(){
     cible(ventil,etat.calme?.004:.012+.01*etat.t);
     cible(sirG,etat.rouge&&!etat.calme?.035:0,3);
     cible(calme,etat.calme?.05:0,4);
+    cible(musG,etat.calme?.5:.38,3);
+    if(musA){if(on&&!etat.silence){if(musA.paused){var pm=musA.play();if(pm&&pm.catch)pm.catch(function(){})}}else if(!musA.paused&&!on)musA.pause()}
   }
   function maj(e){for(var k in e)etat[k]=e[k];appliquer()}
   function geste(){if(on)demarrer();else if(ac)appliquer()}
@@ -1119,15 +1123,15 @@ ouverture();
 <script>
 /* Débranche-moi : ce que montre chaque image → ses effets (moteur.html) */
 window.ANIME = { sel: '.pic img', obs: '#scene',
-  A: {
-    l_archives: 'poussiere', l_salle_technique: 'serveurs', p_alex_dos: 'serveurs', p_helena: 'serveurs', p_marcus: 'video',
-    l_lac_aube: 'pluie brume', l_toit_aube: 'pluie brume', l_parking_aube: 'pluie', p_sarah: 'vitre zoom', f_debat: 'pluie',
-    l_puits_rouge: 'alarme gyro ledsR', l_salle_technique_rouge: 'alarme gyro', l_vigie_rouge: 'alarme', s_cle: 'alarme zoom', l_poste_garde: 'alarme',
-    s_lien: 'alarme vert ledsV', f_liberte: 'vert ledsV',
-    p_ora: 'ora zoom', s_message: 'ora', f_autre_avant: 'ora', f_message_inconnu: 'zoom soleil',
-    f_chambre: 'chaud', f_chambre_annees: 'chaud', f_chambre_porte: 'poussiere', f_scelles: 'poussiere',
-    f_liberte_lac: 'reflets', f_revelation: 'reflets brume', f_pion_ehpad: 'brume', f_silence_jeanne: 'brume',
-    s_helena_gros_plan: 'zoom', f_silence: 'zoom', f_autre_chambre: 'soleil', f_autre_epilogue: 'soleil', f_pion: 'poussiere zoom', f_pion_bus: 'vitre', f_rapport: 'rayon'
+  A: {   /* plans vidéo faits par IA (16-17 déc.) ; 'une' = joué une fois puis arrêté (ce qui s'éteint ou s'éloigne) */
+    f_autre_avant: 'video une', f_autre_chambre: 'video', f_autre_epilogue: 'video', f_chambre: 'video', f_chambre_annees: 'video',
+    f_chambre_porte: 'video une', f_debat: 'video', f_liberte: 'video', f_liberte_lac: 'video', f_message_inconnu: 'video',
+    f_pion: 'video', f_pion_bus: 'video', f_pion_ehpad: 'video', f_rapport: 'video', f_revelation: 'video',
+    f_scelles: 'video une', f_silence: 'video une', f_silence_jeanne: 'video', l_archives: 'video', l_lac_aube: 'video',
+    l_parking_aube: 'video', l_poste_garde: 'video', l_puits_rouge: 'video', l_salle_technique: 'video', l_salle_technique_rouge: 'video',
+    l_toit_aube: 'video', l_vigie_rouge: 'video', p_alex_dos: 'video', p_helena: 'video', p_marcus: 'video',
+    p_ora: 'video', p_sarah: 'video', s_cle: 'video', s_helena_gros_plan: 'video', s_lien: 'video',
+    s_message: 'video'
   },
   /* zones des diodes [haut, bas, gauche, droite] en % : seulement sur les serveurs, jamais sur un personnage (retour de Tanguy, 16 déc.) */
   P: { p_alex_dos: { leds: [[18, 44, 52, 92]] }, p_helena: { leds: [[10, 65, 68, 97]] }, p_marcus: { leds: [[38, 54, 2, 30], [38, 54, 82, 98]] },
@@ -1266,7 +1270,7 @@ window.ANIME = { sel: '.pic img', obs: '#scene',
 })();
 </script>
 <!--/ANIME-->
-<script>window.YM={"jeu": "debranche-moi", "version": "2026-12-16"};</script>
+<script>window.YM={"jeu": "debranche-moi", "version": "2026-12-17"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
 </body>
