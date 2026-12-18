@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--copper);outline
 .bar{display:flex;align-items:center;gap:10px;min-width:0}
 .where{flex:1;min-width:0;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--frost-dim);line-height:1.35}
 .where b{color:var(--frost);font-weight:500}
-#bVoix{margin-left:auto;margin-right:6px}#bVoix.off{opacity:.45;text-decoration:line-through}.ib{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--rib-2);font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--frost-dim)}
+#bSon{margin-left:auto;margin-right:6px}#bVoix{margin-right:6px}#bVoix.off,#bSon.off{opacity:.45;text-decoration:line-through}.ib{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--rib-2);font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--frost-dim)}
 .ib:hover{color:var(--frost);border-color:var(--frost-dim)}
 .fil{display:flex;gap:6px;flex-wrap:wrap;min-height:24px;align-items:center}
 .fil span{font-size:12.5px;line-height:1.2;padding:4px 9px;border-radius:4px;background:var(--hull);border:1px solid var(--rib);color:var(--frost)}
@@ -163,7 +163,7 @@ td:first-child{color:var(--frost-dim);white-space:nowrap}
 </head>
 <body>
 <div class="app" id="app" hidden>
-  <div class="bar"><div class="where" id="where"></div><button class="ib" id="bVoix" type="button" aria-pressed="true" title="Voix des personnages">Voix</button><button class="ib" id="bCarnet" type="button">Carnet</button></div>
+  <div class="bar"><div class="where" id="where"></div><button class="ib" id="bSon" type="button" aria-pressed="true" title="Ambiances et bruitages">Son</button><button class="ib" id="bVoix" type="button" aria-pressed="true" title="Voix des personnages">Voix</button><button class="ib" id="bCarnet" type="button">Carnet</button></div>
   <div class="fil" id="fil" aria-label="Ce qui te préoccupe"></div>
   <div class="stage" id="stage"></div>
   <div class="toprow"><button class="chip" id="cUp" type="button" hidden><span class="ar">↑</span><span class="lb"></span></button></div>
@@ -1830,10 +1830,11 @@ const VOIX=(()=>{
   try{coupe=localStorage.getItem('edge-voix')==='off'}catch(e){}
   if(!table)try{fetch('snd/voix/voix.json').then(r=>r.json()).then(j=>{table=j;lire()}).catch(()=>{})}catch(e){}
   const cle=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
-  const stop=()=>{jeton++;fileV=[];if(cur){cur.pause();cur=null}};
-  function suivante(j){if(j!==jeton)return;const f=fileV.shift();if(!f){cur=null;return}
-    const a=new Audio('snd/voix/'+f);cur=a;a.onended=()=>setTimeout(()=>suivante(j),300);a.onerror=()=>suivante(j);
-    const p=a.play();if(p&&p.catch)p.catch(()=>{if(j===jeton)cur=null})}
+  const parleB=b=>{if(window.BRUITS)BRUITS.parle(b)};   // les bruitages baissent pendant qu'on parle
+  const stop=()=>{jeton++;fileV=[];if(cur){cur.pause();cur=null}parleB(false)};
+  function suivante(j){if(j!==jeton)return;const f=fileV.shift();if(!f){cur=null;parleB(false);return}
+    const a=new Audio('snd/voix/'+f);cur=a;parleB(true);a.onended=()=>setTimeout(()=>suivante(j),300);a.onerror=()=>suivante(j);
+    const p=a.play();if(p&&p.catch)p.catch(()=>{if(j===jeton){cur=null;parleB(false)}})}
   const trouve=x=>{const r=table[cle(x)];if(!r)return null;return r.g&&S&&S.x&&S.x.sexe==='f'?r.g:r.f};
   function lire(force){if(!table)return;
     const zone=phase==='end'?$('endIn'):$('stage');
@@ -1863,6 +1864,208 @@ var rows=e.querySelectorAll('.row'),last=rows[rows.length-1];if(!last)return;
 var r=document.createElement('div');r.className='row';var a=document.createElement('a');a.className='ghost ym-accueil';a.href='../accueil/index.html';a.textContent='Toutes les histoires';
 a.style.cssText='display:flex;align-items:center;justify-content:center;flex:1;text-decoration:none;color:inherit;font-family:inherit';
 r.appendChild(a);last.parentNode.insertBefore(r,last.nextSibling);},500);})();</script>
+<script>/*__BRUITS__*/
+/* BRUITS : ambiances et bruitages fabriqués dans le navigateur (Web Audio, aucun fichier), 18 déc. 2026.
+   Commun aux histoires ; chaque jeu donne sa configuration (BRUITS.config) : quelles ambiances selon le texte affiché,
+   quels bruitages selon les mots de la carte, comment savoir si le son est coupé.
+   Installé dans chaque jeu par tools/bruitages/installe.py (entre les marqueurs BRUITS). */
+window.BRUITS = (function () {
+  var ac = null, maitre, ambBus, fxBus, rev, conf = null, on = true, parle = false, ambNom = '', ambStop = null, ambG = null, derniere = '', BUF = {};
+  var R = Math.random;
+  function cree() {
+    if (ac) return true;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { ac = new AC(); } catch (e) { return false; }
+    maitre = ac.createGain(); maitre.gain.value = 0; maitre.connect(ac.destination);
+    ambBus = ac.createGain(); ambBus.connect(maitre);
+    fxBus = ac.createGain(); fxBus.connect(maitre);
+    rev = ac.createConvolver(); rev.buffer = impulsion(2.6, 2.5); var rg = ac.createGain(); rg.gain.value = .5; rev.connect(rg); rg.connect(maitre);
+    return true;
+  }
+  /* ---------- briques ---------- */
+  function impulsion(sec, k) { var n = ac.sampleRate * sec, b = ac.createBuffer(2, n, ac.sampleRate); for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / n, k); } return b; }
+  function bruit(type) {
+    if (BUF[type]) return BUF[type];
+    var n = ac.sampleRate * 4, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), l = 0;
+    for (var i = 0; i < n; i++) { var w = R() * 2 - 1; if (type === 'brun') { l = (l + .02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w; }
+    return BUF[type] = b;
+  }
+  function S(type, loop, rate) { var s = ac.createBufferSource(); s.buffer = bruit(type || 'blanc'); s.loop = !!loop; if (rate) s.playbackRate.value = rate; return s; }
+  function F(type, f, q) { var x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
+  function G(v) { var g = ac.createGain(); g.gain.value = v; return g; }
+  function O(type, f) { var o = ac.createOscillator(); o.type = type; o.frequency.value = f; return o; }
+  function P(v) { if (!ac.createStereoPanner) return G(1); var p = ac.createStereoPanner(); p.pan.value = v; return p; }
+  function chaine() { for (var i = 0; i < arguments.length - 1; i++) arguments[i].connect(arguments[i + 1]); return arguments[arguments.length - 1]; }
+  function bouffee(dest, t, dur, a, type, ft, ff, q) { // un coup de bruit filtré, enveloppe percussive
+    var s = S(type), f = F(ft || 'bandpass', ff || 1000, q || 1), g = G(0); chaine(s, f, g, dest);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    s.start(t, R() * 3); s.stop(t + dur + .05); return f;
+  }
+  function ton(dest, t, f, dur, a, type, f2) {
+    var o = O(type || 'sine', f), g = G(0); chaine(o, g, dest);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    o.start(t); o.stop(t + dur + .05); return o;
+  }
+  function boucle(fn, min, max) { var vivant = true; (function k() { if (!vivant) return; fn(ac.currentTime + .05); setTimeout(k, (min + R() * (max - min)) * 1000); })(); return function () { vivant = false; }; }
+  function lfo(param, f, prof) { var o = O('sine', f), g = G(prof); o.connect(g); g.connect(param); o.start(); return o; }
+  function avecRev(dest, v) { var g = G(1), s = G(v); g.connect(dest); g.connect(s); s.connect(rev); return g; }
+
+  /* ---------- ambiances (boucles sans fin) : chacune reçoit sa sortie et rend une fonction d'arrêt ---------- */
+  var AMB = {
+    pluie: function (o) { var a = S('blanc', 1), b = S('brun', 1); chaine(a, F('bandpass', 2600, .5), G(.22), o); chaine(b, F('lowpass', 500), G(.5), o); a.start(); b.start();
+      var x = boucle(function (t) { ton(o, t, 1000 + R() * 900, .07, .05, 'sine', 320); }, .2, .9);
+      var y = boucle(function (t) { if (R() < .5) return; var s = S('brun'), f = F('lowpass', 160), g = G(0); chaine(s, f, g, o); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .8); g.gain.exponentialRampToValueAtTime(.001, t + 5); s.start(t); s.stop(t + 5.2); }, 7, 14);
+      return function () { a.stop(); b.stop(); x(); y(); }; },
+    vent: function (o) { var a = S('brun', 1), f = F('bandpass', 450, .8), g = G(.5); chaine(a, f, g, o); a.start(); var l1 = lfo(f.frequency, .07, 220), l2 = lfo(g.gain, .11, .25);
+      return function () { a.stop(); l1.stop(); l2.stop(); }; },
+    foule: function (o, salle) { var T = [], dest = avecRev(o, salle ? .6 : .15);
+      for (var i = 0; i < 6; i++) { var s = S('blanc', 1, .9 + R() * .2), f = F('bandpass', 260 + i * 160, 4), g = G(.06); chaine(s, f, g, dest); T.push(lfo(g.gain, 1.5 + R() * 3, .05)); s.start(0, R() * 3); T.push(s); }
+      var x = boucle(function (t) { if (R() < .4) bouffee(dest, t, .25, .06, 'blanc', 'bandpass', 900 + R() * 600, 6); }, .4, 1.4); // éclats de voix, de rire
+      return function () { T.forEach(function (n) { n.stop(); }); x(); }; },
+    salle: function (o) { var d = avecRev(o, 1), a = S('brun', 1); chaine(a, F('lowpass', 220), G(.12), o); a.start();
+      var x = boucle(function (t) { if (R() < .5) return; var p = R() * 1.6 - .8, dd = chaine(G(1), P(p), d); for (var k = 0; k < 3 + (R() * 4 | 0); k++) bouffee(dd, t + k * .55, .09, .05, 'blanc', 'bandpass', 700, 1.5); }, 4, 9);
+      return function () { a.stop(); x(); }; },
+    nuit: function (o) { var a = S('brun', 1); chaine(a, F('lowpass', 300), G(.12), o); a.start();
+      var x = boucle(function (t) { var p = chaine(G(1), P(R() * 2 - 1), o), f = 4200 + R() * 900; for (var k = 0; k < 3; k++) ton(p, t + k * .07, f, .045, .018, 'sine'); }, .25, .7);
+      var y = boucle(function (t) { if (R() < .6) return; ton(o, t, 380 + R() * 60, .5, .015, 'sine', 330); }, 3, 8); // une chouette, au loin
+      return function () { a.stop(); x(); y(); }; },
+    oiseaux: function (o) { var a = S('brun', 1), f = F('bandpass', 500, .6); chaine(a, f, G(.12), o); a.start();
+      var x = boucle(function (t) { var p = chaine(G(1), P(R() * 2 - 1), o), b = 2200 + R() * 2400, n = 2 + (R() * 4 | 0); for (var k = 0; k < n; k++) ton(p, t + k * .11, b * (1 + R() * .3), .08, .03, 'sine', b * (.7 + R() * .6)); }, .6, 2.2);
+      return function () { a.stop(); x(); }; },
+    feu: function (o) { var a = S('brun', 1); chaine(a, F('lowpass', 260), G(.45), o); a.start();
+      var x = boucle(function (t) { for (var k = 0; k < 1 + (R() * 3 | 0); k++) bouffee(o, t + R() * .2, .02 + R() * .03, .08 + R() * .15, 'blanc', 'highpass', 1800 + R() * 2500, .7); }, .08, .45);
+      return function () { a.stop(); x(); }; },
+    mer: function (o) { var a = S('brun', 1), g = G(.2), b = S('blanc', 1), gb = G(.02); chaine(a, F('lowpass', 420), g, o); chaine(b, F('highpass', 2500), gb, o); a.start(); b.start();
+      var l = lfo(g.gain, .13, .17), l2 = lfo(gb.gain, .13, .02); return function () { a.stop(); b.stop(); l.stop(); l2.stop(); }; },
+    eau: function (o) { var a = S('blanc', 1), f = F('bandpass', 1400, 1.2), g = G(.06); chaine(a, f, g, o); a.start(); var l = lfo(f.frequency, .3, 500);
+      var x = boucle(function (t) { ton(o, t, 500 + R() * 500, .12, .04, 'sine', 1200); }, .5, 2.5); // clapotis
+      return function () { a.stop(); l.stop(); x(); }; },
+    souterrain: function (o) { var d = avecRev(o, 1.2), a = S('brun', 1); chaine(a, F('lowpass', 120), G(.35), o); a.start();
+      var x = boucle(function (t) { ton(d, t, 900 + R() * 700, .09, .07, 'sine', 400); }, 1, 3.5);
+      return function () { a.stop(); x(); }; },
+    rue: function (o) { var stop = AMB.foule(o, false), d = chaine(G(.5), F('lowpass', 1800), o);
+      var x = boucle(function (t) { if (R() < .5) FX.galop(d, t, .35, 2.5); else FX.carrosse(d, t, .5); }, 6, 12);
+      return function () { stop(); x(); }; },
+    taverne: function (o) { var stop = AMB.foule(o, true), x = boucle(function (t) { FX.verre(o, t, .4); }, 2, 6), y = AMB.feu(chaine(G(.35), o));
+      return function () { stop(); x(); y(); }; },
+    bureau: function (o) { var h = O('sine', 120), g = G(.012), a = S('brun', 1); chaine(h, g, o); chaine(a, F('bandpass', 400, .7), G(.06), o); h.start(); a.start();
+      var x = boucle(function (t) { if (R() < .4) FX.clavier(o, t, .5, 1.5); }, 4, 10);
+      return function () { h.stop(); a.stop(); x(); }; },
+    moteur: function (o) { var m = O('sawtooth', 46), f = F('lowpass', 180), g = G(.12), r = S('brun', 1); chaine(m, f, g, o); chaine(r, F('lowpass', 700), G(.25), o); m.start(); r.start(); var l = lfo(m.frequency, 1.3, 2.5);
+      return function () { m.stop(); r.stop(); l.stop(); }; },
+    marais: function (o) { var stop = AMB.nuit(chaine(G(.7), o));
+      var x = boucle(function (t) { var p = chaine(G(1), P(R() * 2 - 1), o), f = 180 + R() * 120; for (var k = 0; k < 4 + (R() * 5 | 0); k++) ton(p, t + k * .09, f, .06, .05, 'square', f * .8); }, 1, 3);
+      return function () { stop(); x(); }; },
+    lancement: function (o) { var s1 = AMB.foule(chaine(G(1.4), F('lowpass', 1500), o), false), s2 = AMB.vent(chaine(G(.4), o)); return function () { s1(); s2(); }; },
+    serveurs: function (o) { var a = S('blanc', 1), h = O('sine', 60); chaine(a, F('bandpass', 900, .5), G(.05), o); chaine(h, G(.02), o); a.start(); h.start();
+      var x = boucle(function (t) { for (var k = 0; k < 4; k++) if (R() < .5) ton(o, t + k * .06, 3000 + R() * 2000, .03, .006, 'square'); }, .5, 2); // disques, diodes
+      return function () { a.stop(); h.stop(); x(); }; },
+    grandesalle: function (o) { return AMB.foule(o, true); },
+    jardin: function (o) { var a = AMB.oiseaux(o), b = AMB.eau(chaine(G(.6), o)); return function () { a(); b(); }; },
+    calme: function (o) { return AMB.vent(chaine(G(.35), o)); }
+  };
+
+  /* ---------- bruitages (une fois) : FX.nom(sortie, instant, force) ---------- */
+  var FX = {
+    epees: function (o, t, a) { a = a || 1; var d = avecRev(o, .3); for (var c = 0; c < 3; c++) { var tc = t + c * (.35 + R() * .3);
+        [1, 2.76, 5.4, 8.93].forEach(function (k, i) { ton(d, tc, (1500 + R() * 300) * (i ? k / 1.6 : 1), .7 + R() * .5, .18 * a / (i + 1)); });
+        bouffee(d, tc, .1, .4 * a, 'blanc', 'highpass', 3000); } },
+    degaine: function (o, t, a) { var s = S('blanc'), f = F('bandpass', 2500, 8), g = G(0); chaine(s, f, g, o); f.frequency.linearRampToValueAtTime(6000, t + .5);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3 * (a || 1), t + .1); g.gain.linearRampToValueAtTime(0, t + .55); s.start(t); s.stop(t + .6); ton(o, t + .5, 2400, 1.2, .06); },
+    galop: function (o, t, a, dur) { a = a || 1; dur = dur || 3.5; var p = P(-.8), d = chaine(G(1), p, o); if (p.pan) p.pan.linearRampToValueAtTime(.8, t + dur);
+      for (var x = 0; x < dur; x += .42) [0, .09, .19].forEach(function (dt, k) { bouffee(d, t + x + dt, .08, .35 * a * (k === 2 ? 1 : .7) * Math.sin(Math.PI * Math.min(1, (x + .2) / dur)), 'brun', 'lowpass', 600); }); },
+    carrosse: function (o, t, a) { FX.galop(o, t, .6 * (a || 1), 4); var s = S('brun'), g = G(0); chaine(s, F('lowpass', 250), g, o); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4 * (a || 1), t + 1.5); g.gain.linearRampToValueAtTime(0, t + 4); s.start(t); s.stop(t + 4.1); },
+    tir: function (o, t, a) { a = a || 1; var d = avecRev(o, .9); bouffee(d, t, .35, .9 * a, 'blanc', 'lowpass', 2500); ton(d, t, 110, .4, .7 * a, 'sine', 40); },
+    porte: function (o, t, a) { var s = O('sawtooth', 95), f = F('bandpass', 900, 6), g = G(0); chaine(s, f, g, o); s.frequency.setValueAtTime(95, t); s.frequency.linearRampToValueAtTime(130, t + .5); s.frequency.linearRampToValueAtTime(80, t + .9);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .15); g.gain.linearRampToValueAtTime(0, t + 1); s.start(t); s.stop(t + 1.05);
+      bouffee(avecRev(o, .4), t + 1.1, .25, .5 * (a || 1), 'brun', 'lowpass', 300); },
+    pas: function (o, t, a) { var d = avecRev(o, .25); for (var k = 0; k < 6; k++) bouffee(d, t + k * .5, .1, .25 * (a || 1), 'blanc', 'bandpass', 600 + (k % 2) * 120, 1.5); },
+    cloche: function (o, t, a) { var d = avecRev(o, .8); for (var c = 0; c < 3; c++) [1, 2, 2.4, 3, 4.2, 5.4].forEach(function (k, i) { ton(d, t + c * 1.6, 220 * k, 4 - i * .4, .12 * (a || 1) / (i + 1)); }); },
+    verre: function (o, t, a) { [1, 2.3, 4.1].forEach(function (k, i) { ton(o, t, 2600 * k, .6, .05 * (a || 1) / (i + 1)); }); },
+    fanfare: function (o, t, a) { var d = avecRev(o, .7); [[0, 392, .25], [.25, 392, .12], [.4, 523, .3], [.75, 659, .3], [1.1, 784, .9]].forEach(function (n) {
+        var x = O('sawtooth', n[1]), f = F('lowpass', 1800), g = G(0); chaine(x, f, g, d); g.gain.setValueAtTime(0, t + n[0]); g.gain.linearRampToValueAtTime(.06 * (a || 1), t + n[0] + .03); g.gain.setValueAtTime(.06 * (a || 1), t + n[0] + n[2] - .03); g.gain.linearRampToValueAtTime(0, t + n[0] + n[2]); x.start(t + n[0]); x.stop(t + n[0] + n[2] + .02); }); },
+    tonnerre: function (o, t, a) { var s = S('brun'), g = G(0); chaine(s, F('lowpass', 200), g, o); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.2 * (a || 1), t + .3); g.gain.exponentialRampToValueAtTime(.001, t + 5); s.start(t); s.stop(t + 5.1); bouffee(o, t, .3, .6 * (a || 1), 'blanc', 'lowpass', 3000); },
+    fusee: function (o, t, a) { a = a || 1; var e = G(0); e.connect(o); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(a, t + 4); e.gain.setValueAtTime(a, t + 9); e.gain.linearRampToValueAtTime(0, t + 18);
+      var s1 = S('brun', 1), s2 = S('blanc', 1), f2 = F('bandpass', 700, .7), s3 = S('blanc', 1), g3 = G(0); chaine(s1, F('lowpass', 90), G(1.4), e); chaine(s2, f2, G(.25), e); chaine(s3, F('highpass', 2500), g3, e);
+      f2.frequency.setValueAtTime(700, t + 8); f2.frequency.linearRampToValueAtTime(220, t + 18); var l = O('square', 13), lg = G(.1); chaine(l, lg, g3.gain);
+      [s1, s2, s3, l].forEach(function (n) { n.start(t); n.stop(t + 18.2); }); },
+    alarme: function (o, t, a) { for (var k = 0; k < 4; k++) { ton(o, t + k * .8, 880, .38, .07 * (a || 1), 'square'); ton(o, t + k * .8 + .4, 660, .38, .07 * (a || 1), 'square'); } },
+    sirene: function (o, t, a) { var x = O('sawtooth', 600), f = F('lowpass', 1600), g = G(0); chaine(x, f, g, o); for (var k = 0; k < 3; k++) { x.frequency.setValueAtTime(600, t + k * 1.6); x.frequency.linearRampToValueAtTime(1100, t + k * 1.6 + .8); x.frequency.linearRampToValueAtTime(600, t + k * 1.6 + 1.6); }
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05 * (a || 1), t + .3); g.gain.setValueAtTime(.05 * (a || 1), t + 4.5); g.gain.linearRampToValueAtTime(0, t + 4.8); x.start(t); x.stop(t + 4.9); },
+    telephone: function (o, t, a) { for (var r = 0; r < 2; r++) { var x = O('sine', 440), y = O('sine', 480), g = G(0), m = O('square', 20), mg = G(.04 * (a || 1)); chaine(x, g, o); y.connect(g); chaine(m, mg, g.gain);
+        var t0 = t + r * 3; [x, y, m].forEach(function (n) { n.start(t0); n.stop(t0 + 1.6); }); } },
+    radio: function (o, t, a) { bouffee(o, t, .6, .25 * (a || 1), 'blanc', 'bandpass', 2500, .8); ton(o, t + .65, 1200, .15, .05 * (a || 1), 'square'); },
+    bip: function (o, t, a) { for (var k = 0; k < 3; k++) ton(o, t + k * .25, 1800, .1, .04 * (a || 1), 'sine'); },
+    clavier: function (o, t, a, dur) { dur = dur || 2; for (var x = 0; x < dur; x += .07 + R() * .12) bouffee(o, t + x, .03, .12 * (a || 1), 'blanc', 'bandpass', 2500 + R() * 1500, 2); },
+    demarre: function (o, t, a) { for (var k = 0; k < 4; k++) ton(o, t + k * .18, 70, .15, .2 * (a || 1), 'sawtooth', 50);
+      var m = O('sawtooth', 40), f = F('lowpass', 220), g = G(0); chaine(m, f, g, o); m.frequency.setValueAtTime(40, t + .8); m.frequency.linearRampToValueAtTime(75, t + 1.4); m.frequency.linearRampToValueAtTime(48, t + 3);
+      g.gain.setValueAtTime(0, t + .75); g.gain.linearRampToValueAtTime(.2 * (a || 1), t + 1); g.gain.linearRampToValueAtTime(0, t + 3.5); m.start(t + .75); m.stop(t + 3.6); },
+    helico: function (o, t, a) { var s = S('brun', 1), f = F('lowpass', 300), g = G(0), c = O('square', 12), cg = G(.25); chaine(s, f, g, o); chaine(c, cg, g.gain);
+      var e = G(0); g.disconnect(); chaine(g, e, o); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1.2 * (a || 1), t + 2.5); e.gain.linearRampToValueAtTime(0, t + 6); g.gain.value = .5; s.start(t); c.start(t); s.stop(t + 6.1); c.stop(t + 6.1); },
+    chien: function (o, t, a) { var d = avecRev(o, .3); for (var k = 0; k < 3; k++) { var tk = t + k * .45; ton(chaine(G(1), F('bandpass', 900, 2), d), tk, 420, .16, .4 * (a || 1), 'sawtooth', 260); bouffee(d, tk, .12, .15 * (a || 1), 'blanc', 'bandpass', 1200, 2); } },
+    coeur: function (o, t, a) { for (var k = 0; k < 5; k++) [0, .18].forEach(function (dt, j) { ton(o, t + k * .8 + dt, 58, .22, (j ? .35 : .6) * (a || 1), 'sine', 38); }); },
+    applaudir: function (o, t, a) { var d = avecRev(o, .4); for (var k = 0; k < 120; k++) bouffee(d, t + R() * 3 * Math.sqrt(R()), .03, .06 * (a || 1), 'blanc', 'bandpass', 1200 + R() * 1500, 1.2); },
+    clameur: function (o, t, a) { var s = S('blanc', 1), f = F('bandpass', 700, .8), g = G(0); chaine(s, f, g, avecRev(o, .5)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35 * (a || 1), t + 1); g.gain.linearRampToValueAtTime(0, t + 4); s.start(t); s.stop(t + 4.1); },
+    plouf: function (o, t, a) { bouffee(o, t, .5, .6 * (a || 1), 'brun', 'lowpass', 900); for (var k = 0; k < 6; k++) ton(o, t + .2 + R() * .8, 400 + R() * 600, .08, .05, 'sine', 1400); },
+    horloge: function (o, t, a) { for (var k = 0; k < 6; k++) bouffee(o, t + k * .5, .03, .2 * (a || 1), 'blanc', 'bandpass', k % 2 ? 2200 : 2900, 8); },
+    freinage: function (o, t, a) { var s = S('blanc'), f = F('bandpass', 2800, 14), g = G(0); chaine(s, f, g, o); f.frequency.linearRampToValueAtTime(1900, t + 1.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5 * (a || 1), t + .1); g.gain.linearRampToValueAtTime(0, t + 1.3); s.start(t); s.stop(t + 1.35); },
+    choc: function (o, t, a) { bouffee(avecRev(o, .4), t, .4, .9 * (a || 1), 'brun', 'lowpass', 400); bouffee(o, t, .15, .3 * (a || 1), 'blanc', 'bandpass', 1500); }
+  };
+
+  /* ---------- pilotage ---------- */
+  function volume(dt) { if (!ac) return; var v = on ? (conf && conf.vol || .6) * (parle ? .35 : 1) : 0, n = ac.currentTime; maitre.gain.cancelScheduledValues(n); maitre.gain.setValueAtTime(maitre.gain.value, n); maitre.gain.linearRampToValueAtTime(v, n + (dt || .6)); }
+  function amb(nom) {
+    if (!ac || nom === ambNom) return; ambNom = nom;
+    var vieux = ambStop, vg = ambG, n = ac.currentTime;
+    if (vg) { vg.gain.cancelScheduledValues(n); vg.gain.setValueAtTime(vg.gain.value, n); vg.gain.linearRampToValueAtTime(0, n + 2.5); setTimeout(function () { vieux && vieux(); vg.disconnect(); }, 2700); }
+    ambStop = null; ambG = null; if (!nom || !AMB[nom]) return;
+    ambG = G(0); ambG.connect(ambBus); ambG.gain.linearRampToValueAtTime(1, n + 2.5); ambStop = AMB[nom](ambG);
+  }
+  function joue(nom, retard) { if (!ac || !on || !FX[nom]) return; FX[nom](fxBus, ac.currentTime + (retard || 0), 1); }
+  function regle(r, txt) { return typeof r === 'function' ? r(txt) : (function () { for (var i = 0; i < r.length; i++) if (r[i][0].test(txt)) return r[i][1]; })(); }
+  function carte(force) {
+    if (!conf) return; var txt = conf.texte() || ''; if (!force && txt === derniere) return; derniere = txt;
+    if (!ac) return;
+    var a = regle(conf.amb, txt); if (a !== undefined) amb(a);
+    if (!force) { var vus = [], noms = [], L = conf.fx || []; for (var i = 0; i < L.length; i++) { var m = L[i][0].exec(txt); if (m && noms.indexOf(L[i][1]) < 0) { noms.push(L[i][1]); vus.push([m.index, L[i][1]]); } }
+      vus.sort(function (x, y) { return x[0] - y[0]; }).slice(0, 2).forEach(function (v, k) { joue(v[1], .5 + k * 2.2); }); }
+  }
+  function demarre() { if (!conf || !on) return; if (!cree()) return; if (ac.state === 'suspended') ac.resume(); volume(1.5); carte(true); }
+  function config(c) {
+    conf = c; on = c.estOn ? c.estOn() : true;
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (k) { document.addEventListener(k, function () { if (on) demarre(); }, { capture: true, passive: true }); });
+    var go = function () { (c.zones || []).forEach(function (id) { var z = document.getElementById(id); if (z) new MutationObserver(function () { carte(); }).observe(z, { childList: true, subtree: !!c.profond, characterData: !!c.profond }); }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    if (c.bouton) { var bt = function () { var e = document.getElementById(c.bouton); if (e) e.addEventListener('click', function () { setTimeout(function () { maj(c.estOn ? c.estOn() : !on); }, 0); }); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bt); else bt(); }
+    document.addEventListener('visibilitychange', function () { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });
+  }
+  function maj(b) { on = b; if (on) demarre(); volume(.4); }
+  return { config: config, carte: carte, maj: maj, parle: function (b) { if (parle !== b) { parle = b; volume(.4); } }, joue: joue, amb: amb, AMB: AMB, FX: FX,
+    etat: function () { return { on: on, ac: ac && ac.state, amb: ambNom, parle: parle }; } };
+})();
+
+(function(){
+  var LIEUX={aube:'oiseaux',portique:'grandesalle',toit:'vent',bureau:'bureau',couloir:'bureau',horizon:'serveurs',bord:'serveurs',module:'serveurs',alerte:'serveurs',
+    galerie:'souterrain',eau:'souterrain',grille:'marais',pad:'vent',cabane:'mer',escalier:'souterrain',parking:'vent',pont:'moteur',helico:'mer',foule:'lancement',
+    car:'moteur',plage:'mer',marina:'eau',motel:'nuit',regie:'bureau',regie_tard:'bureau',laverie:'bureau',fourgon:'moteur',portail:'vent',cuisine:'nuit',sherif:'bureau',
+    chez_nadia:'nuit',plage_nuit:'mer',route:'moteur',minuit:'nuit'};
+  var cle='edge-son',estOn=function(){try{return localStorage.getItem(cle)!=='off'}catch(e){return true}};
+  BRUITS.config({vol:.7, zones:['stage','endIn'], estOn:estOn,
+    texte:function(){var e=document.getElementById('end');if(e&&!e.hidden)return 'FIN '+document.getElementById('endIn').textContent;var s=document.getElementById('stage');return s?s.textContent:''},
+    amb:function(t){if(/^FIN /.test(t))return 'calme';try{var p=__T.screen().place;return LIEUX[p]||undefined}catch(e){}},
+    fx:[[/ARGO-3 décolle|la nuit devient (jour|blanche)|Trois… deux… un/,'fusee'],[/sirènes? (hurle|de tous)|La sirène\./,'sirene'],[/en entendant l'alarme/,'alarme'],
+        [/chien aboie|chien gronde/,'chien'],[/hélicoptère (balaie|tourne)/,'helico'],[/moteur démarre|Il démarre|moteur tousse|la Mule rugit/,'demarre'],
+        [/haut-parleur grésille|Un haut-parleur :|La radio (parle|du chauffeur)|radio de la police|dans sa radio|radio de la Déléguée/,'radio'],
+        [/portes? qui claquent|portes claquent|porte grise fait un bruit sourd|issue de secours claque|La porte s'ouvre|portières claquent/,'porte'],
+        [/caméra pivote|compte à rebours/,'bip'],[/Ça décroche/,'telephone'],[/klaxons/,'freinage'],[/verre éclate|vitre cède/,'choc']]});
+  /* bouton « Son » de la barre (Edge n'avait pas de musique) */
+  function maj(){var b=document.getElementById('bSon');if(!b)return;var on=estOn();b.classList.toggle('off',!on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Couper les bruitages':'Remettre les bruitages')}
+  function go(){var b=document.getElementById('bSon');if(!b)return;maj();b.addEventListener('click',function(e){e.stopPropagation();var on=!estOn();try{localStorage.setItem(cle,on?'on':'off')}catch(x){}BRUITS.maj(on);maj()})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+/*__FIN_BRUITS__*/</script>
 <script>window.YM={"jeu": "edge", "version": "2026-12-18"};</script>
 <script src="../config.js"></script>
 <script src="../panel.js"></script>
