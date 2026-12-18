@@ -153,7 +153,7 @@ var CARTES = {
     'Tu t’appelles Jean Valjean. Tu as quarante-six ans, et tu sors du bagne de Toulon, où l’on enchaîne les forçats, les « galériens » : cinq ans de chaînes pour avoir volé un pain, quatorze de plus pour avoir tenté de t’évader.',
     'Dans ta poche : 109 francs, gagnés en dix-neuf ans, et un passeport jaune. Il dit à tous ce que tu as été.']; } },
   S1: { type: 'scène', img: 'I02', lieu: 'Digne · l’auberge', who: 'aubergiste', t: function () { return [
-    'Tu entres dans Digne par la rue où Napoléon passait il y a sept mois. À la mairie, tu as dû montrer ton passeport. À l’auberge, un gros quartier de mouton tourne sur la broche. Tu poses ton sac et ton gros bâton : « Je paierai. »',
+    'Tu entres dans Digne par la rue où Napoléon, revenu de l’île d’Elbe, est passé il y a sept mois. À la mairie, tu montres ton passeport. À l’auberge, un quartier de mouton tourne sur la broche. Tu poses sac et bâton : « Je paierai. »',
     'L’aubergiste a envoyé un gamin se renseigner à la mairie. Il revient, et l’aubergiste ne te regarde plus : « Je sais qui vous êtes. Allez-vous-en. »']; } },
   S2: { type: 'scène', img: 'I03', lieu: 'Digne · la nuit tombe', who: 'dame', t: function () { return [
     'Partout, on te chasse : à la taverne, à la prison, jusque dans la niche d’un chien. Il fait froid. Tu t’allonges sur un banc de pierre, devant la cathédrale.',
@@ -161,8 +161,8 @@ var CARTES = {
 
   /* au matin : trois façons d'y arriver, selon la nuit */
   S5V: { type: 'scène', img: 'I08', lieu: 'Chez l’évêque · au matin', who: 'brigadier', t: function () { return [
-    'Au petit jour, deux gendarmes t’arrêtent au coin d’une rue : un homme qui court avec un sac qui tinte. Ils te ramènent chez l’évêque, le sac ouvert sur six couverts d’argent. Le brigadier a lu ton passeport : « Jean Valjean, forçat libéré. On l’a trouvé avec ça, Monseigneur. »',
-    'L’évêque s’avance, souriant : « Ah ! vous voilà ! Je vous avais donné les chandeliers aussi. Pourquoi ne les avez-vous pas emportés ? »']; } },
+    'Au petit jour, des gendarmes t’arrêtent dans une rue : un homme qui court avec un sac qui tinte. Ils te ramènent chez l’évêque, le sac ouvert sur les couverts. Le brigadier a lu ton passeport : « Jean Valjean, forçat libéré. On l’a trouvé avec ça, Monseigneur. »',
+    'L’évêque s’avance, souriant : « Ah ! vous voilà ! Je vous avais donné les chandeliers aussi. Pourquoi ne les avez-vous pas emportés ? » Il ment aux gendarmes. Pour toi.']; } },
   S5R: { type: 'scène', img: 'I10', lieu: 'Chez l’évêque · au matin', who: 'magloire', t: function (s) { return [
     'Au matin, Madame Magloire compte l’argenterie avant de servir le lait chaud. Rien ne manque.' + (s.entree === 'menace' ? ' Elle la recompte quand même : elle n’a pas oublié ton bâton levé.' : ''),
     'L’évêque voit tes yeux rouges. Il comprend que tu n’as pas dormi. Il ne te demande rien.']; } },
@@ -172,7 +172,7 @@ var CARTES = {
 
   S6: { type: 'scène', img: 'I11', lieu: 'Sur la route, loin de Digne', who: null, t: function (s) { return [
     'Tu quittes Digne. Au premier village, une boulangère accepte enfin tes sous : un pain. Puis tu marches tout le jour dans une plaine déserte. ' + ({
-      accepte: 'Les chandeliers pèsent dans ton sac, et les mots de l’évêque, plus lourd encore.',
+      accepte: (s.nuit === 'vol' ? 'Les couverts et les chandeliers pèsent' : 'Les chandeliers pèsent') + ' dans ton sac, et les mots de l’évêque, plus lourd encore.',
       refuse: 'Ton sac est léger : tes 109 francs, ton passeport jaune. Tu es fier, et tu as faim.',
       cynique: (s.nuit === 'vol' ? 'Les couverts et les chandeliers cognent' : 'Les chandeliers cognent') + ' dans ton sac à chaque pas. Tu ris tout seul, mais ton rire sonne faux.' })[s.don],
     'Le soleil se couche. Tu t’assieds près d’un buisson, au bord du chemin, et tu sors ton pain.']; } }
@@ -187,7 +187,7 @@ var DEC = {
     o: function () { return {
       L: { lb: 'Dire qui tu es', tp: 'Tu peux lui dire tout de suite qui tu es, passeport en main.', set: { entree: 'aveu' }, r: function () { return [
         '« Je m’appelle Jean Valjean. Je suis un galérien. J’ai passé dix-neuf ans au bagne. » Tu tends le papier jaune, prêt à être chassé.',
-        'L’évêque ne le lit pas. « Madame Magloire, vous mettrez un couvert de plus. » Tu restes bouche bée : « Vous me gardez ? Un forçat ? »']; } },
+        'L’évêque ne le lit pas. « Madame Magloire, vous mettrez un couvert de plus. » Tu restes stupéfait : « Vous me gardez ? Un forçat ? »']; } },
       R: { lb: 'Cacher ton passé', tp: 'Tu peux te dire simple voyageur, et laisser ton passeport au fond du sac.', set: { entree: 'cache' }, r: function () { return [
         '« Un voyageur, monsieur. Je paierai. » Madame Magloire chuchote : « Monseigneur, on dit qu’un rôdeur traîne en ville… »',
         'L’évêque te regarde longtemps. « Cette porte ne demande pas à celui qui entre s’il a un nom, mais s’il a une douleur. Asseyez-vous. »']; } },
@@ -199,7 +199,7 @@ var DEC = {
   D2: { titre: 'À la table de l’évêque', img: 'I05', lieu: 'Chez l’évêque · le souper', who: 'eveque',
     t: function (s) { return [
       'Madame Magloire a sorti six couverts d’argent et allumé deux grands chandeliers d’argent : c’est tout le luxe de la maison. L’évêque donne presque tout aux pauvres.',
-      'Tu n’as jamais mangé dans de l’argent. L’évêque te parle des fromageries de Pontarlier, où l’on cherche des bras. ' + ({
+      'Tu n’as jamais mangé avec de l’argenterie. L’évêque te parle des fromageries de Pontarlier, où l’on embauche. ' + ({
         aveu: 'Pas un mot sur le bagne.', cache: 'Il ne t’a pas demandé ton nom.', menace: 'Pas un mot sur ton bâton.' })[s.entree]]; },
     o: function (s) { return {
       L: { lb: 'Raconter ton histoire', tp: (s.entree === 'cache' ? 'Tu peux finalement lui avouer ton histoire' : 'Tu peux lui raconter ton histoire') + ' : le pain, la vitre brisée, le bagne.', set: { souper: 'recit' }, r: function (s) { return [
@@ -209,14 +209,14 @@ var DEC = {
         'Tu manges comme un affamé, sans lever les yeux, sauf vers les couverts. Six couverts d’argent : de quoi vivre des mois.',
         'Au coucher, tu vois Madame Magloire les ranger dans un placard, à la tête du lit de l’évêque. Tu retiens l’endroit.']; } },
       U: { lb: 'Lui demander pourquoi', tp: 'Tu peux lui demander pourquoi il accueille un homme comme toi.', set: { souper: 'question' }, r: function (s) { return [
-        s.entree === 'aveu' ? '« Pourquoi faites-vous ça ? Vous savez d’où je sors. »' : '« Pourquoi faites-vous ça ? Vous ne savez même pas qui je suis. »',
+        s.entree === 'aveu' ? '« Pourquoi faites-vous ça ? Vous savez d’où je sors. »' : '« Pourquoi faites-vous ça ? Vous m’accueillez sans même me connaître. »',
         s.entree === 'aveu' ? 'L’évêque sourit : pour lui, tout homme qui souffre est un frère. « Vous n’aviez pas besoin de me dire qui vous étiez. Vous vous appelez mon frère. »' : 'L’évêque sourit : pour lui, tout homme qui souffre est un frère. « Je n’ai pas besoin de savoir qui vous êtes. Vous vous appelez mon frère. »']; } }
     }; } },
 
   D3: { titre: 'Deux heures du matin', img: 'I06', lieu: 'Chez l’évêque · la nuit', who: null,
     t: function (s) { return [
       'Tu t’es endormi dans un vrai lit, le premier depuis dix-neuf ans. La cloche de la cathédrale sonne deux heures. Tes yeux sont grands ouverts.',
-      (s.souper === 'argent' ? 'Tu sais où est l’argenterie : dans le placard, à la tête du lit de l’évêque. Pour sortir, il faut traverser sa chambre.' : 'Au coucher, tu as vu Madame Magloire ranger l’argenterie dans un placard, à la tête du lit de l’évêque. Pour sortir, il faut traverser sa chambre.') + ' Deux cents francs, peut-être : le double de tes dix-neuf ans de bagne.']; },
+      (s.souper === 'argent' ? 'Tu sais où est l’argenterie : dans le placard, à la tête du lit de l’évêque. Pour sortir, il faut traverser sa chambre.' : 'Au coucher, tu as vu Madame Magloire ranger l’argenterie dans un placard, à la tête du lit de l’évêque. Pour sortir, il faut traverser sa chambre.') + ' Deux cents francs, peut-être : deux fois les 109 francs de tes dix-neuf ans de bagne.']; },
     o: function () { return {
       L: { lb: 'Rester couché', tp: 'Tu peux te tourner contre le mur et attendre le jour.', set: { nuit: 'reste' }, r: function () { return [
         'Tu te tournes contre le mur. Tu entends ton cœur, puis la cloche : trois heures, quatre heures, cinq heures.',
@@ -242,7 +242,7 @@ var DEC = {
   D4W: { titre: 'Les chandeliers', img: 'I09', lieu: 'Chez l’évêque · le départ', who: 'eveque',
     t: function () { return [
       'Sur le seuil, l’évêque te rejoint, les deux chandeliers d’argent de la cheminée dans les mains. Il te les tend.',
-      '« Un homme qui avoue avant d’avoir volé mérite qu’on l’aide. Ces chandeliers sont aux pauvres, et vous êtes pauvre. Vendez-les, et continuez. Promettez-moi d’employer cet argent à devenir honnête homme. »']; },
+      '« Un homme qui avoue avant d’avoir volé mérite qu’on l’aide. Ces chandeliers sont aux pauvres, et vous êtes pauvre. Vendez-les, et ne vous arrêtez pas en chemin. Promettez-moi d’employer cet argent à devenir honnête homme. »']; },
     o: function () { return O4; } },
 
   D5: { titre: 'Petit-Gervais', img: 'I12', lieu: 'Sur la route, au crépuscule', who: 'gervais',
@@ -252,11 +252,11 @@ var DEC = {
     o: function (s) { return {
       L: { lb: 'Garder la pièce', tp: 'Tu peux garder le pied sur la pièce, et chasser l’enfant.', set: { piece: 'garde' }, r: function (s) { return [
         '« Va-t’en ! » Ta voix gronde comme au bagne. L’enfant supplie, puis s’enfuit en pleurant.',
-        s.don === 'accepte' ? 'Un instant plus tard, tu regardes ton pied comme celui d’un autre. Tu cours, tu cries « Petit-Gervais ! » dans la nuit. Personne ne répond.'
+        s.don === 'accepte' ? 'Un instant plus tard, tu regardes ton pied comme celui d’un autre. Tu cours, tu cries « Petit-Gervais ! » dans la nuit. Personne ne répond. Tes jambes lâchent.'
           : s.don === 'refuse' ? 'Tu ramasses la pièce. Avec ça, tu mangeras demain. Tu ne te retournes pas.'
           : 'Tu ramasses la pièce : quarante sous. Tu ne penses déjà plus à l’enfant.']; } },
       R: { lb: 'Rendre la pièce', tp: 'Tu peux lever le pied et lui rendre sa pièce.', set: { piece: 'rend' }, r: function () { return [
-        'Tu lèves le pied. Tu ramasses la pièce et la poses dans sa petite main sale.',
+        'Tu lèves ton gros soulier. Tu ramasses la pièce et la poses dans sa petite main sale.',
         'Petit-Gervais te regarde, étonné qu’un homme comme toi lui rende quelque chose. Il repart en chantant.']; } },
       U: { lb: 'Partager ton pain', tp: 'Tu peux lui rendre sa pièce et partager ton dernier pain avec lui.', set: { piece: 'partage' }, r: function () { return [
         'Tu lui rends sa pièce et tu romps ton pain en deux. Il hésite, puis s’assied près de toi. Il est seul sur les routes depuis la Savoie, avec sa vielle et sa marmotte.',
@@ -273,7 +273,7 @@ var O4 = {
     (s.nuit === 'vol' ? 'Tu sors les couverts de ton sac, tu les poses sur la table, et tu repousses les chandeliers.' : 'Tu repousses les chandeliers.') + ' « Gardez votre argent. Je ne veux rien devoir à personne. »',
     'L’évêque les repose sur la cheminée, sans insister. « Ma porte restera ouverte. »']; } },
   U: { lb: 'Les prendre en ricanant', tp: 'Tu peux prendre les chandeliers en riant, et lui dire que tu les vendras.', set: { don: 'cynique' }, r: function () { return [
-    'Tu lui arraches les chandeliers et tu ris, d’un rire de bagne. « Vous êtes fou, vieil homme. Je les vendrai dès demain. »',
+    'Tu prends les chandeliers et tu ris, d’un rire mauvais, appris au bagne. « Vous êtes fou, vieil homme. Je les vendrai dès demain. »',
     'L’évêque ne baisse pas les yeux. « Je le sais. Je vous les donne quand même. »']; } }
 };
 
@@ -284,8 +284,8 @@ var FINS = {
     (s.nuit === 'vol' ? 'Avec l’argent des couverts' : 'Avec tes 109 francs') + ', tu gagnes le Nord, et tu changes de nom. Dans la petite ville de Montreuil-sur-Mer, tu deviens Monsieur Madeleine. Tu inventes une façon moins chère de fabriquer des perles de verre noir ; ta fabrique fait vivre toute la ville, qui te choisit pour maire. Les chandeliers, tu ne les vendras jamais.',
     'Mais Petit-Gervais s’est plaint aux gendarmes, et le vol des quarante sous te suivra. Un jour, un policier qui t’a connu au bagne arrivera dans ta ville. Il s’appelle Javert.']; } },
   F2: { titre: 'Une page blanche', img: 'F2', t: function (s) { return [
-    (s.don === 'cynique' ? 'Ce matin, tu riais de l’évêque. Ce soir, la petite main de l’enfant, tendue vers toi, te rappelle la sienne, qui te tendait les chandeliers. Tu comprends qu’il avait raison.' : 'En rendant la pièce, tu entends encore la voix de l’évêque.') + ' Sur le chemin, tes yeux brûlent : pour la première fois depuis dix-neuf ans, tu pleures, de soulagement.',
-    (s.nuit === 'vol' ? 'Avec l’argent des couverts' : 'Avec tes 109 francs') + ', tu gagnes le Nord et tu changes de nom. À Montreuil-sur-Mer, tu deviens Monsieur Madeleine : ta fabrique de perles de verre noir fait vivre la ville, qui te choisit pour maire. Les chandeliers brillent sur ta cheminée.',
+    (s.don === 'cynique' ? 'Ce matin, tu riais de lui. Ce soir, la petite main de l’enfant, tendue vers toi, te rappelle celle de l’évêque, tendue avec les chandeliers. Tu comprends qu’il avait raison.' : 'En rendant la pièce, tu entends encore la voix de l’évêque.') + ' Sur le chemin, pour la première fois depuis dix-neuf ans, tu pleures, de soulagement.',
+    (s.nuit === 'vol' ? 'Avec l’argent des couverts' : 'Avec tes 109 francs') + ', tu gagnes le Nord et tu changes de nom. À Montreuil-sur-Mer, tu deviens Monsieur Madeleine : ta fabrique de perles de verre noir, pour les bijoux, fait vivre la ville, qui te choisit pour maire. Les chandeliers brillent sur ta cheminée.',
     'Si un policier fouille un jour ton passé, il n’y trouvera que le bagne : tu n’as rien pris à Petit-Gervais.']; } },
   F3: { titre: 'Les galères à perpétuité', img: 'F3', t: function (s) { return [
     'Petit-Gervais a raconté son histoire aux gendarmes : un forçat libéré lui a pris quarante sous. Ton passeport jaune te désigne.' + (s.nuit === 'vol' ? ' Le brigadier qui t’a ramené chez l’évêque est le premier à te reconnaître.' : ''),
