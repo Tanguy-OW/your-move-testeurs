@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Les Chandeliers</title>
+<meta name="claude:search" content="Jeu de décisions à swiper d’après Les Misérables de Victor Hugo : on incarne Jean Valjean la nuit où il arrive chez l’évêque de Digne, en octobre 1815, et l’on choisit en cinq cartes de suivre ou de réécrire le roman. Trois gestes (gauche, droite, haut), six fins, puis un écran qui compare la partie au livre et explique le contexte historique. Fiction interactive pédagogique pour le collège et le lycée.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<style>
+/* Les Chandeliers : une colonne, une carte, trois gestes. Palette : nuit de Digne, flamme de bougie, argent, papier jauni. */
+:root{
+  --bois:#0d1018; --carte:#f7f2e6; --encre:#1f1d22; --encre-2:#655d54;
+  --or:#b9a98a; --or-2:#e8c470; --bleu:#2b3a5c; --rouge:#7c2230;
+  --f-titre:"Cormorant Garamond",Georgia,serif; --f-texte:"Literata",Georgia,serif;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at top,#2a2c3c 0%,var(--bois) 70%);color:var(--encre);font-family:var(--f-texte);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.hd{display:flex;align-items:baseline;gap:12px}
+#son{background:none;border:1px solid rgba(230,200,119,.5);color:var(--or-2);border-radius:50%;width:26px;height:26px;padding:0;font-size:14px;line-height:1;cursor:pointer;align-self:center}
+#son.off,#voixB.off{opacity:.45;text-decoration:line-through}
+#voixB{background:none;border:1px solid rgba(230,200,119,.5);color:var(--or-2);border-radius:13px;height:26px;padding:0 9px;font-size:12px;line-height:1;cursor:pointer;align-self:center}
+button:focus-visible{outline:2px solid var(--or-2);outline-offset:2px}
+.app{height:100%;max-width:440px;margin:0 auto;box-sizing:border-box;padding:12px max(14px,env(safe-area-inset-left)) 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;user-select:none;-webkit-user-select:none}
+.haut{display:flex;justify-content:space-between;align-items:baseline;color:var(--or-2);font-family:var(--f-titre);font-size:15px;letter-spacing:.06em}
+.haut b{font-weight:600;font-size:17px}
+.haut span{color:#cdb98f;font-style:italic}
+.scene{position:relative;min-height:0}
+.carte{position:absolute;inset:0;background:var(--carte);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 2px var(--or);touch-action:none;will-change:transform;cursor:grab}
+.pic{flex:0 0 46%;position:relative;overflow:hidden;display:grid;place-items:center;text-align:center;color:#f5ead0}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.ok .lg{display:none}
+.pic .lg{position:relative;max-width:84%;font-family:var(--f-titre);font-style:italic;font-size:15px;line-height:1.3;opacity:.92;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pic .lg b{display:block;font-style:normal;font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.pic .lieu{position:absolute;left:12px;bottom:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f5ead0;opacity:.85}
+.pic .type{position:absolute;right:12px;top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f5ead0;opacity:.75}
+.corps{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:14px 18px 16px;overflow:auto}
+.qui{display:flex;align-items:center;gap:10px}
+.med{position:relative;overflow:hidden;width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--f-titre);font-weight:600;font-size:19px;color:#fff;box-shadow:0 0 0 2px var(--or)}
+.med img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qui .n{font-family:var(--f-titre);font-weight:600;font-size:20px;line-height:1}
+.qui .n small{display:block;font-family:var(--f-texte);font-weight:400;font-size:11.5px;color:var(--encre-2);margin-top:3px}
+.txt{font-size:17px;line-height:1.5;text-wrap:pretty}
+.txt p{margin:0 0 .5em}
+.txt .qf{font-style:italic;color:var(--bleu);margin-top:.7em}
+.txt .tp{margin:0 0 .3em;padding-left:1.4em;text-indent:-1.4em;font-size:16px}
+.txt .tp i{font-style:normal;color:var(--or);font-weight:600}
+.carte.lit{touch-action:pan-y}
+.carte.dec .pic{flex-basis:21%}.carte.reac .pic{flex-basis:34%}
+.carte.dec .pic .lg{font-size:13px}.carte.dec .corps{padding-top:10px;gap:6px}
+.carte.dec .txt{font-size:15.5px;line-height:1.45}.carte.dec .txt .tp{font-size:15px}
+@media (min-height:860px){.carte.dec .pic{flex-basis:30%}}
+.corps{scrollbar-width:thin}
+.txt h1{font-family:var(--f-titre);font-weight:600;font-size:36px;line-height:1;margin:0 0 .3em;color:var(--rouge)}
+.titreDec{font-family:var(--f-titre);font-weight:600;font-size:22px;color:var(--bleu);margin:0}
+.suite{margin-top:auto;align-self:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--encre-2)}
+.gestes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gestes button{min-height:52px;border-radius:12px;padding:8px 12px;background:#2a1d12;color:#f5ead0;box-shadow:0 0 0 1.5px var(--or);font-size:15px;line-height:1.25;display:flex;align-items:center;gap:8px;text-align:left}
+.gestes button:hover{background:#3a2717}
+.gestes.avec-retour{grid-template-columns:auto 1fr}
+.gestes.avec-retour .continuer{grid-column:2/3!important}
+.gestes .retour{grid-column:1/2;justify-content:center;padding:8px 16px}
+.gestes button.arme{background:#4a3119;box-shadow:0 0 0 3px var(--or-2)}
+.gestes.choix-arme button:not(.arme){opacity:.45}
+.txt .tp.arme{font-weight:600}
+.txt.choix-arme .tp:not(.arme){opacity:.4}
+.confirme{grid-column:1/3;text-align:center;font-size:13.5px;color:var(--or-2);font-style:italic;min-height:1.2em;margin:0}
+.gestes button i{font-style:normal;color:var(--or-2);font-size:18px}
+.gestes .U{grid-column:1/3;justify-self:center;min-width:60%;justify-content:center}
+.gestes .R{justify-content:flex-end;text-align:right}
+.continuer{grid-column:1/3;justify-content:center!important;background:var(--rouge)!important}
+/* fin */
+.fin{position:absolute;inset:0;overflow:auto;background:var(--carte);border-radius:16px;box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 2px var(--or);touch-action:pan-y}
+.fin .pic{height:250px}
+.fin .in{padding:16px 18px 22px;display:flex;flex-direction:column;gap:12px}
+.fin .relance{margin:14px 0 6px;font-style:italic;text-align:center;color:var(--encre-2)}
+.fin .dest{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--encre-2)}
+.fin h2{font-family:var(--f-titre);font-weight:600;font-size:34px;line-height:1;margin:0;color:var(--rouge)}
+.fin .txt p{margin:0 0 .45em}
+.collec{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.collec div{aspect-ratio:4/5;border-radius:6px;display:grid;place-items:center;font-family:var(--f-titre);font-size:22px;font-weight:600;color:#f5ead0;box-shadow:0 0 0 1.5px var(--or)}
+.collec div.vide{background:#e8dfcb;color:#b3a585;box-shadow:0 0 0 1.5px #d8ccb0}
+.collec div.ici{outline:3px solid var(--rouge);outline-offset:2px}
+.compte{font-size:14px;color:var(--encre-2)}
+details{border-top:1px solid #e0d3b5;padding-top:10px}
+summary{cursor:pointer;font-family:var(--f-titre);font-weight:600;font-size:19px;color:var(--bleu)}
+details h3{font-family:var(--f-titre);font-size:17px;margin:12px 0 2px}
+details p{margin:0;font-size:15px;line-height:1.45}
+details .nb{margin-top:12px;font-size:13px;font-style:italic;color:var(--encre-2)}
+.vrai{border-top:1px solid #e0d3b5;padding-top:12px;margin-top:4px}
+.fin .vrai-t{font-family:var(--f-titre);font-weight:600;font-size:22px;line-height:1.1;color:var(--bleu);margin:0 0 2px}
+.vrai h3{font-family:var(--f-titre);font-size:17px;margin:12px 0 2px}
+.vrai p{margin:0;font-size:15px;line-height:1.45}
+.vrai .nb{margin-top:14px;font-size:13px;font-style:italic;color:var(--encre-2)}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.btns button{min-height:48px;border-radius:12px;font-size:16px}
+.btns .rejouer{background:var(--rouge);color:#fff}
+.btns .autres{box-shadow:0 0 0 1.5px var(--bleu);color:var(--bleu)}
+.autresL{font-size:14px;line-height:1.45;color:var(--encre)}
+.autresL li{margin-bottom:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.col{background:#efe7d4;border-radius:10px;padding:10px 12px}.col.moi{background:#e9e3f0}
+.col small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--encre-2)}.col h3{margin:4px 0 4px!important;font-size:18px}.col p{font-size:14px!important}
+.liste{border-top:1px solid #e0d3b5}.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid #e0d3b5;font-size:14.5px;line-height:1.4}
+.ligne em{display:block;color:var(--encre-2);font-size:13.5px}
+.badge{font-size:11.5px;border-radius:999px;padding:2px 9px;align-self:start;white-space:nowrap;background:#e0d3b5}.badge.div{background:var(--rouge);color:#fff}
+.vrai .chap{font-size:12.5px!important;font-style:italic;color:var(--encre-2);margin:0 0 3px!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="haut"><b>Les Chandeliers</b><span class="hd"><span id="etape"></span><button id="voixB" type="button" aria-label="Couper les voix" title="Voix des personnages">Voix</button><button id="son" type="button" aria-label="Couper la musique" title="Musique">♪</button></span></div>
+  <div class="scene" id="scene"></div>
+  <div class="gestes" id="gestes"></div>
+</div>
+
+<script>
+/* ===================== LES CHANDELIERS — d'après Les Misérables de Victor Hugo (tome I, livre deuxième, « La chute ») — V1 =====================
+   Source unique des textes et des règles : le simulateur (audit.js, rendu_parties.js) et le jeu (build.py) lisent ce fichier.
+   État : entree (D1) = aveu | cache | menace ; souper (D2) = recit | argent | question ; nuit (D3) = reste | vol | reveil ;
+          don (D4) = accepte | refuse | cynique ; piece (D5) = garde | rend | partage ; fin = F1…F6.
+   Gestes : L = gauche, R = droite, U = haut. Chaque option : lb (bouton), tp (ligne « Tu peux… »), r(s) (réaction), set (état).
+   Le choix de Hugo, à chaque décision, est noté dans CANON ; l'écran de fin compare la partie au roman. */
+
+var HISTOIRE = (function () {
+
+/* ---------- personnages ---------- */
+var WHO = {
+  aubergiste: { n: 'L’aubergiste', l: 'à l’auberge de la Croix-de-Colbas' },
+  dame:       { n: 'Une vieille dame', l: 'à la sortie de la cathédrale' },
+  eveque:     { n: 'Monseigneur Myriel', l: 'l’évêque de Digne, dit « Monseigneur Bienvenu »' },
+  magloire:   { n: 'Madame Magloire', l: 'la servante de l’évêque' },
+  brigadier:  { n: 'Le brigadier', l: 'chef des gendarmes de Digne' },
+  gervais:    { n: 'Petit-Gervais', l: 'un petit Savoyard de dix ans' }
+};
+
+/* ---------- petites règles ---------- */
+/* l'évêque connaît-il le nom de Jean Valjean ? (dit à la porte, au souper, ou lu par le brigadier sur le passeport) */
+var sonNom = function (s) { return s.entree === 'aveu' || s.souper === 'recit' || s.nuit === 'vol'; };
+var argentEveque = function (s) { return s.don === 'accepte' || s.don === 'cynique'; };
+var butin = function (s) { return s.nuit === 'vol' ? 'les couverts et les chandeliers' : 'les chandeliers'; };
+
+/* ---------- cartes sans décision ---------- */
+var CARTES = {
+  P1: { type: 'présentation', img: 'I01', lieu: 'Digne, octobre 1815', t: function () { return [
+    '<h1>Les Chandeliers</h1>',
+    '<b>D’après « Les Misérables », de Victor Hugo.</b>',
+    'Tu t’appelles Jean Valjean. Tu as quarante-six ans, et tu sors du bagne de Toulon, où l’on enchaîne les forçats, les « galériens » : cinq ans de chaînes pour avoir volé un pain, quatorze de plus pour avoir tenté de t’évader.',
+    'Dans ta poche : 109 francs, gagnés en dix-neuf ans, et un passeport jaune. Il dit à tous ce que tu as été.']; } },
+  S1: { type: 'scène', img: 'I02', lieu: 'Digne · l’auberge', who: 'aubergiste', t: function () { return [
+    'Tu entres dans Digne par la rue où Napoléon passait il y a sept mois. À la mairie, tu as dû montrer ton passeport. À l’auberge, un gros quartier de mouton tourne sur la broche. Tu poses ton sac et ton gros bâton : « Je paierai. »',
+    'L’aubergiste a envoyé un gamin se renseigner à la mairie. Il revient, et l’aubergiste ne te regarde plus : « Je sais qui vous êtes. Allez-vous-en. »']; } },
+  S2: { type: 'scène', img: 'I03', lieu: 'Digne · la nuit tombe', who: 'dame', t: function () { return [
+    'Partout, on te chasse : à la taverne, à la prison, jusque dans la niche d’un chien. Il fait froid. Tu t’allonges sur un banc de pierre, devant la cathédrale.',
+    'Une vieille dame se penche vers toi et te montre une petite maison basse, au coin de la place : « Avez-vous frappé à cette porte-là ? »']; } },
+
+  /* au matin : trois façons d'y arriver, selon la nuit */
+  S5V: { type: 'scène', img: 'I08', lieu: 'Chez l’évêque · au matin', who: 'brigadier', t: function () { return [
+    'Au petit jour, deux gendarmes t’arrêtent au coin d’une rue : un homme qui court avec un sac qui tinte. Ils te ramènent chez l’évêque, le sac ouvert sur six couverts d’argent. Le brigadier a lu ton passeport : « Jean Valjean, forçat libéré. On l’a trouvé avec ça, Monseigneur. »',
+    'L’évêque s’avance, souriant : « Ah ! vous voilà ! Je vous avais donné les chandeliers aussi. Pourquoi ne les avez-vous pas emportés ? »']; } },
+  S5R: { type: 'scène', img: 'I10', lieu: 'Chez l’évêque · au matin', who: 'magloire', t: function (s) { return [
+    'Au matin, Madame Magloire compte l’argenterie avant de servir le lait chaud. Rien ne manque.' + (s.entree === 'menace' ? ' Elle la recompte quand même : elle n’a pas oublié ton bâton levé.' : ''),
+    'L’évêque voit tes yeux rouges. Il comprend que tu n’as pas dormi. Il ne te demande rien.']; } },
+  S5W: { type: 'scène', img: 'I10', lieu: 'Chez l’évêque · au matin', who: 'magloire', t: function () { return [
+    'Au matin, Madame Magloire te sert du lait chaud, sans se douter de rien. Elle ne saura jamais que, cette nuit, ta main s’est posée sur le placard de l’argenterie.',
+    'L’évêque, lui, ne dit pas un mot de la nuit. Il te ressert, comme à un vieil ami.']; } },
+
+  S6: { type: 'scène', img: 'I11', lieu: 'Sur la route, loin de Digne', who: null, t: function (s) { return [
+    'Tu quittes Digne. Au premier village, une boulangère accepte enfin tes sous : un pain. Puis tu marches tout le jour dans une plaine déserte. ' + ({
+      accepte: 'Les chandeliers pèsent dans ton sac, et les mots de l’évêque, plus lourd encore.',
+      refuse: 'Ton sac est léger : tes 109 francs, ton passeport jaune. Tu es fier, et tu as faim.',
+      cynique: (s.nuit === 'vol' ? 'Les couverts et les chandeliers cognent' : 'Les chandeliers cognent') + ' dans ton sac à chaque pas. Tu ris tout seul, mais ton rire sonne faux.' })[s.don],
+    'Le soleil se couche. Tu t’assieds près d’un buisson, au bord du chemin, et tu sors ton pain.']; } }
+};
+
+/* ---------- décisions ---------- */
+var DEC = {
+  D1: { titre: 'Une porte sans verrou', img: 'I04', lieu: 'Chez l’évêque', who: 'eveque',
+    t: function () { return [
+      'Tu frappes. « Entrez. » La porte n’a même pas de verrou. Près du feu, un vieil homme en soutane, la robe noire des prêtres, lève les yeux de son livre : l’évêque de Digne.',
+      'Sa servante, Madame Magloire, recule devant ta barbe, ton sac et ton gros bâton.']; },
+    o: function () { return {
+      L: { lb: 'Dire qui tu es', tp: 'Tu peux lui dire tout de suite qui tu es, passeport en main.', set: { entree: 'aveu' }, r: function () { return [
+        '« Je m’appelle Jean Valjean. Je suis un galérien. J’ai passé dix-neuf ans au bagne. » Tu tends le papier jaune, prêt à être chassé.',
+        'L’évêque ne le lit pas. « Madame Magloire, vous mettrez un couvert de plus. » Tu restes bouche bée : « Vous me gardez ? Un forçat ? »']; } },
+      R: { lb: 'Cacher ton passé', tp: 'Tu peux te dire simple voyageur, et laisser ton passeport au fond du sac.', set: { entree: 'cache' }, r: function () { return [
+        '« Un voyageur, monsieur. Je paierai. » Madame Magloire chuchote : « Monseigneur, on dit qu’un rôdeur traîne en ville… »',
+        'L’évêque te regarde longtemps. « Cette porte ne demande pas à celui qui entre s’il a un nom, mais s’il a une douleur. Asseyez-vous. »']; } },
+      U: { lb: 'Exiger, bâton levé', tp: 'Tu peux exiger du pain et un lit, le bâton levé, avant qu’on te chasse.', set: { entree: 'menace' }, r: function () { return [
+        '« Du pain et un lit ! Tout de suite ! » Ton bâton se lève. Madame Magloire pousse un cri et se réfugie derrière la table.',
+        'L’évêque ne bouge pas. « Asseyez-vous et chauffez-vous, monsieur. » Ton bras retombe. Personne ne t’a appelé « monsieur » depuis dix-neuf ans.']; } }
+    }; } },
+
+  D2: { titre: 'À la table de l’évêque', img: 'I05', lieu: 'Chez l’évêque · le souper', who: 'eveque',
+    t: function (s) { return [
+      'Madame Magloire a sorti six couverts d’argent et allumé deux grands chandeliers d’argent : c’est tout le luxe de la maison. L’évêque donne presque tout aux pauvres.',
+      'Tu n’as jamais mangé dans de l’argent. L’évêque te parle des fromageries de Pontarlier, où l’on cherche des bras. ' + ({
+        aveu: 'Pas un mot sur le bagne.', cache: 'Il ne t’a pas demandé ton nom.', menace: 'Pas un mot sur ton bâton.' })[s.entree]]; },
+    o: function (s) { return {
+      L: { lb: 'Raconter ton histoire', tp: (s.entree === 'cache' ? 'Tu peux finalement lui avouer ton histoire' : 'Tu peux lui raconter ton histoire') + ' : le pain, la vitre brisée, le bagne.', set: { souper: 'recit' }, r: function (s) { return [
+        (s.entree === 'aveu' ? '' : '« Je m’appelle Jean Valjean, et je sors du bagne. ') + (s.entree === 'aveu' ? '« ' : '') + 'C’était l’hiver 1795. Ma sœur avait sept enfants, et pas de pain. J’ai brisé la vitre d’un boulanger. »',
+        'L’évêque t’écoute jusqu’au bout, sans t’interrompre, sans te juger. Quand ta voix se casse sur les dix-neuf ans, il te ressert à boire.']; } },
+      R: { lb: 'Regarder l’argenterie', tp: 'Tu peux manger en silence, les yeux sur l’argenterie.', set: { souper: 'argent' }, r: function () { return [
+        'Tu manges comme un affamé, sans lever les yeux, sauf vers les couverts. Six couverts d’argent : de quoi vivre des mois.',
+        'Au coucher, tu vois Madame Magloire les ranger dans un placard, à la tête du lit de l’évêque. Tu retiens l’endroit.']; } },
+      U: { lb: 'Lui demander pourquoi', tp: 'Tu peux lui demander pourquoi il accueille un homme comme toi.', set: { souper: 'question' }, r: function (s) { return [
+        s.entree === 'aveu' ? '« Pourquoi faites-vous ça ? Vous savez d’où je sors. »' : '« Pourquoi faites-vous ça ? Vous ne savez même pas qui je suis. »',
+        s.entree === 'aveu' ? 'L’évêque sourit : pour lui, tout homme qui souffre est un frère. « Vous n’aviez pas besoin de me dire qui vous étiez. Vous vous appelez mon frère. »' : 'L’évêque sourit : pour lui, tout homme qui souffre est un frère. « Je n’ai pas besoin de savoir qui vous êtes. Vous vous appelez mon frère. »']; } }
+    }; } },
+
+  D3: { titre: 'Deux heures du matin', img: 'I06', lieu: 'Chez l’évêque · la nuit', who: null,
+    t: function (s) { return [
+      'Tu t’es endormi dans un vrai lit, le premier depuis dix-neuf ans. La cloche de la cathédrale sonne deux heures. Tes yeux sont grands ouverts.',
+      (s.souper === 'argent' ? 'Tu sais où est l’argenterie : dans le placard, à la tête du lit de l’évêque. Pour sortir, il faut traverser sa chambre.' : 'Au coucher, tu as vu Madame Magloire ranger l’argenterie dans un placard, à la tête du lit de l’évêque. Pour sortir, il faut traverser sa chambre.') + ' Deux cents francs, peut-être : le double de tes dix-neuf ans de bagne.']; },
+    o: function () { return {
+      L: { lb: 'Rester couché', tp: 'Tu peux te tourner contre le mur et attendre le jour.', set: { nuit: 'reste' }, r: function () { return [
+        'Tu te tournes contre le mur. Tu entends ton cœur, puis la cloche : trois heures, quatre heures, cinq heures.',
+        'À l’aube, tu n’as pas fermé l’œil. Mais l’argenterie est toujours dans son placard.']; } },
+      R: { lb: 'Prendre l’argenterie', tp: 'Tu peux prendre l’argenterie et fuir avant le jour.', set: { nuit: 'vol' }, r: function () { return [
+        'Tu traverses la chambre. La lune éclaire le visage de l’évêque endormi, paisible comme celui d’un enfant. Tu restes là, immobile, longtemps.',
+        'Puis tu ouvres le placard, vides l’argenterie dans ton sac et passes le mur du jardin d’un bond.']; } },
+      U: { lb: 'Réveiller l’évêque', tp: 'Tu peux réveiller l’évêque, et lui avouer ce que tu allais faire.', set: { nuit: 'reveil' }, r: function () { return [
+        'Tu traverses la chambre, la main déjà sur le placard. Puis tu secoues l’épaule du vieil homme : « Je voulais vous voler. »',
+        'L’évêque ouvre les yeux, sans peur. « Alors vous ne m’avez pas volé. Retournez dormir, mon ami. »']; } }
+    }; } },
+
+  D4V: { titre: 'Les chandeliers', img: 'I09', lieu: 'Chez l’évêque · au matin', who: 'eveque',
+    t: function () { return [
+      'Les gendarmes, gênés, te lâchent. L’évêque prend sur la cheminée les deux chandeliers d’argent et te les tend.',
+      'Tout bas : « N’oubliez jamais que vous m’avez promis d’employer cet argent à devenir honnête homme. » Tu ne te souviens d’aucune promesse.']; },
+    o: function () { return O4; } },
+  D4R: { titre: 'Les chandeliers', img: 'I09', lieu: 'Chez l’évêque · le départ', who: 'eveque',
+    t: function () { return [
+      'Sur le seuil, au moment où tu reprends ton sac, l’évêque te rejoint, les deux chandeliers d’argent de la cheminée dans les mains. Il te les tend.',
+      '« Vous n’avez pas dormi, et mon argenterie est toujours là. Je devine ce que cette nuit vous a coûté. Ces chandeliers sont aux pauvres, et vous êtes pauvre. Vendez-les, et commencez une vie. Promettez-moi d’employer cet argent à devenir honnête homme. »']; },
+    o: function () { return O4; } },
+  D4W: { titre: 'Les chandeliers', img: 'I09', lieu: 'Chez l’évêque · le départ', who: 'eveque',
+    t: function () { return [
+      'Sur le seuil, l’évêque te rejoint, les deux chandeliers d’argent de la cheminée dans les mains. Il te les tend.',
+      '« Un homme qui avoue avant d’avoir volé mérite qu’on l’aide. Ces chandeliers sont aux pauvres, et vous êtes pauvre. Vendez-les, et continuez. Promettez-moi d’employer cet argent à devenir honnête homme. »']; },
+    o: function () { return O4; } },
+
+  D5: { titre: 'Petit-Gervais', img: 'I12', lieu: 'Sur la route, au crépuscule', who: 'gervais',
+    t: function () { return [
+      'Un petit Savoyard arrive en chantant. Au flanc, sa vielle, un instrument à manivelle ; sur le dos, une boîte où dort sa marmotte, qu’il fait danser pour quelques sous. Il joue avec ses pièces. La plus grosse, quarante sous, roule jusqu’à toi et s’arrête sous ton soulier.',
+      '« Monsieur, ma pièce ! » C’est Petit-Gervais. Deux francs : tout ce qu’il possède.']; },
+    o: function (s) { return {
+      L: { lb: 'Garder la pièce', tp: 'Tu peux garder le pied sur la pièce, et chasser l’enfant.', set: { piece: 'garde' }, r: function (s) { return [
+        '« Va-t’en ! » Ta voix gronde comme au bagne. L’enfant supplie, puis s’enfuit en pleurant.',
+        s.don === 'accepte' ? 'Un instant plus tard, tu regardes ton pied comme celui d’un autre. Tu cours, tu cries « Petit-Gervais ! » dans la nuit. Personne ne répond.'
+          : s.don === 'refuse' ? 'Tu ramasses la pièce. Avec ça, tu mangeras demain. Tu ne te retournes pas.'
+          : 'Tu ramasses la pièce : quarante sous. Tu ne penses déjà plus à l’enfant.']; } },
+      R: { lb: 'Rendre la pièce', tp: 'Tu peux lever le pied et lui rendre sa pièce.', set: { piece: 'rend' }, r: function () { return [
+        'Tu lèves le pied. Tu ramasses la pièce et la poses dans sa petite main sale.',
+        'Petit-Gervais te regarde, étonné qu’un homme comme toi lui rende quelque chose. Il repart en chantant.']; } },
+      U: { lb: 'Partager ton pain', tp: 'Tu peux lui rendre sa pièce et partager ton dernier pain avec lui.', set: { piece: 'partage' }, r: function () { return [
+        'Tu lui rends sa pièce et tu romps ton pain en deux. Il hésite, puis s’assied près de toi. Il est seul sur les routes depuis la Savoie, avec sa vielle et sa marmotte.',
+        'Pour la première fois depuis dix-neuf ans, quelqu’un mange à côté de toi sans avoir peur.']; } }
+    }; } }
+};
+
+/* la quatrième décision : mêmes gestes, trois mises en situation selon la nuit */
+var O4 = {
+  L: { lb: 'Prendre les chandeliers', tp: 'Tu peux prendre les chandeliers, sans un mot.', set: { don: 'accepte' }, r: function (s) { return [
+    'Tu les prends. Tes mains tremblent comme celles d’un enfant. L’évêque se penche et murmure :',
+    s.nuit === 'vol' ? '« ' + (sonNom(s) ? 'Jean Valjean, mon frère' : 'Mon frère') + ', vous n’appartenez plus au mal, mais au bien. C’est votre âme que je vous achète. »' : '« ' + (sonNom(s) ? 'Jean Valjean, mon frère' : 'Mon frère') + ', le bien ne vous a pas été facile cette nuit. Avec ceci, il le sera un peu plus. »']; } },
+  R: { lb: 'Refuser', tp: 'Tu peux refuser son argent : tu ne veux de la pitié de personne.', set: { don: 'refuse' }, r: function (s) { return [
+    (s.nuit === 'vol' ? 'Tu sors les couverts de ton sac, tu les poses sur la table, et tu repousses les chandeliers.' : 'Tu repousses les chandeliers.') + ' « Gardez votre argent. Je ne veux rien devoir à personne. »',
+    'L’évêque les repose sur la cheminée, sans insister. « Ma porte restera ouverte. »']; } },
+  U: { lb: 'Les prendre en ricanant', tp: 'Tu peux prendre les chandeliers en riant, et lui dire que tu les vendras.', set: { don: 'cynique' }, r: function () { return [
+    'Tu lui arraches les chandeliers et tu ris, d’un rire de bagne. « Vous êtes fou, vieil homme. Je les vendrai dès demain. »',
+    'L’évêque ne baisse pas les yeux. « Je le sais. Je vous les donne quand même. »']; } }
+};
+
+/* ---------- les six fins ---------- */
+var FINS = {
+  F1: { titre: 'Monsieur Madeleine', img: 'F1', t: function (s) { return [
+    'Cette nuit-là, à genoux sur le chemin, tu cries : « Je suis un misérable ! » Et tu pleures, pour la première fois depuis dix-neuf ans.',
+    (s.nuit === 'vol' ? 'Avec l’argent des couverts' : 'Avec tes 109 francs') + ', tu gagnes le Nord, et tu changes de nom. Dans la petite ville de Montreuil-sur-Mer, tu deviens Monsieur Madeleine. Tu inventes une façon moins chère de fabriquer des perles de verre noir ; ta fabrique fait vivre toute la ville, qui te choisit pour maire. Les chandeliers, tu ne les vendras jamais.',
+    'Mais Petit-Gervais s’est plaint aux gendarmes, et le vol des quarante sous te suivra. Un jour, un policier qui t’a connu au bagne arrivera dans ta ville. Il s’appelle Javert.']; } },
+  F2: { titre: 'Une page blanche', img: 'F2', t: function (s) { return [
+    (s.don === 'cynique' ? 'Ce matin, tu riais de l’évêque. Ce soir, la petite main de l’enfant, tendue vers toi, te rappelle la sienne, qui te tendait les chandeliers. Tu comprends qu’il avait raison.' : 'En rendant la pièce, tu entends encore la voix de l’évêque.') + ' Sur le chemin, tes yeux brûlent : pour la première fois depuis dix-neuf ans, tu pleures, de soulagement.',
+    (s.nuit === 'vol' ? 'Avec l’argent des couverts' : 'Avec tes 109 francs') + ', tu gagnes le Nord et tu changes de nom. À Montreuil-sur-Mer, tu deviens Monsieur Madeleine : ta fabrique de perles de verre noir fait vivre la ville, qui te choisit pour maire. Les chandeliers brillent sur ta cheminée.',
+    'Si un policier fouille un jour ton passé, il n’y trouvera que le bagne : tu n’as rien pris à Petit-Gervais.']; } },
+  F3: { titre: 'Les galères à perpétuité', img: 'F3', t: function (s) { return [
+    'Petit-Gervais a raconté son histoire aux gendarmes : un forçat libéré lui a pris quarante sous. Ton passeport jaune te désigne.' + (s.nuit === 'vol' ? ' Le brigadier qui t’a ramené chez l’évêque est le premier à te reconnaître.' : ''),
+    'Un vol sur un enfant, quand on sort du bagne : la loi ne pardonne pas. Tu retournes à Toulon, cette fois pour toujours. Là-bas, tu n’as plus de nom, seulement un numéro.',
+    'À Digne, une porte sans verrou reste ouverte. Tu ne la reverras pas.']; } },
+  F4: { titre: 'Le loup', img: 'F4', t: function (s) { return [
+    'À Marseille, personne ne croit qu’un vagabond a reçu de l’argenterie en cadeau. Seul un marchand d’objets volés t’achète ' + butin(s) + ', pour le quart de leur prix. Avec l’argent, tu bois, tu dors, tu bois encore.',
+    'Tu deviens ce que le bagne a fait de toi : un rôdeur que les villages chassent à coups de pierres. Les mots de l’évêque reviennent parfois la nuit. Tu les chasses comme on chasse un chien.']; } },
+  F5: { titre: 'Le passeport jaune', img: 'F5', t: function () { return [
+    'Tu n’as rien pris : ni à l’enfant, ni à l’évêque. Tu es un honnête homme, et ton passeport jaune te suit partout.',
+    'À chaque ferme, on te paie moitié prix, ou on te chasse. L’hiver venu, tu dors dans les granges.',
+    'Une nuit de neige, tu repenses à la porte sans verrou de Digne. « Ma porte restera ouverte », avait dit l’évêque. Tu reprends la route vers le sud.']; } },
+  F6: { titre: 'Le compagnon de route', img: 'F6', t: function (s) { return [
+    'Tu fais route avec Petit-Gervais jusqu’à la ville suivante. Il chante ; tu portes la boîte de sa marmotte. ' + (argentEveque(s) ? 'L’argent de l’évêque lui paie des souliers neufs.' : 'Tes 109 francs lui paient des souliers neufs.'),
+    (s.don === 'cynique' ? 'Ce matin, tu riais de l’évêque. ' : '') + 'Pour la première fois, quelqu’un a besoin de toi. Et tu découvres que c’est toi qu’il sauve.',
+    'C’est le début d’une autre vie, que Victor Hugo n’a pas écrite.']; } }
+};
+
+/* ---------- ce que fait Jean Valjean dans le roman ---------- */
+var CANON = { D1: 'L', D2: 'R', D3: 'R', D4: 'L', D5: 'L' };
+var NOMS = { D1: 'La porte', D2: 'Le souper', D3: 'La nuit', D4: 'Les chandeliers', D5: 'Petit-Gervais' };
+var LIVRE = {
+  D1: { h: 'La porte', c: 'Chapitre « Héroïsme de l’obéissance passive »', canon: 'Il dit tout de suite qui il est.',
+    p: 'Jean Valjean se présente d’emblée : « Je m’appelle Jean Valjean. Je suis un galérien. » L’évêque ne répond qu’une chose à sa servante : « Madame Magloire, vous mettrez un couvert de plus. » Hugo précise que cette porte n’était jamais fermée à clef.' },
+  D2: { h: 'Le souper', c: 'Chapitres « Détails sur les fromageries de Pontarlier » et « Tranquillité »', canon: 'Il mange en silence, et voit où l’on range l’argenterie.',
+    p: 'Jean Valjean mange comme un affamé, sans parler. L’évêque, pour ne pas l’humilier, ne dit pas un mot du bagne : il lui parle des fromageries de Pontarlier, où il pourrait trouver du travail. Au coucher, Valjean voit où Madame Magloire range les couverts.' },
+  D3: { h: 'La nuit', c: 'Chapitres « L’homme réveillé » et « Ce qu’il fait »', canon: 'Il prend l’argenterie et s’enfuit.',
+    p: 'À deux heures du matin, Valjean se lève. Hugo le montre longtemps immobile devant l’évêque endormi, éclairé par la lune. Puis il prend les couverts et saute le mur du jardin. Ils valent deux cents francs, le double de ce qu’il a gagné en dix-neuf ans.' },
+  D4: { h: 'Les chandeliers', c: 'Chapitre « L’évêque travaille »', canon: 'Il prend les chandeliers en tremblant, sans un mot.',
+    p: 'Les gendarmes le ramènent. L’évêque ment pour le sauver, et lui donne en plus les chandeliers. Valjean les prend, tremblant. L’évêque lui rappelle une promesse qu’il n’a jamais faite : « C’est votre âme que je vous achète. »' },
+  D5: { h: 'Petit-Gervais', c: 'Chapitre « Petit-Gervais »', canon: 'Il garde la pièce et chasse l’enfant, puis le cherche en vain.',
+    p: 'Valjean garde la pièce sous son pied et chasse l’enfant. Puis il comprend ce qu’il vient de faire, le cherche partout en criant son nom, et s’effondre : « Je suis un misérable ! » Il pleure pour la première fois depuis dix-neuf ans. Un autre homme est né.' }
+};
+var FIN_HUGO = { titre: 'Monsieur Madeleine', p: 'Valjean garde la pièce, se repent, et devient Monsieur Madeleine, le maire de Montreuil-sur-Mer.' };
+var SUITE = 'Devenu Monsieur Madeleine, Jean Valjean promettra à Fantine, une ouvrière mourante, de sauver sa fille Cosette, maltraitée par les Thénardier. Le policier Javert le poursuivra pendant des années, à cause du bagne et des quarante sous de Petit-Gervais. Et Valjean gardera les chandeliers de l’évêque jusqu’à sa mort : il s’éteint à leur lumière.';
+var REPERES = [
+  { h: 'Octobre 1815', p: 'Quatre mois après Waterloo, Louis XVIII est revenu sur le trône : c’est la Restauration. En mars, Napoléon, revenu de l’île d’Elbe, était passé par Digne, sur la route qui porte aujourd’hui son nom.' },
+  { h: 'Le bagne et le passeport jaune', p: 'Autrefois, les forçats ramaient sur les galères du roi, d’où le nom de « galériens ». En 1815, ils travaillent enchaînés dans le port de Toulon. Libérés, ils doivent montrer partout un passeport jaune qui dit d’où ils sortent.' },
+  { h: 'Un vrai évêque', p: 'Monseigneur Myriel est inspiré d’un vrai évêque de Digne, Monseigneur de Miollis, connu pour sa charité.' },
+  { h: 'Le style de Hugo : l’antithèse', p: '« Vous n’appartenez plus au mal, mais au bien. » Hugo oppose deux mots pour frapper l’esprit : c’est une antithèse. Le titre, lui, joue sur deux sens : le « misérable », c’est le pauvre, mais aussi celui qui fait le mal.' },
+  { h: 'Le livre', p: 'Hugo écrit « Les Misérables » en exil, sur l’île de Guernesey, où il s’est réfugié pour s’opposer à Napoléon III. Le roman paraît en 1862. Cette nuit chez l’évêque se trouve au tome I, « Fantine », livre deuxième : « La chute ».' }
+];
+var INVENTE = 'Les choix qui s’écartent du roman, et les fins qu’ils amènent, sont inventés. Les citations entre guillemets de l’évêque et de Jean Valjean viennent presque toutes du livre. Pour rester simple, le jeu a laissé de côté Mademoiselle Baptistine, la sœur de l’évêque, présente au souper.';
+
+/* ---------- déroulé ---------- */
+function groupe(id) { return id.slice(0, 2); }
+function decisionSuivante(n, s) {
+  if (n === 'D1') return 'D2';
+  if (n === 'D2') return 'D3';
+  if (n === 'D3') return ({ vol: 'D4V', reste: 'D4R', reveil: 'D4W' })[s.nuit];
+  if (/^D4/.test(n)) return 'D5';
+  return null;
+}
+var AVANT = { D1: ['P1', 'S1', 'S2'], D2: [], D3: [], D4V: ['S5V'], D4R: ['S5R'], D4W: ['S5W'], D5: ['S6'] };
+function nouvelEtat() { return { entree: null, souper: null, nuit: null, don: null, piece: null, fin: null, g: {} }; }
+function decision(id, s) { var D = DEC[id], o = D.o(s); return { situation: D.t(s), tp: [o.L.tp, o.R.tp, o.U.tp], lb: { L: o.L.lb, R: o.R.lb, U: o.U.lb } }; }
+function finDe(s) {
+  if (s.piece === 'partage') return 'F6';
+  if (s.piece === 'rend') return s.don === 'refuse' ? 'F5' : 'F2';
+  return ({ accepte: 'F1', refuse: 'F3', cynique: 'F4' })[s.don];
+}
+function jouer(s, id, g) {          // applique le geste g ('L','R','U') à la décision id ; rend la réaction
+  var o = DEC[id].o(s)[g], k;
+  for (k in o.set) s[k] = o.set[k];
+  s.g[groupe(id)] = { g: g, lb: o.lb };
+  if (id === 'D5') s.fin = finDe(s);
+  return o.r(s);
+}
+/* comparaison avec le roman, décision par décision */
+function comparaison(s) { return ['D1', 'D2', 'D3', 'D4', 'D5'].map(function (k) {
+  var c = s.g[k] || {}; return { k: k, nom: NOMS[k], moi: c.lb, pareil: c.g === CANON[k], hugo: LIVRE[k].canon }; }); }
+
+return { WHO: WHO, CARTES: CARTES, DEC: DEC, FINS: FINS, AVANT: AVANT, decisionSuivante: decisionSuivante,
+  nouvelEtat: nouvelEtat, decision: decision, jouer: jouer, comparaison: comparaison, LIVRE: LIVRE, CANON: CANON, NOMS: NOMS,
+  FIN_HUGO: FIN_HUGO, SUITE: SUITE, REPERES: REPERES, INVENTE: INVENTE, sonNom: sonNom };
+})();
+
+(function(){
+'use strict';
+var H=HISTOIRE,$=function(i){return document.getElementById(i)};
+var EV=function(){try{if(window.MAJ_EVT)window.MAJ_EVT.apply(null,arguments)}catch(e){}};
+var COUL={eveque:'#5b3a6e',magloire:'#6b5a3a',brigadier:'#2b3a5c',gervais:'#8a5a2a',aubergiste:'#7a3a2a',dame:'#4a4a5a'};
+var IMGS={I01:'Un homme de dos, sac à l’épaule et gros bâton, entre dans une petite ville de Provence au soleil couchant.',I02:'Une auberge chaude, un mouton à la broche ; l’aubergiste tend le bras vers la porte.',
+ I03:'La place de la cathédrale à la nuit ; une vieille dame montre une petite maison basse à un homme allongé sur un banc.',I04:'Un vieil évêque en soutane près du feu ; une servante recule ; au premier plan, la silhouette de dos de Jean Valjean.',
+ I05:'Une table modeste : six couverts d’argent, deux chandeliers allumés, une soupe qui fume.',I06:'Une alcôve obscure ; par la porte, la chambre de l’évêque endormi, la lune sur son visage.',
+ I08:'Au petit jour, deux gendarmes tiennent Jean Valjean, de dos, devant la porte de l’évêque ; un sac ouvert sur l’argenterie.',I09:'Les mains de l’évêque tendent deux chandeliers d’argent.',I10:'Une cuisine au matin : un bol de lait chaud, la servante qui compte l’argenterie.',
+ I11:'Une plaine déserte au couchant ; un homme de dos, seul sur le chemin.',I12:'Un petit Savoyard, sa vielle sur le dos ; un gros soulier sur une pièce d’argent.',
+ F1:'Une petite ville du Nord ; une fabrique ; sur une cheminée, deux chandeliers d’argent.',F2:'Deux chandeliers d’argent sur une cheminée, dans une maison modeste et claire.',
+ F3:'Le port de Toulon ; des forçats enchaînés, bonnets rouges, de dos.',F4:'Un rôdeur de dos, sur une route d’hiver, chassé par des chiens.',
+ F5:'Un homme de dos dans la neige, au loin une petite maison éclairée.',F6:'Sur un chemin de printemps, un homme de dos et un enfant qui porte une vielle.'};
+var FOND={I01:'#7a5a3a',I02:'#7a3a2a',I03:'#2b3a5c',I04:'#5b3a6e',I05:'#8a6a2a',I06:'#1a2238',I08:'#4a5a6a',I09:'#8a7a5a',I10:'#6b5a3a',I11:'#8a5a2a',I12:'#6a4a3a',
+ F1:'#4a5a3a',F2:'#8a7a5a',F3:'#7c2230',F4:'#3a3a40',F5:'#4a5a7a',F6:'#6a7a3a'};
+var ORDRE=['F1','F2','F3','F4','F5','F6'];
+var cle='chandeliers-fins',vus;
+try{vus=JSON.parse(localStorage.getItem(cle)||'{}')}catch(e){vus={}}
+var s,file,phase,reac,decN,nDec,neuf,passe=[];
+
+function fr(t){return String(t).replace(/ ([:;!?»])/g,' $1').replace(/« /g,'« ')}
+function pic(id,lieu,type){
+  var f=FOND[id]||'#555';
+  return '<div class="pic" style="background:linear-gradient(160deg,'+f+',#140e09)"><img alt="" src="img/'+id+'.jpg" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">'+
+    '<div class="lg"><b>Illustration '+id+'</b>'+(IMGS[id]||'')+'</div>'+(lieu?'<div class="lieu">'+lieu+'</div>':'')+(type?'<div class="type">'+type+'</div>':'')+'</div>';
+}
+function med(k){if(!k)return'';var w=H.WHO[k];return '<div class="qui"><div class="med" style="background:'+COUL[k]+'">'+w.n.replace(/^L’|^L'/,'').charAt(0)+'<img src="img/m_'+k+'.jpg" alt="" onerror="this.remove()"></div><div class="n">'+w.n+'<small>'+w.l+'</small></div></div>'}
+function paras(a){return a.map(function(p){return /^<h1/.test(p)?p:'<p>'+fr(p)+'</p>'}).join('')}
+
+function nouvelle(){EV('nouvelle');passe=[];s=H.nouvelEtat();decN='D1';nDec=0;file=H.AVANT.D1.slice();phase='carte';rendre()}
+function rendre(){
+  var sc=$('scene'),g=$('gestes');g.innerHTML='';arme=null;g.classList.remove('choix-arme');g.classList.remove('avec-retour');
+  if(phase==='fin')return rendreFin();
+  var html,id,lab;
+  if(phase==='carte'&&file.length){
+    id=file[0];var k=H.CARTES[id];
+    $('etape').textContent=id==='P1'?'':'';
+    html='<div class="carte lit" id="c">'+pic(k.img,k.lieu,k.type)+'<div class="corps">'+med(k.who)+'<div class="txt">'+paras(k.t(s))+'</div><div class="suite">Glisse sur le côté pour continuer</div></div></div>';
+    sc.innerHTML=html;bouton('Continuer');lab=id;
+  }else if(phase==='carte'){
+    var D=H.DEC[decN],o=D.o(s),dd=H.decision(decN,s);
+    $('etape').textContent='Décision '+(nDec+1)+' sur 5';
+    html='<div class="carte dec" id="c">'+pic(D.img,D.lieu,'décision')+'<div class="corps"><p class="titreDec">'+D.titre+'</p>'+med(D.who)+'<div class="txt">'+paras(dd.situation)+'<p class="qf">Que fais-tu ?</p>'+dd.tp.map(function(l,i){return '<p class="tp" data-g="'+'LRU'[i]+'"><i>'+['←','→','↑'][i]+'</i> '+fr(l)+'</p>'}).join('')+'</div></div></div>';
+    sc.innerHTML=html;
+    [['U','↑'],['L','←'],['R','→']].forEach(function(x){
+      var b=document.createElement('button');b.className=x[0];
+      b.innerHTML=x[0]==='R'?fr(o[x[0]].lb)+' <i>'+x[1]+'</i>':'<i>'+x[1]+'</i> '+fr(o[x[0]].lb);
+      b.onclick=function(){choisir(x[0])};g.appendChild(b);
+    });
+    var cf=document.createElement('p');cf.className='confirme';cf.id='confirme';cf.textContent='Choisis, puis confirme d\'un second appui';g.appendChild(cf);
+    lab=decN;
+  }else if(phase==='reac'){
+    var D2=H.DEC[reac.id];
+    html='<div class="carte reac lit" id="c">'+pic(reac.img||D2.img,reac.img==='I13'?'La cour du château':D2.lieu,'réaction')+'<div class="corps"><p class="titreDec">'+{L:'← ',R:'→ ',U:'↑ '}[reac.g]+fr(reac.lb)+'</p>'+med(D2.who)+'<div class="txt">'+paras(reac.r)+'</div><div class="suite">Glisse sur le côté pour continuer</div></div></div>';
+    sc.innerHTML=html;bouton('Continuer');lab=reac.id+' '+reac.g;
+  }
+  EV('ecran',lab);
+  glisse($('c'));
+}
+function bouton(t){var g=$('gestes');
+  if(passe.length){var r=document.createElement('button');r.className='retour';r.innerHTML='<i>‹</i> Retour';r.setAttribute('aria-label','Revenir à la carte précédente');r.onclick=retour;g.appendChild(r);g.classList.add('avec-retour')}
+  var b=document.createElement('button');b.className='continuer';b.innerHTML=t+' <i>→</i>';b.onclick=avancer;g.appendChild(b)}
+/* retour : relire les cartes de récit jusqu'au dernier choix confirmé (un choix ne se défait pas) */
+function retour(){if(!passe.length)return;var p=passe.pop();phase=p.phase;file=p.file;rendre()}
+function avancer(){
+  if(phase==='carte'||phase==='reac')passe.push({phase:phase,file:(file||[]).slice()});
+  if(phase==='carte'&&file.length){file.shift();return rendre()}
+  if(phase==='reac'){
+    if(s.fin){phase='fin';neuf=!vus[s.fin];vus[s.fin]=1;try{localStorage.setItem(cle,JSON.stringify(vus))}catch(e){}return rendre()}
+    decN=H.decisionSuivante(reac.id,s);file=H.AVANT[decN].slice();phase='carte';return rendre();
+  }
+}
+/* double validation : le premier geste montre la décision, le second (même sens) la confirme */
+var arme=null,FL={L:'←',R:'→',U:'↑'};
+function armer(g){
+  arme=g;var ge=$('gestes'),tx=document.querySelector('#c .txt');
+  ge.classList.toggle('choix-arme',!!g);if(tx)tx.classList.toggle('choix-arme',!!g);
+  Array.prototype.forEach.call(ge.querySelectorAll('button'),function(b){b.classList.toggle('arme',b.className.split(' ')[0]===g)});
+  if(tx)Array.prototype.forEach.call(tx.querySelectorAll('.tp'),function(p){p.classList.toggle('arme',p.getAttribute('data-g')===g)});
+  var cf=$('confirme');if(cf)cf.textContent=g?'Appuie encore sur '+FL[g]+' ou glisse à nouveau pour confirmer':'Choisis, puis confirme d\'un second appui';
+  var p=g&&tx&&tx.querySelector('.tp.arme');if(p&&p.scrollIntoView)p.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function choisir(g){
+  if(phase!=='carte'||file.length)return;
+  if(arme!==g){armer(g);return}
+  valider(g);
+}
+function valider(g){
+  if(phase!=='carte'||file.length)return;
+  arme=null;passe=[];EV('choix',decN,g);var oo=H.DEC[decN].o(s)[g],lb=oo.lb,im=oo.img,r=H.jouer(s,decN,g);
+  reac={id:decN,lb:lb,r:r,g:g,img:im};nDec++;phase='reac';rendre();
+}
+function rendreFin(){passe=[];
+  var F=H.FINS[s.fin],n=ORDRE.filter(function(k){return vus[k]}).length,cp=H.comparaison(s),pareil=cp.filter(function(c){return c.pareil}).length;
+  $('etape').textContent='Ton destin';
+  var col=ORDRE.map(function(k,i){return vus[k]?'<div class="'+(k===s.fin?'ici':'')+'" style="background:'+FOND[k]+'" title="'+H.FINS[k].titre+'">✓</div>':'<div class="vide">?</div>'}).join('');
+  $('scene').innerHTML='<div class="fin">'+pic(F.img,'','destin')+'<div class="in"><div class="dest">'+(neuf?'Nouveau destin découvert !':'Destin déjà découvert')+'</div><h2>'+F.titre+'</h2><div class="txt">'+paras(F.t(s))+'</div>'+
+   '<div class="compte">Destins découverts : <b>'+n+' sur 6</b></div><div class="collec">'+col+'</div>'+
+   '<p class="relance">Et si tu avais pris une autre décision ?</p><div class="btns"><button class="rejouer" id="rej">Rejouer</button><button class="autres" id="aut">Découvrir les autres aventures</button></div>'+
+   '<ul class="autresL" id="autL" hidden><li><b>Tous contre un</b> — d’Artagnan, d’après Dumas.</li><li><b>Sa Majesté, c’est vous !</b> — Versailles, 1685.</li><li><b>Le Sel et la Couronne</b> — une vie entière, de 16 à 60 ans.</li><li><b>The Edge of the World</b> — une stagiaire de la NASA et un secret.</li></ul>'+
+   '<section class="vrai"><h2 class="vrai-t">Ton histoire et celle de Hugo</h2>'+
+   '<div class="cols"><div class="col"><small>Chez Hugo</small><h3>'+H.FIN_HUGO.titre+'</h3><p>'+fr(H.FIN_HUGO.p)+'</p></div><div class="col moi"><small>Ton histoire</small><h3>'+F.titre+'</h3><p>'+(pareil===5?'Tu as suivi Jean Valjean pas à pas.':'Tu as réécrit '+(5-pareil)+' décision'+(5-pareil>1?'s':'')+' du roman.')+'</p></div></div>'+
+   '<div class="liste">'+cp.map(function(c){return '<div class="ligne"><div><b>'+c.nom+'</b> : '+fr(c.moi)+(c.pareil?'':'<em>Chez Hugo : '+fr(c.hugo)+'</em>')+'</div><span class="badge'+(c.pareil?'':' div')+'">'+(c.pareil?'comme Hugo':'ta divergence')+'</span></div>'}).join('')+'</div>'+
+   '<p class="compte" style="text-align:center">'+pareil+' décision'+(pareil>1?'s':'')+' comme dans le roman · '+(5-pareil)+' divergence'+(5-pareil>1?'s':'')+'</p></section>'+
+   '<section class="vrai"><h2 class="vrai-t">Ce que dit vraiment le livre</h2>'+cp.map(function(c){var L=H.LIVRE[c.k];return '<h3>'+L.h+'</h3><p class="chap">'+fr(L.c)+'</p><p>'+fr(L.p)+'</p>'}).join('')+
+   '<h3>Et après ?</h3><p>'+fr(H.SUITE)+'</p></section>'+
+   '<section class="vrai"><h2 class="vrai-t">L’Histoire derrière l’histoire</h2>'+H.REPERES.map(function(f){return '<h3>'+f.h+'</h3><p>'+fr(f.p)+'</p>'}).join('')+'<p class="nb">'+fr(H.INVENTE)+'</p></section></div></div>';
+  $('rej').onclick=nouvelle;EV('fin',s.fin,neuf);$('aut').onclick=function(){var seul=true;try{seul=window.top===window}catch(e){seul=false}if(seul)location.href='../accueil/index.html';else $('autL').hidden=!$('autL').hidden};
+}
+/* glisser : gauche, droite, haut */
+function glisse(el){
+  if(!el)return;var x0,y0,on=false;
+  var lit=el.classList.contains('lit');
+  el.onpointerdown=function(e){on=true;x0=e.clientX;y0=e.clientY;if(!lit)el.setPointerCapture(e.pointerId);el.style.transition='none'};
+  el.onpointermove=function(e){if(!on)return;var dx=e.clientX-x0,dy=e.clientY-y0;
+    if(lit){if(Math.abs(dx)>Math.abs(dy))el.style.transform='translate('+dx+'px,0) rotate('+dx/25+'deg)';return}
+    el.style.transform='translate('+dx+'px,'+Math.min(dy,0)+'px) rotate('+dx/25+'deg)'};
+  el.onpointercancel=function(){on=false;el.style.transition='transform .2s';el.style.transform=''};
+  el.onpointerup=function(e){if(!on)return;on=false;var dx=e.clientX-x0,dy=e.clientY-y0;el.style.transition='transform .2s';el.style.transform='';
+    var dec=phase==='carte'&&!file.length;
+    if(!dec){if(Math.abs(dx)>70&&Math.abs(dx)>1.5*Math.abs(dy))avancer();return}
+    if(dy<-80&&Math.abs(dy)>Math.abs(dx))choisir('U');else if(dx<-80)choisir('L');else if(dx>80)choisir('R');};
+}
+document.addEventListener('keydown',function(e){
+  if(phase==='fin')return;var dec=phase==='carte'&&!file.length;
+  if(!dec){if(e.key==='Backspace'){e.preventDefault();retour()}else if(/Arrow|Enter| /.test(e.key))avancer();return}
+  if(e.key==='ArrowLeft')choisir('L');else if(e.key==='ArrowRight')choisir('R');else if(e.key==='ArrowUp')choisir('U');else if((e.key==='Enter'||e.key===' ')&&arme){e.preventDefault();choisir(arme)}else if(e.key==='Escape'&&arme)armer(null);
+});
+window.__T={retour:retour,get s(){return s},nouvelle:nouvelle,choisir:valider,armer:choisir,avancer:avancer,get phase(){return phase},vus:function(){return vus}};
+nouvelle();
+})();
+</script>
+<script>
+/* musique d'ambiance (fichier snd/ambiance.mp3 s'il existe ; sinon rien) : démarre au premier geste du joueur, en boucle, bouton ♪ pour couper */
+(function(){
+  var a=new Audio('snd/ambiance.mp3'),b=document.getElementById('son'),coupe=false,parti=false;window.__musique=a;
+  a.loop=true;a.volume=.35;a.preload='auto';
+  try{coupe=localStorage.getItem('ch-son')==='off'}catch(e){}
+  function maj(){b.classList.toggle('off',coupe);b.setAttribute('aria-label',coupe?'Remettre la musique':'Couper la musique')}
+  function jouer(){if(coupe)return;var p=a.play();if(p&&p.catch)p.catch(function(){});parti=true}
+  function premier(e){if(e&&e.target===b)return;if(!parti)jouer()}
+  ['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,premier,{passive:true})});
+  b.addEventListener('click',function(e){e.stopPropagation();coupe=!coupe;try{localStorage.setItem('ch-son',coupe?'off':'on')}catch(x){}
+    if(coupe)a.pause();else jouer();maj()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)a.pause();else if(parti&&!coupe)jouer()});
+  maj();
+})();
+</script>
+<script>
+/* voix des personnages (Gemini TTS, 17 déc.) : chaque réplique entre « … » de la carte affichée est dite par son personnage ;
+   table snd/voix/voix.json (pas encore fabriquée) ; la musique baisse pendant qu'on parle ; bouton « Voix » pour couper */
+(function(){
+  var b=document.getElementById('voixB'),sc=document.getElementById('scene'),table=null,coupe=false,geste=false,file=[],cur=null,jeton=0,derniere='';
+  try{coupe=localStorage.getItem('ch-voix')==='off'}catch(e){}
+  var integree=/*__VOIX__*/null;if(integree){table=integree}else fetch('snd/voix/voix.json').then(function(r){return r.json()}).then(function(j){table=j;lire()}).catch(function(){});
+  function cle(t){return t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')}
+  function baisse(on){var m=window.__musique;if(m)m.volume=on?.12:.35;if(window.BRUITS)BRUITS.parle(on)}
+  function stop(){jeton++;file=[];if(cur){cur.pause();cur=null}baisse(false)}
+  function suivante(j){if(j!==jeton)return;var f=file.shift();if(!f){cur=null;baisse(false);return}
+    var a=new Audio('snd/voix/'+f);cur=a;baisse(true);
+    a.onended=function(){setTimeout(function(){suivante(j)},250)};a.onerror=function(){suivante(j)};
+    var p=a.play();if(p&&p.catch)p.catch(function(){if(j===jeton){cur=null;baisse(false)}})}
+  function lire(force){if(!table)return;var txt=Array.prototype.map.call(sc.querySelectorAll('.txt'),function(e){return e.textContent}).join(' ');
+    if(!force&&txt===derniere)return;derniere=txt;stop();if(coupe||!geste)return;
+    var m=txt.match(/«[^»]*»/g)||[];file=m.map(function(q){var r=table[cle(q)];return r&&r.f}).filter(Boolean);
+    if(file.length){var j=jeton;setTimeout(function(){suivante(j)},500)}}
+  new MutationObserver(function(){lire()}).observe(sc,{childList:true});
+  function premier(e){if(geste||e.target===b)return;geste=true}
+  ['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,premier,{passive:true,capture:true})});
+  function maj(){b.classList.toggle('off',coupe);b.setAttribute('aria-label',coupe?'Remettre les voix':'Couper les voix')}
+  b.addEventListener('click',function(e){e.stopPropagation();geste=true;coupe=!coupe;try{localStorage.setItem('ch-voix',coupe?'off':'on')}catch(x){}
+    if(coupe)stop();else lire(true);maj()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+  window.__V={get file(){return file},get cur(){return cur&&cur.src},get table(){return table},lire:lire};
+  maj();
+})();
+</script>
+<script>/*__BRUITS__*/
+/* BRUITS : ambiances et bruitages fabriqués dans le navigateur (Web Audio, aucun fichier), 18 déc. 2026.
+   Commun aux histoires ; chaque jeu donne sa configuration (BRUITS.config) : quelles ambiances selon le texte affiché,
+   quels bruitages selon les mots de la carte, comment savoir si le son est coupé.
+   Installé dans chaque jeu par tools/bruitages/installe.py (entre les marqueurs BRUITS). */
+window.BRUITS = (function () {
+  var ac = null, mus = null, maitre, ambBus, fxBus, rev, conf = null, on = true, parle = false, ambNom = '', ambStop = null, ambG = null, derniere = '', BUF = {};
+  var R = Math.random;
+  function cree() {
+    if (ac) return true;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { ac = new AC(); } catch (e) { return false; }
+    maitre = ac.createGain(); maitre.gain.value = 0; maitre.connect(ac.destination);
+    ambBus = ac.createGain(); ambBus.connect(maitre);
+    fxBus = ac.createGain(); fxBus.connect(maitre);
+    rev = ac.createConvolver(); rev.buffer = impulsion(2.6, 2.5); var rg = ac.createGain(); rg.gain.value = .5; rev.connect(rg); rg.connect(maitre);
+    /* musique de fond facultative (conf.musique = fichier mp3 en boucle) : passe par le volume général, donc baisse pendant les voix et se coupe avec le bouton Son */
+    if (conf && conf.musique) try { mus = new Audio(conf.musique); mus.loop = true; mus.preload = 'auto'; var mg = ac.createGain(); mg.gain.value = conf.musVol || .4; ac.createMediaElementSource(mus).connect(mg); mg.connect(maitre); } catch (e) { mus = null; }
+    return true;
+  }
+  /* ---------- briques ---------- */
+  function impulsion(sec, k) { var n = ac.sampleRate * sec, b = ac.createBuffer(2, n, ac.sampleRate); for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / n, k); } return b; }
+  function bruit(type) {
+    if (BUF[type]) return BUF[type];
+    var n = ac.sampleRate * 4, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), l = 0;
+    for (var i = 0; i < n; i++) { var w = R() * 2 - 1; if (type === 'brun') { l = (l + .02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w; }
+    return BUF[type] = b;
+  }
+  function S(type, loop, rate) { var s = ac.createBufferSource(); s.buffer = bruit(type || 'blanc'); s.loop = !!loop; if (rate) s.playbackRate.value = rate; return s; }
+  function F(type, f, q) { var x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
+  function G(v) { var g = ac.createGain(); g.gain.value = v; return g; }
+  function O(type, f) { var o = ac.createOscillator(); o.type = type; o.frequency.value = f; return o; }
+  function P(v) { if (!ac.createStereoPanner) return G(1); var p = ac.createStereoPanner(); p.pan.value = v; return p; }
+  function chaine() { for (var i = 0; i < arguments.length - 1; i++) arguments[i].connect(arguments[i + 1]); return arguments[arguments.length - 1]; }
+  function bouffee(dest, t, dur, a, type, ft, ff, q) { // un coup de bruit filtré, enveloppe percussive
+    var s = S(type), f = F(ft || 'bandpass', ff || 1000, q || 1), g = G(0); chaine(s, f, g, dest);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    s.start(t, R() * 3); s.stop(t + dur + .05); return f;
+  }
+  function ton(dest, t, f, dur, a, type, f2) {
+    var o = O(type || 'sine', f), g = G(0); chaine(o, g, dest);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    o.start(t); o.stop(t + dur + .05); return o;
+  }
+  function boucle(fn, min, max) { var vivant = true; (function k() { if (!vivant) return; fn(ac.currentTime + .05); setTimeout(k, (min + R() * (max - min)) * 1000); })(); return function () { vivant = false; }; }
+  function lfo(param, f, prof) { var o = O('sine', f), g = G(prof); o.connect(g); g.connect(param); o.start(); return o; }
+  function avecRev(dest, v) { var g = G(1), s = G(v); g.connect(dest); g.connect(s); s.connect(rev); return g; }
+
+  /* ---------- ambiances (boucles sans fin) : chacune reçoit sa sortie et rend une fonction d'arrêt ---------- */
+  var AMB = {
+    pluie: function (o) { var a = S('blanc', 1), b = S('brun', 1); chaine(a, F('bandpass', 2600, .5), G(.22), o); chaine(b, F('lowpass', 500), G(.5), o); a.start(); b.start();
+      var x = boucle(function (t) { ton(o, t, 1000 + R() * 900, .07, .05, 'sine', 320); }, .2, .9);
+      var y = boucle(function (t) { if (R() < .5) return; var s = S('brun'), f = F('lowpass', 160), g = G(0); chaine(s, f, g, o); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .8); g.gain.exponentialRampToValueAtTime(.001, t + 5); s.start(t); s.stop(t + 5.2); }, 7, 14);
+      return function () { a.stop(); b.stop(); x(); y(); }; },
+    vent: function (o) { var a = S('brun', 1), f = F('bandpass', 450, .8), g = G(.5); chaine(a, f, g, o); a.start(); var l1 = lfo(f.frequency, .07, 220), l2 = lfo(g.gain, .11, .25);
+      return function () { a.stop(); l1.stop(); l2.stop(); }; },
+    foule: function (o, salle) { var T = [], dest = avecRev(o, salle ? .6 : .15);
+      for (var i = 0; i < 6; i++) { var s = S('blanc', 1, .9 + R() * .2), f = F('bandpass', 260 + i * 160, 4), g = G(.06); chaine(s, f, g, dest); T.push(lfo(g.gain, 1.5 + R() * 3, .05)); s.start(0, R() * 3); T.push(s); }
+      var x = boucle(function (t) { if (R() < .4) bouffee(dest, t, .25, .06, 'blanc', 'bandpass', 900 + R() * 600, 6); }, .4, 1.4); // éclats de voix, de rire
+      return function () { T.forEach(function (n) { n.stop(); }); x(); }; },
+    salle: function (o) { var d = avecRev(o, 1), a = S('brun', 1); chaine(a, F('lowpass', 220), G(.12), o); a.start();
+      var x = boucle(function (t) { if (R() < .5) return; var p = R() * 1.6 - .8, dd = chaine(G(1), P(p), d); for (var k = 0; k < 3 + (R() * 4 | 0); k++) bouffee(dd, t + k * .55, .09, .05, 'blanc', 'bandpass', 700, 1.5); }, 4, 9);
+      return function () { a.stop(); x(); }; },
+    nuit: function (o) { var a = S('brun', 1); chaine(a, F('lowpass', 300), G(.12), o); a.start();
+      var x = boucle(function (t) { var p = chaine(G(1), P(R() * 2 - 1), o), f = 4200 + R() * 900; for (var k = 0; k < 3; k++) ton(p, t + k * .07, f, .045, .018, 'sine'); }, .25, .7);
+      var y = boucle(function (t) { if (R() < .6) return; ton(o, t, 380 + R() * 60, .5, .015, 'sine', 330); }, 3, 8); // une chouette, au loin
+      return function () { a.stop(); x(); y(); }; },
+    oiseaux: function (o) { var a = S('brun', 1), f = F('bandpass', 500, .6); chaine(a, f, G(.12), o); a.start();
+      var x = boucle(function (t) { var p = chaine(G(1), P(R() * 2 - 1), o), b = 2200 + R() * 2400, n = 2 + (R() * 4 | 0); for (var k = 0; k < n; k++) ton(p, t + k * .11, b * (1 + R() * .3), .08, .03, 'sine', b * (.7 + R() * .6)); }, .6, 2.2);
+      return function () { a.stop(); x(); }; },
+    feu: function (o) { var a = S('brun', 1); chaine(a, F('lowpass', 260), G(.45), o); a.start();
+      var x = boucle(function (t) { for (var k = 0; k < 1 + (R() * 3 | 0); k++) bouffee(o, t + R() * .2, .02 + R() * .03, .08 + R() * .15, 'blanc', 'highpass', 1800 + R() * 2500, .7); }, .08, .45);
+      return function () { a.stop(); x(); }; },
+    mer: function (o) { var a = S('brun', 1), g = G(.2), b = S('blanc', 1), gb = G(.02); chaine(a, F('lowpass', 420), g, o); chaine(b, F('highpass', 2500), gb, o); a.start(); b.start();
+      var l = lfo(g.gain, .13, .17), l2 = lfo(gb.gain, .13, .02); return function () { a.stop(); b.stop(); l.stop(); l2.stop(); }; },
+    eau: function (o) { var a = S('blanc', 1), f = F('bandpass', 1400, 1.2), g = G(.06); chaine(a, f, g, o); a.start(); var l = lfo(f.frequency, .3, 500);
+      var x = boucle(function (t) { ton(o, t, 500 + R() * 500, .12, .04, 'sine', 1200); }, .5, 2.5); // clapotis
+      return function () { a.stop(); l.stop(); x(); }; },
+    souterrain: function (o) { var d = avecRev(o, 1.2), a = S('brun', 1); chaine(a, F('lowpass', 120), G(.35), o); a.start();
+      var x = boucle(function (t) { ton(d, t, 900 + R() * 700, .09, .07, 'sine', 400); }, 1, 3.5);
+      return function () { a.stop(); x(); }; },
+    rue: function (o) { var stop = AMB.foule(o, false), d = chaine(G(.5), F('lowpass', 1800), o);
+      var x = boucle(function (t) { if (R() < .5) FX.galop(d, t, .35, 2.5); else FX.carrosse(d, t, .5); }, 6, 12);
+      return function () { stop(); x(); }; },
+    taverne: function (o) { var stop = AMB.foule(o, true), x = boucle(function (t) { FX.verre(o, t, .4); }, 2, 6), y = AMB.feu(chaine(G(.35), o));
+      return function () { stop(); x(); y(); }; },
+    bureau: function (o) { var h = O('sine', 120), g = G(.012), a = S('brun', 1); chaine(h, g, o); chaine(a, F('bandpass', 400, .7), G(.06), o); h.start(); a.start();
+      var x = boucle(function (t) { if (R() < .4) FX.clavier(o, t, .5, 1.5); }, 4, 10);
+      return function () { h.stop(); a.stop(); x(); }; },
+    moteur: function (o) { var m = O('sawtooth', 46), f = F('lowpass', 180), g = G(.12), r = S('brun', 1); chaine(m, f, g, o); chaine(r, F('lowpass', 700), G(.25), o); m.start(); r.start(); var l = lfo(m.frequency, 1.3, 2.5);
+      return function () { m.stop(); r.stop(); l.stop(); }; },
+    marais: function (o) { var stop = AMB.nuit(chaine(G(.7), o));
+      var x = boucle(function (t) { var p = chaine(G(1), P(R() * 2 - 1), o), f = 180 + R() * 120; for (var k = 0; k < 4 + (R() * 5 | 0); k++) ton(p, t + k * .09, f, .06, .05, 'square', f * .8); }, 1, 3);
+      return function () { stop(); x(); }; },
+    lancement: function (o) { var s1 = AMB.foule(chaine(G(1.4), F('lowpass', 1500), o), false), s2 = AMB.vent(chaine(G(.4), o)); return function () { s1(); s2(); }; },
+    serveurs: function (o) { var a = S('blanc', 1), h = O('sine', 60); chaine(a, F('bandpass', 900, .5), G(.05), o); chaine(h, G(.02), o); a.start(); h.start();
+      var x = boucle(function (t) { for (var k = 0; k < 4; k++) if (R() < .5) ton(o, t + k * .06, 3000 + R() * 2000, .03, .006, 'square'); }, .5, 2); // disques, diodes
+      return function () { a.stop(); h.stop(); x(); }; },
+    grandesalle: function (o) { return AMB.foule(o, true); },
+    jardin: function (o) { var a = AMB.oiseaux(o), b = AMB.eau(chaine(G(.6), o)); return function () { a(); b(); }; },
+    calme: function (o) { return AMB.vent(chaine(G(.35), o)); }
+  };
+
+  /* ---------- bruitages (une fois) : FX.nom(sortie, instant, force) ---------- */
+  var FX = {
+    epees: function (o, t, a) { a = a || 1; var d = avecRev(o, .3); for (var c = 0; c < 3; c++) { var tc = t + c * (.35 + R() * .3);
+        [1, 2.76, 5.4, 8.93].forEach(function (k, i) { ton(d, tc, (1500 + R() * 300) * (i ? k / 1.6 : 1), .7 + R() * .5, .18 * a / (i + 1)); });
+        bouffee(d, tc, .1, .4 * a, 'blanc', 'highpass', 3000); } },
+    degaine: function (o, t, a) { var s = S('blanc'), f = F('bandpass', 2500, 8), g = G(0); chaine(s, f, g, o); f.frequency.linearRampToValueAtTime(6000, t + .5);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3 * (a || 1), t + .1); g.gain.linearRampToValueAtTime(0, t + .55); s.start(t); s.stop(t + .6); ton(o, t + .5, 2400, 1.2, .06); },
+    galop: function (o, t, a, dur) { a = a || 1; dur = dur || 3.5; var p = P(-.8), d = chaine(G(1), p, o); if (p.pan) p.pan.linearRampToValueAtTime(.8, t + dur);
+      for (var x = 0; x < dur; x += .42) [0, .09, .19].forEach(function (dt, k) { bouffee(d, t + x + dt, .08, .35 * a * (k === 2 ? 1 : .7) * Math.sin(Math.PI * Math.min(1, (x + .2) / dur)), 'brun', 'lowpass', 600); }); },
+    carrosse: function (o, t, a) { FX.galop(o, t, .6 * (a || 1), 4); var s = S('brun'), g = G(0); chaine(s, F('lowpass', 250), g, o); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4 * (a || 1), t + 1.5); g.gain.linearRampToValueAtTime(0, t + 4); s.start(t); s.stop(t + 4.1); },
+    tir: function (o, t, a) { a = a || 1; var d = avecRev(o, .9); bouffee(d, t, .35, .9 * a, 'blanc', 'lowpass', 2500); ton(d, t, 110, .4, .7 * a, 'sine', 40); },
+    porte: function (o, t, a) { var s = O('sawtooth', 95), f = F('bandpass', 900, 6), g = G(0); chaine(s, f, g, o); s.frequency.setValueAtTime(95, t); s.frequency.linearRampToValueAtTime(130, t + .5); s.frequency.linearRampToValueAtTime(80, t + .9);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .15); g.gain.linearRampToValueAtTime(0, t + 1); s.start(t); s.stop(t + 1.05);
+      bouffee(avecRev(o, .4), t + 1.1, .25, .5 * (a || 1), 'brun', 'lowpass', 300); },
+    pas: function (o, t, a) { var d = avecRev(o, .25); for (var k = 0; k < 6; k++) bouffee(d, t + k * .5, .1, .25 * (a || 1), 'blanc', 'bandpass', 600 + (k % 2) * 120, 1.5); },
+    cloche: function (o, t, a) { var d = avecRev(o, .8); for (var c = 0; c < 3; c++) [1, 2, 2.4, 3, 4.2, 5.4].forEach(function (k, i) { ton(d, t + c * 1.6, 220 * k, 4 - i * .4, .12 * (a || 1) / (i + 1)); }); },
+    verre: function (o, t, a) { [1, 2.3, 4.1].forEach(function (k, i) { ton(o, t, 2600 * k, .6, .05 * (a || 1) / (i + 1)); }); },
+    fanfare: function (o, t, a) { var d = avecRev(o, .7); [[0, 392, .25], [.25, 392, .12], [.4, 523, .3], [.75, 659, .3], [1.1, 784, .9]].forEach(function (n) {
+        var x = O('sawtooth', n[1]), f = F('lowpass', 1800), g = G(0); chaine(x, f, g, d); g.gain.setValueAtTime(0, t + n[0]); g.gain.linearRampToValueAtTime(.06 * (a || 1), t + n[0] + .03); g.gain.setValueAtTime(.06 * (a || 1), t + n[0] + n[2] - .03); g.gain.linearRampToValueAtTime(0, t + n[0] + n[2]); x.start(t + n[0]); x.stop(t + n[0] + n[2] + .02); }); },
+    tonnerre: function (o, t, a) { var s = S('brun'), g = G(0); chaine(s, F('lowpass', 200), g, o); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.2 * (a || 1), t + .3); g.gain.exponentialRampToValueAtTime(.001, t + 5); s.start(t); s.stop(t + 5.1); bouffee(o, t, .3, .6 * (a || 1), 'blanc', 'lowpass', 3000); },
+    fusee: function (o, t, a) { a = a || 1; var e = G(0); e.connect(o); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(a, t + 4); e.gain.setValueAtTime(a, t + 9); e.gain.linearRampToValueAtTime(0, t + 18);
+      var s1 = S('brun', 1), s2 = S('blanc', 1), f2 = F('bandpass', 700, .7), s3 = S('blanc', 1), g3 = G(0); chaine(s1, F('lowpass', 90), G(1.4), e); chaine(s2, f2, G(.25), e); chaine(s3, F('highpass', 2500), g3, e);
+      f2.frequency.setValueAtTime(700, t + 8); f2.frequency.linearRampToValueAtTime(220, t + 18); var l = O('square', 13), lg = G(.1); chaine(l, lg, g3.gain);
+      [s1, s2, s3, l].forEach(function (n) { n.start(t); n.stop(t + 18.2); }); },
+    alarme: function (o, t, a) { for (var k = 0; k < 4; k++) { ton(o, t + k * .8, 880, .38, .07 * (a || 1), 'square'); ton(o, t + k * .8 + .4, 660, .38, .07 * (a || 1), 'square'); } },
+    sirene: function (o, t, a) { var x = O('sawtooth', 600), f = F('lowpass', 1600), g = G(0); chaine(x, f, g, o); for (var k = 0; k < 3; k++) { x.frequency.setValueAtTime(600, t + k * 1.6); x.frequency.linearRampToValueAtTime(1100, t + k * 1.6 + .8); x.frequency.linearRampToValueAtTime(600, t + k * 1.6 + 1.6); }
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05 * (a || 1), t + .3); g.gain.setValueAtTime(.05 * (a || 1), t + 4.5); g.gain.linearRampToValueAtTime(0, t + 4.8); x.start(t); x.stop(t + 4.9); },
+    telephone: function (o, t, a) { for (var r = 0; r < 2; r++) { var x = O('sine', 440), y = O('sine', 480), g = G(0), m = O('square', 20), mg = G(.04 * (a || 1)); chaine(x, g, o); y.connect(g); chaine(m, mg, g.gain);
+        var t0 = t + r * 3; [x, y, m].forEach(function (n) { n.start(t0); n.stop(t0 + 1.6); }); } },
+    radio: function (o, t, a) { bouffee(o, t, .6, .25 * (a || 1), 'blanc', 'bandpass', 2500, .8); ton(o, t + .65, 1200, .15, .05 * (a || 1), 'square'); },
+    bip: function (o, t, a) { for (var k = 0; k < 3; k++) ton(o, t + k * .25, 1800, .1, .04 * (a || 1), 'sine'); },
+    clavier: function (o, t, a, dur) { dur = dur || 2; for (var x = 0; x < dur; x += .07 + R() * .12) bouffee(o, t + x, .03, .12 * (a || 1), 'blanc', 'bandpass', 2500 + R() * 1500, 2); },
+    demarre: function (o, t, a) { for (var k = 0; k < 4; k++) ton(o, t + k * .18, 70, .15, .2 * (a || 1), 'sawtooth', 50);
+      var m = O('sawtooth', 40), f = F('lowpass', 220), g = G(0); chaine(m, f, g, o); m.frequency.setValueAtTime(40, t + .8); m.frequency.linearRampToValueAtTime(75, t + 1.4); m.frequency.linearRampToValueAtTime(48, t + 3);
+      g.gain.setValueAtTime(0, t + .75); g.gain.linearRampToValueAtTime(.2 * (a || 1), t + 1); g.gain.linearRampToValueAtTime(0, t + 3.5); m.start(t + .75); m.stop(t + 3.6); },
+    helico: function (o, t, a) { var s = S('brun', 1), f = F('lowpass', 300), g = G(0), c = O('square', 12), cg = G(.25); chaine(s, f, g, o); chaine(c, cg, g.gain);
+      var e = G(0); g.disconnect(); chaine(g, e, o); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1.2 * (a || 1), t + 2.5); e.gain.linearRampToValueAtTime(0, t + 6); g.gain.value = .5; s.start(t); c.start(t); s.stop(t + 6.1); c.stop(t + 6.1); },
+    chien: function (o, t, a) { var d = avecRev(o, .3); for (var k = 0; k < 3; k++) { var tk = t + k * .45; ton(chaine(G(1), F('bandpass', 900, 2), d), tk, 420, .16, .4 * (a || 1), 'sawtooth', 260); bouffee(d, tk, .12, .15 * (a || 1), 'blanc', 'bandpass', 1200, 2); } },
+    coeur: function (o, t, a) { for (var k = 0; k < 5; k++) [0, .18].forEach(function (dt, j) { ton(o, t + k * .8 + dt, 58, .22, (j ? .35 : .6) * (a || 1), 'sine', 38); }); },
+    applaudir: function (o, t, a) { var d = avecRev(o, .4); for (var k = 0; k < 120; k++) bouffee(d, t + R() * 3 * Math.sqrt(R()), .03, .06 * (a || 1), 'blanc', 'bandpass', 1200 + R() * 1500, 1.2); },
+    clameur: function (o, t, a) { var s = S('blanc', 1), f = F('bandpass', 700, .8), g = G(0); chaine(s, f, g, avecRev(o, .5)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35 * (a || 1), t + 1); g.gain.linearRampToValueAtTime(0, t + 4); s.start(t); s.stop(t + 4.1); },
+    plouf: function (o, t, a) { bouffee(o, t, .5, .6 * (a || 1), 'brun', 'lowpass', 900); for (var k = 0; k < 6; k++) ton(o, t + .2 + R() * .8, 400 + R() * 600, .08, .05, 'sine', 1400); },
+    horloge: function (o, t, a) { for (var k = 0; k < 6; k++) bouffee(o, t + k * .5, .03, .2 * (a || 1), 'blanc', 'bandpass', k % 2 ? 2200 : 2900, 8); },
+    freinage: function (o, t, a) { var s = S('blanc'), f = F('bandpass', 2800, 14), g = G(0); chaine(s, f, g, o); f.frequency.linearRampToValueAtTime(1900, t + 1.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5 * (a || 1), t + .1); g.gain.linearRampToValueAtTime(0, t + 1.3); s.start(t); s.stop(t + 1.35); },
+    choc: function (o, t, a) { bouffee(avecRev(o, .4), t, .4, .9 * (a || 1), 'brun', 'lowpass', 400); bouffee(o, t, .15, .3 * (a || 1), 'blanc', 'bandpass', 1500); }
+  };
+
+  /* ---------- pilotage ---------- */
+  function musJoue() { if (!mus) return; if (on && !document.hidden) { if (mus.paused) { var p = mus.play(); if (p && p.catch) p.catch(function () {}); } } else if (!mus.paused) mus.pause(); }
+  function volume(dt) { if (!ac) return; musJoue(); var v = on ? (conf && conf.vol || .6) * (parle ? .35 : 1) : 0, n = ac.currentTime; maitre.gain.cancelScheduledValues(n); maitre.gain.setValueAtTime(maitre.gain.value, n); maitre.gain.linearRampToValueAtTime(v, n + (dt || .6)); }
+  function amb(nom) {
+    if (!ac || nom === ambNom) return; ambNom = nom;
+    var vieux = ambStop, vg = ambG, n = ac.currentTime;
+    if (vg) { vg.gain.cancelScheduledValues(n); vg.gain.setValueAtTime(vg.gain.value, n); vg.gain.linearRampToValueAtTime(0, n + 2.5); setTimeout(function () { vieux && vieux(); vg.disconnect(); }, 2700); }
+    ambStop = null; ambG = null; if (!nom || !AMB[nom]) return;
+    ambG = G(0); ambG.connect(ambBus); ambG.gain.linearRampToValueAtTime(1, n + 2.5); ambStop = AMB[nom](ambG);
+  }
+  function joue(nom, retard) { if (!ac || !on || !FX[nom]) return; FX[nom](fxBus, ac.currentTime + (retard || 0), 1); }
+  function regle(r, txt) { return typeof r === 'function' ? r(txt) : (function () { for (var i = 0; i < r.length; i++) if (r[i][0].test(txt)) return r[i][1]; })(); }
+  function carte(force) {
+    if (!conf) return; var txt = conf.texte() || ''; if (!force && txt === derniere) return; derniere = txt;
+    if (!ac) return;
+    var a = regle(conf.amb, txt); if (a !== undefined) amb(a);
+    if (!force) { var vus = [], noms = [], L = conf.fx || []; for (var i = 0; i < L.length; i++) { var m = L[i][0].exec(txt); if (m && noms.indexOf(L[i][1]) < 0) { noms.push(L[i][1]); vus.push([m.index, L[i][1]]); } }
+      vus.sort(function (x, y) { return x[0] - y[0]; }).slice(0, 2).forEach(function (v, k) { joue(v[1], .5 + k * 2.2); }); }
+  }
+  function demarre() { if (!conf || !on) return; if (!cree()) return; if (ac.state === 'suspended') ac.resume(); volume(1.5); carte(true); }
+  function config(c) {
+    conf = c; on = c.estOn ? c.estOn() : true;
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (k) { document.addEventListener(k, function () { if (on) demarre(); }, { capture: true, passive: true }); });
+    var go = function () { (c.zones || []).forEach(function (id) { var z = document.getElementById(id); if (z) new MutationObserver(function () { carte(); }).observe(z, { childList: true, subtree: !!c.profond, characterData: !!c.profond }); }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    if (c.bouton) { var bt = function () { var e = document.getElementById(c.bouton); if (e) e.addEventListener('click', function () { setTimeout(function () { maj(c.estOn ? c.estOn() : !on); }, 0); }); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bt); else bt(); }
+    document.addEventListener('visibilitychange', function () { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); musJoue(); });
+  }
+  function maj(b) { on = b; if (on) demarre(); volume(.4); }
+  return { config: config, carte: carte, maj: maj, parle: function (b) { if (parle !== b) { parle = b; volume(.4); } }, joue: joue, amb: amb, AMB: AMB, FX: FX,
+    etat: function () { return { on: on, ac: ac && ac.state, amb: ambNom, parle: parle, musique: mus ? (mus.paused ? "en pause" : "joue " + Math.round(mus.currentTime) + " s") : "aucune" }; } };
+})();
+
+BRUITS.config({vol:.5, zones:['scene'], bouton:'son',
+  estOn:function(){try{return localStorage.getItem('ch-son')!=='off'}catch(e){return true}},
+  texte:function(){var c=document.getElementById('scene');return c?c.textContent:''},
+  amb:function(){var p=document.querySelector('#scene .pic'),t=p?((p.querySelector('.lieu')||{}).textContent||'')+'|'+((p.querySelector('.type')||{}).textContent||''):'';   /* d'après le lieu affiché */
+    return /destin/.test(t)?'calme':/auberge/i.test(t)?'taverne':/la nuit$|la nuit\|/i.test(t)?'nuit':/évêque/i.test(t)?'feu':/route|crépuscule|nuit tombe/i.test(t)?'vent':/Digne/.test(t)?'rue':undefined},
+  fx:[[/Tu frappes\./,'porte'],[/sonne deux heures/,'cloche'],[/deux gendarmes/,'pas'],[/passes le mur/,'pas']]});
+/*__FIN_BRUITS__*/</script>
+<script>window.YM={"jeu": "chandeliers", "version": "2026-12-18"};</script>
+<script src="../config.js"></script>
+<script src="../panel.js"></script>
+</body>
+</html>
