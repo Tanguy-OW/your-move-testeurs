@@ -1155,7 +1155,7 @@ ouverture();
    quels bruitages selon les mots de la carte, comment savoir si le son est coupé.
    Installé dans chaque jeu par tools/bruitages/installe.py (entre les marqueurs BRUITS). */
 window.BRUITS = (function () {
-  var ac = null, maitre, ambBus, fxBus, rev, conf = null, on = true, parle = false, ambNom = '', ambStop = null, ambG = null, derniere = '', BUF = {};
+  var ac = null, mus = null, maitre, ambBus, fxBus, rev, conf = null, on = true, parle = false, ambNom = '', ambStop = null, ambG = null, derniere = '', BUF = {};
   var R = Math.random;
   function cree() {
     if (ac) return true;
@@ -1165,6 +1165,8 @@ window.BRUITS = (function () {
     ambBus = ac.createGain(); ambBus.connect(maitre);
     fxBus = ac.createGain(); fxBus.connect(maitre);
     rev = ac.createConvolver(); rev.buffer = impulsion(2.6, 2.5); var rg = ac.createGain(); rg.gain.value = .5; rev.connect(rg); rg.connect(maitre);
+    /* musique de fond facultative (conf.musique = fichier mp3 en boucle) : passe par le volume général, donc baisse pendant les voix et se coupe avec le bouton Son */
+    if (conf && conf.musique) try { mus = new Audio(conf.musique); mus.loop = true; mus.preload = 'auto'; var mg = ac.createGain(); mg.gain.value = conf.musVol || .4; ac.createMediaElementSource(mus).connect(mg); mg.connect(maitre); } catch (e) { mus = null; }
     return true;
   }
   /* ---------- briques ---------- */
@@ -1299,7 +1301,8 @@ window.BRUITS = (function () {
   };
 
   /* ---------- pilotage ---------- */
-  function volume(dt) { if (!ac) return; var v = on ? (conf && conf.vol || .6) * (parle ? .35 : 1) : 0, n = ac.currentTime; maitre.gain.cancelScheduledValues(n); maitre.gain.setValueAtTime(maitre.gain.value, n); maitre.gain.linearRampToValueAtTime(v, n + (dt || .6)); }
+  function musJoue() { if (!mus) return; if (on && !document.hidden) { if (mus.paused) { var p = mus.play(); if (p && p.catch) p.catch(function () {}); } } else if (!mus.paused) mus.pause(); }
+  function volume(dt) { if (!ac) return; musJoue(); var v = on ? (conf && conf.vol || .6) * (parle ? .35 : 1) : 0, n = ac.currentTime; maitre.gain.cancelScheduledValues(n); maitre.gain.setValueAtTime(maitre.gain.value, n); maitre.gain.linearRampToValueAtTime(v, n + (dt || .6)); }
   function amb(nom) {
     if (!ac || nom === ambNom) return; ambNom = nom;
     var vieux = ambStop, vg = ambG, n = ac.currentTime;
@@ -1324,11 +1327,11 @@ window.BRUITS = (function () {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
     if (c.bouton) { var bt = function () { var e = document.getElementById(c.bouton); if (e) e.addEventListener('click', function () { setTimeout(function () { maj(c.estOn ? c.estOn() : !on); }, 0); }); };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bt); else bt(); }
-    document.addEventListener('visibilitychange', function () { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });
+    document.addEventListener('visibilitychange', function () { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); musJoue(); });
   }
   function maj(b) { on = b; if (on) demarre(); volume(.4); }
   return { config: config, carte: carte, maj: maj, parle: function (b) { if (parle !== b) { parle = b; volume(.4); } }, joue: joue, amb: amb, AMB: AMB, FX: FX,
-    etat: function () { return { on: on, ac: ac && ac.state, amb: ambNom, parle: parle }; } };
+    etat: function () { return { on: on, ac: ac && ac.state, amb: ambNom, parle: parle, musique: mus ? (mus.paused ? "en pause" : "joue " + Math.round(mus.currentTime) + " s") : "aucune" }; } };
 })();
 
 BRUITS.config({vol:.45, zones:['scene'], bouton:'son',
